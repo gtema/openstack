@@ -16,6 +16,7 @@
 // `openstack-codegenerator`.
 //! Response type for the POST `lbaas/loadbalancers` operation
 
+use openstack_types_core::common::ResourceRef;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use structable::{StructTable, StructTableOptions};
@@ -254,9 +255,9 @@ pub struct Listeners {
     #[serde(default)]
     pub client_authentication: Option<String>,
     #[serde(default)]
-    pub client_ca_tls_container_ref: Option<String>,
+    pub client_ca_tls_container_ref: Option<ResourceRef>,
     #[serde(default)]
-    pub client_crl_container_ref: Option<String>,
+    pub client_crl_container_ref: Option<ResourceRef>,
     #[serde(default)]
     pub connection_limit: Option<i32>,
     #[serde(default)]
@@ -264,7 +265,7 @@ pub struct Listeners {
     #[serde(default)]
     pub default_pool_id: Option<String>,
     #[serde(default)]
-    pub default_tls_container_ref: Option<String>,
+    pub default_tls_container_ref: Option<ResourceRef>,
     #[serde(default)]
     pub description: Option<String>,
     #[serde(default)]
@@ -442,11 +443,11 @@ pub struct PoolsStructResponse {
     #[serde(default)]
     pub alpn_protocols: Option<Vec<String>>,
     #[serde(default)]
-    pub ca_tls_container_ref: Option<String>,
+    pub ca_tls_container_ref: Option<ResourceRef>,
     #[serde(default)]
     pub created_at: Option<String>,
     #[serde(default)]
-    pub crl_container_ref: Option<String>,
+    pub crl_container_ref: Option<ResourceRef>,
     #[serde(default)]
     pub description: Option<String>,
     #[serde(default)]
@@ -482,7 +483,7 @@ pub struct PoolsStructResponse {
     #[serde(default)]
     pub tls_ciphers: Option<String>,
     #[serde(default)]
-    pub tls_container_ref: Option<String>,
+    pub tls_container_ref: Option<ResourceRef>,
     #[serde(default)]
     pub tls_enabled: Option<bool>,
     #[serde(default)]

@@ -16,6 +16,7 @@
 // `openstack-codegenerator`.
 //! Response type for the POST `lbaas/listeners` operation
 
+use openstack_types_core::common::ResourceRef;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use structable::{StructTable, StructTableOptions};
@@ -59,7 +60,7 @@ pub struct ListenerResponse {
     /// **New in version 2.8**
     #[serde(default)]
     #[structable(optional)]
-    pub client_ca_tls_container_ref: Option<String>,
+    pub client_ca_tls_container_ref: Option<ResourceRef>,
 
     /// The URI of the
     /// [key manager service](https://docs.openstack.org/castellan/latest/)
@@ -69,7 +70,7 @@ pub struct ListenerResponse {
     /// **New in version 2.8**
     #[serde(default)]
     #[structable(optional)]
-    pub client_crl_container_ref: Option<String>,
+    pub client_crl_container_ref: Option<ResourceRef>,
 
     /// The maximum number of connections permitted for this listener. Default
     /// value is -1 which represents infinite connections or a default value
@@ -98,7 +99,7 @@ pub struct ListenerResponse {
     /// listeners.
     #[serde(default)]
     #[structable(optional)]
-    pub default_tls_container_ref: Option<String>,
+    pub default_tls_container_ref: Option<ResourceRef>,
 
     /// A human-readable description for the resource.
     #[serde(default)]

@@ -16,6 +16,7 @@
 // `openstack-codegenerator`.
 //! Response type for the POST `lbaas/pools` operation
 
+use openstack_types_core::common::ResourceRef;
 use serde::{Deserialize, Serialize};
 use structable::{StructTable, StructTableOptions};
 
@@ -43,7 +44,7 @@ pub struct PoolResponse {
     /// **New in version 2.8**
     #[serde(default)]
     #[structable(optional)]
-    pub ca_tls_container_ref: Option<String>,
+    pub ca_tls_container_ref: Option<ResourceRef>,
 
     /// The UTC date and timestamp when the resource was created.
     #[serde(default)]
@@ -56,7 +57,7 @@ pub struct PoolResponse {
     /// `tls_enabled` pools.
     #[serde(default)]
     #[structable(optional)]
-    pub crl_container_ref: Option<String>,
+    pub crl_container_ref: Option<ResourceRef>,
 
     /// A human-readable description for the resource.
     #[serde(default)]
@@ -157,7 +158,7 @@ pub struct PoolResponse {
     /// **New in version 2.8**
     #[serde(default)]
     #[structable(optional)]
-    pub tls_container_ref: Option<String>,
+    pub tls_container_ref: Option<ResourceRef>,
 
     /// When `true` connections to backend member servers will use TLS
     /// encryption. Default is `false`.
