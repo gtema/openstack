@@ -16,3 +16,10 @@
 // `openstack-codegenerator`.
 
 //! `Key-manager` Service bindings
+pub mod container;
+pub mod order;
+pub mod project_quota;
+pub mod quota;
+pub mod secret;
+pub mod secret_store;
+pub mod transport_key;

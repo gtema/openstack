@@ -176,10 +176,10 @@ mod tests {
         let mock = server.mock(|when, then| {
             when.method(httpmock::Method::POST)
                 .path(format!(
-      "/auth/OS-FEDERATION/identity_providers/{idp_id}/protocols/{protocol_id}/websso",
-          idp_id = "idp_id",
-          protocol_id = "protocol_id",
-      ))
+       "/auth/OS-FEDERATION/identity_providers/{idp_id}/protocols/{protocol_id}/websso",
+           idp_id = "idp_id",
+           protocol_id = "protocol_id",
+       ))
                 .header("foo", "bar")
                 .header("not_foo", "not_bar");
             then.status(200)

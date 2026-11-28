@@ -29,6 +29,8 @@ mod dns;
 mod identity;
 #[cfg(feature = "image")]
 mod image;
+#[cfg(feature = "key-manager")]
+mod key_manager;
 #[cfg(feature = "load_balancer")]
 mod load_balancer;
 #[macro_use]

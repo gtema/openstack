@@ -18,7 +18,9 @@ paths:
       operationId: containers:get
       parameters:
         - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/name'
         - $ref: '#/components/parameters/offset'
+        - $ref: '#/components/parameters/type'
       responses:
         '200':
           content:
@@ -126,19 +128,83 @@ paths:
           application/json:
             schema:
               properties:
+                URL:
+                  description: The URL for the user or service using the 
+                    container.
+                  type: string
                 name:
                   description: The name of the consumer set by the user.
                   type: string
-                url:
-                  description: The URL for the user or service using the
-                    container.
-                  type: string
               required:
+                - URL
                 - name
-                - url
               type: object
       responses:
-        '204':
+        '200':
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  consumers:
+                    items:
+                      properties:
+                        URL:
+                          description: The URL for the user or service using the
+                            container.
+                          type: string
+                        name:
+                          description: The name of the consumer set by the user.
+                          type: string
+                      required:
+                        - URL
+                        - name
+                      type: object
+                    type: array
+                  container_ref:
+                    description: URL for referencing a specific container
+                    type: string
+                  created:
+                    description: Date and time container was created
+                    format: date-time
+                    type: string
+                  name:
+                    description: Container name
+                    type: string
+                  secret_refs:
+                    description: URL for referencing a specific secret store
+                    items:
+                      properties:
+                        name:
+                          description: The name of the secret set by the user.
+                          type:
+                            - 'null'
+                            - string
+                        secret_ref:
+                          description: Reference of the secret
+                          type: string
+                      type: object
+                    type: array
+                  status:
+                    description: Container status
+                    type: string
+                  type:
+                    description: Container type
+                    enum:
+                      - certificate
+                      - generic
+                      - rsa
+                    type: string
+                  updated:
+                    description: Date and time container was last updated
+                    format: date-time
+                    type:
+                      - 'null'
+                      - string
+                required:
+                  - container_ref
+                  - name
+                type: object
           description: ok
       tags:
         - containers
@@ -166,7 +232,7 @@ paths:
             schema:
               $ref: '#/components/schemas/ContainersConsumersPostRequest'
       responses:
-        '201':
+        '200':
           content:
             application/json:
               schema:
@@ -174,6 +240,21 @@ paths:
           description: Ok
       tags:
         - containers
+  /v1/containers/{container_id}/consumers/{consumer_id}:
+    get:
+      operationId: containers/container_id/consumers/consumer_id:get
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContainersConsumerGetResponse'
+          description: Ok
+      tags:
+        - containers
+    parameters:
+      - $ref: '#/components/parameters/containers_consumers_consumer_id'
+      - $ref: '#/components/parameters/containers_consumers_container_id'
   /v1/containers/{container_id}/secrets:
     delete:
       operationId: containers/container_id/secrets:delete
@@ -205,6 +286,7 @@ paths:
       operationId: orders:get
       parameters:
         - $ref: '#/components/parameters/orders_limit'
+        - $ref: '#/components/parameters/orders_meta'
         - $ref: '#/components/parameters/orders_offset'
       responses:
         '200':
@@ -223,7 +305,7 @@ paths:
             schema:
               $ref: '#/components/schemas/OrdersCreateRequest'
       responses:
-        '201':
+        '202':
           content:
             application/json:
               schema:
@@ -299,7 +381,7 @@ paths:
             schema:
               $ref: '#/components/schemas/Project_QuotaUpdateRequest'
       responses:
-        '200':
+        '204':
           description: Ok
       tags:
         - project-quotas
@@ -447,6 +529,8 @@ paths:
     put:
       operationId: secrets/secret_id:put
       parameters:
+        - $ref: '#/components/parameters/secrets_trans_wrapped_session_key'
+        - $ref: '#/components/parameters/secrets_transport_key_id'
         - in: header
           name: content-encoding
           schema:
@@ -528,11 +612,11 @@ paths:
             schema:
               properties:
                 resource_id:
-                  description: Unique identifier for the resource using this
+                  description: Unique identifier for the resource using this 
                     secret.
                   type: string
                 resource_type:
-                  description: Name of the resource type using the secret e.g.
+                  description: Name of the resource type using the secret e.g. 
                     'images' or 'lbaas/loadbalancers'
                   type: string
                 service:
@@ -551,7 +635,7 @@ paths:
                 additionalProperties: false
                 properties:
                   algorithm:
-                    description: Metadata provided by a user or system for
+                    description: Metadata provided by a user or system for 
                       informational purposes.
                     type:
                       - 'null'
@@ -566,11 +650,11 @@ paths:
                     items:
                       properties:
                         resource_id:
-                          description: Unique identifier for the resource using
+                          description: Unique identifier for the resource using 
                             this secret.
                           type: string
                         resource_type:
-                          description: Name of the resource type using the
+                          description: Name of the resource type using the 
                             secret e.g. 'images' or 'lbaas/loadbalancers'
                           type: string
                         service:
@@ -589,13 +673,21 @@ paths:
                   created:
                     format: date-time
                     type: string
+                  creator_id:
+                    description: Keystone Id of the user who created the secret.
+                    type:
+                      - 'null'
+                      - string
                   expiration:
+                    description: This is a UTC timestamp in ISO 8601 format 
+                      YYYY-MM-DDTHH:MM:SSZ. If set, the secret will not be 
+                      available after this time.
                     format: date-time
                     type:
                       - 'null'
                       - string
                   mode:
-                    description: Metadata provided by a user or system for
+                    description: Metadata provided by a user or system for 
                       informational purposes.
                     type:
                       - 'null'
@@ -609,7 +701,7 @@ paths:
                     description: Reference of the new secret
                     type: string
                   secret_type:
-                    description: Used to indicate the type of secret being
+                    description: Used to indicate the type of secret being 
                       stored.
                     enum:
                       - certificate
@@ -657,7 +749,7 @@ paths:
             schema:
               $ref: '#/components/schemas/SecretsConsumersCreateRequest'
       responses:
-        '201':
+        '200':
           content:
             application/json:
               schema:
@@ -665,6 +757,21 @@ paths:
           description: Ok
       tags:
         - secrets
+  /v1/secrets/{secret_id}/consumers/{consumer_id}:
+    get:
+      operationId: secrets/secret_id/consumers/consumer_id:get
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SecretsConsumerGetResponse'
+          description: Ok
+      tags:
+        - secrets
+    parameters:
+      - $ref: '#/components/parameters/secrets_consumers_consumer_id'
+      - $ref: '#/components/parameters/secrets_consumers_secret_id'
   /v1/secrets/{secret_id}/metadata:
     get:
       operationId: secrets/secret_id/metadata:get
@@ -703,7 +810,7 @@ paths:
             schema:
               $ref: '#/components/schemas/SecretsMetadataCreateRequest'
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
@@ -752,6 +859,9 @@ paths:
   /v1/secrets/{secret_id}/payload:
     get:
       operationId: secrets/secret_id/payload:get
+      parameters:
+        - $ref: '#/components/parameters/secrets_trans_wrapped_session_key'
+        - $ref: '#/components/parameters/secrets_transport_key_id'
       responses:
         '200':
           content:
@@ -767,8 +877,16 @@ paths:
   /v1/transport_keys:
     get:
       operationId: transport_keys:get
+      parameters:
+        - $ref: '#/components/parameters/transport_keys_limit'
+        - $ref: '#/components/parameters/transport_keys_offset'
+        - $ref: '#/components/parameters/transport_keys_plugin_name'
       responses:
         '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transport_KeysListResponse'
           description: Ok
       tags:
         - transport_keys
@@ -781,6 +899,10 @@ paths:
               $ref: '#/components/schemas/Transport_KeysCreateRequest'
       responses:
         '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transport_KeysCreateResponse'
           description: Ok
       tags:
         - transport_keys
@@ -796,6 +918,10 @@ paths:
       operationId: transport_keys/transport_key_id:get
       responses:
         '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transport_KeyGetResponse'
           description: Ok
       tags:
         - transport_keys
@@ -804,7 +930,7 @@ paths:
 components:
   parameters:
     acl_only:
-      description: Selects all secrets with an ACL that contains the user.
+      description: Selects all secrets with an ACL that contains the user. 
         Project scope is ignored.
       in: query
       name: acl_only
@@ -823,16 +949,24 @@ components:
       schema:
         type: integer
     containers_acl_container_id:
-      description: container_id parameter for /v1/containers/{container_id}/acl
+      description: container_id parameter for /v1/containers/{container_id}/acl 
         API
       in: path
       name: container_id
       required: true
       schema:
         type: string
+    containers_consumers_consumer_id:
+      description: consumer_id parameter for 
+        /v1/containers/{container_id}/consumers/{consumer_id} API
+      in: path
+      name: consumer_id
+      required: true
+      schema:
+        type: string
     containers_consumers_container_id:
-      description: container_id parameter for
-        /v1/containers/{container_id}/consumers API
+      description: container_id parameter for 
+        /v1/containers/{container_id}/consumers/{consumer_id} API
       in: path
       name: container_id
       required: true
@@ -846,7 +980,7 @@ components:
       schema:
         type: string
     containers_secrets_container_id:
-      description: container_id parameter for
+      description: container_id parameter for 
         /v1/containers/{container_id}/secrets API
       in: path
       name: container_id
@@ -854,21 +988,21 @@ components:
       schema:
         type: string
     created:
-      description: Date filter to select all secrets with created matching the
+      description: Date filter to select all secrets with created matching the 
         specified criteria.
       in: query
       name: created
       schema:
         type: string
     expiration:
-      description: Date filter to select all secrets with expiration matching
+      description: Date filter to select all secrets with expiration matching 
         the specified criteria.
       in: query
       name: expiration
       schema:
         type: string
     limit:
-      description: The maximum number of records to return (up to 100). The
+      description: The maximum number of records to return (up to 100). The 
         default limit is 10.
       in: query
       name: limit
@@ -887,21 +1021,27 @@ components:
       schema:
         type: string
     offset:
-      description: The starting index within the total list of the secrets that
+      description: The starting index within the total list of the secrets that 
         you would like to retrieve.
       in: query
       name: offset
       schema:
         type: integer
     orders_limit:
-      description: The maximum number of records to return (up to 100). The
+      description: The maximum number of records to return (up to 100). The 
         default limit is 10.
       in: query
       name: limit
       schema:
         type: integer
+    orders_meta:
+      description: Selects all orders whose meta contains this value.
+      in: query
+      name: meta
+      schema:
+        type: string
     orders_offset:
-      description: The starting index within the total list of the orders that
+      description: The starting index within the total list of the orders that 
         you would like to retrieve.
       in: query
       name: offset
@@ -915,7 +1055,7 @@ components:
       schema:
         type: string
     project_quotas_project-quota_id:
-      description: project-quota_id parameter for
+      description: project-quota_id parameter for 
         /v1/project-quotas/{project-quota_id} API
       in: path
       name: project-quota_id
@@ -932,21 +1072,21 @@ components:
       x-openstack:
         resource_link: identity/v3/project.id
     quotas_limit:
-      description: The maximum number of records to return (up to 100). The
+      description: The maximum number of records to return (up to 100). The 
         default limit is 10.
       in: query
       name: limit
       schema:
         type: integer
     quotas_offset:
-      description: The starting index within the total list of the orders that
+      description: The starting index within the total list of the orders that 
         you would like to retrieve.
       in: query
       name: offset
       schema:
         type: integer
     secret_stores_preferred_secret_store_id:
-      description: secret_store_id parameter for
+      description: secret_store_id parameter for 
         /v1/secret-stores/{secret_store_id}/preferred API
       in: path
       name: secret_store_id
@@ -954,7 +1094,7 @@ components:
       schema:
         type: string
     secret_stores_secret-store_id:
-      description: secret-store_id parameter for
+      description: secret-store_id parameter for 
         /v1/secret-stores/{secret-store_id} API
       in: path
       name: secret-store_id
@@ -981,8 +1121,17 @@ components:
       required: true
       schema:
         type: string
+    secrets_consumers_consumer_id:
+      description: consumer_id parameter for 
+        /v1/secrets/{secret_id}/consumers/{consumer_id} API
+      in: path
+      name: consumer_id
+      required: true
+      schema:
+        type: string
     secrets_consumers_secret_id:
-      description: secret_id parameter for /v1/secrets/{secret_id}/consumers API
+      description: secret_id parameter for 
+        /v1/secrets/{secret_id}/consumers/{consumer_id} API
       in: path
       name: secret_id
       required: true
@@ -996,7 +1145,7 @@ components:
       schema:
         type: string
     secrets_metadata_secret_id:
-      description: secret_id parameter for
+      description: secret_id parameter for 
         /v1/secrets/{secret_id}/metadata/{key} API
       in: path
       name: secret_id
@@ -1017,22 +1166,67 @@ components:
       required: true
       schema:
         type: string
+    secrets_trans_wrapped_session_key:
+      description: A session key wrapped with the transport key, used to decrypt
+        the secret payload on retrieval.
+      in: query
+      name: trans_wrapped_session_key
+      schema:
+        type: string
+    secrets_transport_key_id:
+      description: The ID of the transport key used to unwrap (on retrieval) or 
+        wrap (on update) the secret payload.
+      in: query
+      name: transport_key_id
+      schema:
+        type: string
     sort:
       description: Determines the sorted order of the returned list.
       in: query
       name: sort
       schema:
         type: string
+    transport_keys_limit:
+      description: The maximum number of records to return (up to 100). The 
+        default limit is 10.
+      in: query
+      name: limit
+      schema:
+        type: integer
+    transport_keys_offset:
+      description: The starting index within the total list of the transport 
+        keys that you would like to retrieve.
+      in: query
+      name: offset
+      schema:
+        type: integer
+    transport_keys_plugin_name:
+      description: Selects all transport keys for the secret store managed by 
+        the crypto plugin with this name.
+      in: query
+      name: plugin_name
+      schema:
+        type: string
     transport_keys_transport_key_id:
-      description: transport_key_id parameter for
+      description: transport_key_id parameter for 
         /v1/transport_keys/{transport_key_id} API
       in: path
       name: transport_key_id
       required: true
       schema:
         type: string
+    type:
+      description: Selects all containers with type equal to this value.
+      in: query
+      name: type
+      schema:
+        enum:
+          - certificate
+          - generic
+          - rsa
+        type: string
     updated:
-      description: Date filter to select all secrets with updated matching the
+      description: Date filter to select all secrets with updated matching the 
         specified criteria.
       in: query
       name: updated
@@ -1045,16 +1239,16 @@ components:
         consumers:
           items:
             properties:
+              URL:
+                description: The URL for the user or service using the 
+                  container.
+                type: string
               name:
                 description: The name of the consumer set by the user.
                 type: string
-              url:
-                description: The URL for the user or service using the
-                  container.
-                type: string
             required:
+              - URL
               - name
-              - url
             type: object
           type: array
         container_ref:
@@ -1107,20 +1301,18 @@ components:
         read:
           additionalProperties: false
           properties:
-            project_access:
+            project-access:
               description: Flag to mark a container private so that the user who
-                created the secret and users specified in above list can only
+                created the secret and users specified in above list can only 
                 access the container. Pass false to mark the container private.
               type: boolean
             users:
-              description: List of user ids. This needs to be a user id as
+              description: List of user ids. This needs to be a user id as 
                 returned by Keystone.
               items:
                 type: string
               type: array
           type: object
-      required:
-        - read
       type: object
     ContainersAclCreateResponse:
       additionalProperties: false
@@ -1136,20 +1328,26 @@ components:
         read:
           additionalProperties: false
           properties:
-            project_access:
+            created:
+              format: date-time
+              type: string
+            project-access:
               description: Flag to mark a container private so that the user who
-                created the secret and users specified in above list can only
+                created the secret and users specified in above list can only 
                 access the container. Pass false to mark the container private.
               type: boolean
+            updated:
+              format: date-time
+              type:
+                - 'null'
+                - string
             users:
-              description: List of user ids. This needs to be a user id as
+              description: List of user ids. This needs to be a user id as 
                 returned by Keystone.
               items:
                 type: string
               type: array
           type: object
-      required:
-        - read
       type: object
     ContainersAclUpdateRequest:
       additionalProperties: false
@@ -1157,20 +1355,18 @@ components:
         read:
           additionalProperties: false
           properties:
-            project_access:
+            project-access:
               description: Flag to mark a container private so that the user who
-                created the secret and users specified in above list can only
+                created the secret and users specified in above list can only 
                 access the container. Pass false to mark the container private.
               type: boolean
             users:
-              description: List of user ids. This needs to be a user id as
+              description: List of user ids. This needs to be a user id as 
                 returned by Keystone.
               items:
                 type: string
               type: array
           type: object
-      required:
-        - read
       type: object
     ContainersAclUpdateResponse:
       additionalProperties: false
@@ -1180,33 +1376,56 @@ components:
       required:
         - acl_ref
       type: object
+    ContainersConsumerGetResponse:
+      additionalProperties: false
+      properties:
+        URL:
+          description: The URL for the user or service using the container.
+          type: string
+        created:
+          format: date-time
+          type: string
+        name:
+          description: The name of the consumer set by the user.
+          type: string
+        status:
+          type: string
+        updated:
+          format: date-time
+          type:
+            - 'null'
+            - string
+      required:
+        - URL
+        - name
+      type: object
     ContainersConsumersGetResponse:
       additionalProperties: false
       properties:
         consumers:
           items:
             properties:
+              URL:
+                description: The URL for the user or service using the 
+                  container.
+                type: string
               name:
                 description: The name of the consumer set by the user.
                 type: string
-              url:
-                description: The URL for the user or service using the
-                  container.
-                type: string
             required:
+              - URL
               - name
-              - url
             type: object
           type: array
         next:
-          description: A HATEOAS URL to retrieve the next set of secrets based
+          description: A HATEOAS URL to retrieve the next set of secrets based 
             on the offset and limit parameters. This attribute is only available
-            when the total number of secrets is greater than offset and limit
+            when the total number of secrets is greater than offset and limit 
             parameter combined.
           type: string
         previous:
-          description: A HATEOAS URL to retrieve the previous set of secrets
-            based on the offset and limit parameters. This attribute is only
+          description: A HATEOAS URL to retrieve the previous set of secrets 
+            based on the offset and limit parameters. This attribute is only 
             available when the request offset is greater than 0.
           type: string
         total:
@@ -1218,15 +1437,15 @@ components:
       type: object
     ContainersConsumersPostRequest:
       properties:
+        URL:
+          description: The URL for the user or service using the container.
+          type: string
         name:
           description: The name of the consumer set by the user.
           type: string
-        url:
-          description: The URL for the user or service using the container.
-          type: string
       required:
+        - URL
         - name
-        - url
       type: object
     ContainersConsumersPostResponse:
       additionalProperties: false
@@ -1234,16 +1453,16 @@ components:
         consumers:
           items:
             properties:
+              URL:
+                description: The URL for the user or service using the 
+                  container.
+                type: string
               name:
                 description: The name of the consumer set by the user.
                 type: string
-              url:
-                description: The URL for the user or service using the
-                  container.
-                type: string
             required:
+              - URL
               - name
-              - url
             type: object
           type: array
         container_ref:
@@ -1321,7 +1540,6 @@ components:
             - rsa
           type: string
       required:
-        - secret_refs
         - type
       type: object
     ContainersCreateResponse:
@@ -1344,16 +1562,16 @@ components:
               consumers:
                 items:
                   properties:
+                    URL:
+                      description: The URL for the user or service using the 
+                        container.
+                      type: string
                     name:
                       description: The name of the consumer set by the user.
                       type: string
-                    url:
-                      description: The URL for the user or service using the
-                        container.
-                      type: string
                   required:
+                    - URL
                     - name
-                    - url
                   type: object
                 type: array
               container_ref:
@@ -1402,14 +1620,14 @@ components:
             type: object
           type: array
         next:
-          description: A HATEOAS URL to retrieve the next set of containers
-            based on the offset and limit parameters. This attribute is only
+          description: A HATEOAS URL to retrieve the next set of containers 
+            based on the offset and limit parameters. This attribute is only 
             available when the total number of containers is greater than offset
             and limit parameter combined.
           type: string
         previous:
-          description: A HATEOAS URL to retrieve the previous set of containers
-            based on the offset and limit parameters. This attribute is only
+          description: A HATEOAS URL to retrieve the previous set of containers 
+            based on the offset and limit parameters. This attribute is only 
             available when the request offset is greater than 0.
           type: string
         total:
@@ -1485,7 +1703,7 @@ components:
       properties:
         meta:
           additionalProperties: true
-          description: Dictionary containing the secret metadata used to
+          description: Dictionary containing the secret metadata used to 
             generate the order.
           type: object
         type:
@@ -1508,8 +1726,8 @@ components:
       properties:
         next:
           description: A HATEOAS URL to retrieve the next set of orders based on
-            the offset and limit parameters. This attribute is only available
-            when the total number of orders is greater than offset and limit
+            the offset and limit parameters. This attribute is only available 
+            when the total number of orders is greater than offset and limit 
             parameter combined.
           type: string
         orders:
@@ -1557,8 +1775,8 @@ components:
             type: object
           type: array
         previous:
-          description: A HATEOAS URL to retrieve the previous set of orders
-            based on the offset and limit parameters. This attribute is only
+          description: A HATEOAS URL to retrieve the previous set of orders 
+            based on the offset and limit parameters. This attribute is only 
             available when the request offset is greater than 0.
           type: string
         total:
@@ -1575,41 +1793,35 @@ components:
           description: Contains a dictionary with project quota information
           properties:
             cas:
-              description: Contains the effective quota value of the current
+              description: Contains the effective quota value of the current 
                 project for the CAs resource.
               type:
                 - integer
                 - 'null'
             consumers:
-              description: Contains the effective quota value of the current
+              description: Contains the effective quota value of the current 
                 project for the consumers resource.
               type:
                 - integer
                 - 'null'
             containers:
-              description: Contains the effective quota value of the current
+              description: Contains the effective quota value of the current 
                 project for the containers resource.
               type:
                 - integer
                 - 'null'
             orders:
-              description: Contains the effective quota value of the current
+              description: Contains the effective quota value of the current 
                 project for the orders resource.
               type:
                 - integer
                 - 'null'
             secrets:
-              description: Contains the effective quota value of the current
+              description: Contains the effective quota value of the current 
                 project for the secret resource.
               type:
                 - integer
                 - 'null'
-          required:
-            - cas
-            - consumers
-            - containers
-            - orders
-            - secrets
           type: object
       required:
         - project_quotas
@@ -1622,41 +1834,35 @@ components:
           description: Contains a dictionary with project quota information
           properties:
             cas:
-              description: Contains the effective quota value of the current
+              description: Contains the effective quota value of the current 
                 project for the CAs resource.
               type:
                 - integer
                 - 'null'
             consumers:
-              description: Contains the effective quota value of the current
+              description: Contains the effective quota value of the current 
                 project for the consumers resource.
               type:
                 - integer
                 - 'null'
             containers:
-              description: Contains the effective quota value of the current
+              description: Contains the effective quota value of the current 
                 project for the containers resource.
               type:
                 - integer
                 - 'null'
             orders:
-              description: Contains the effective quota value of the current
+              description: Contains the effective quota value of the current 
                 project for the orders resource.
               type:
                 - integer
                 - 'null'
             secrets:
-              description: Contains the effective quota value of the current
+              description: Contains the effective quota value of the current 
                 project for the secret resource.
               type:
                 - integer
                 - 'null'
-          required:
-            - cas
-            - consumers
-            - containers
-            - orders
-            - secrets
           type: object
       required:
         - project_quotas
@@ -1665,14 +1871,14 @@ components:
       additionalProperties: false
       properties:
         next:
-          description: A HATEOAS URL to retrieve the next set of project quotas
-            based on the offset and limit parameters. This attribute is only
+          description: A HATEOAS URL to retrieve the next set of project quotas 
+            based on the offset and limit parameters. This attribute is only 
             available when the total number of orders is greater than offset and
             limit parameter combined.
           type: string
         previous:
-          description: A HATEOAS URL to retrieve the previous set of orders
-            based on the offset and limit parameters. This attribute is only
+          description: A HATEOAS URL to retrieve the previous set of orders 
+            based on the offset and limit parameters. This attribute is only 
             available when the request offset is greater than 0.
           type: string
         project_quotas:
@@ -1680,50 +1886,44 @@ components:
             additionalProperties: false
             properties:
               project_id:
-                description: The UUID of a project with configured quota
+                description: The UUID of a project with configured quota 
                   information.
                 type: string
               project_quotas:
                 additionalProperties: false
-                description: Contains a dictionary with project quota
+                description: Contains a dictionary with project quota 
                   information
                 properties:
                   cas:
-                    description: Contains the effective quota value of the
+                    description: Contains the effective quota value of the 
                       current project for the CAs resource.
                     type:
                       - integer
                       - 'null'
                   consumers:
-                    description: Contains the effective quota value of the
+                    description: Contains the effective quota value of the 
                       current project for the consumers resource.
                     type:
                       - integer
                       - 'null'
                   containers:
-                    description: Contains the effective quota value of the
+                    description: Contains the effective quota value of the 
                       current project for the containers resource.
                     type:
                       - integer
                       - 'null'
                   orders:
-                    description: Contains the effective quota value of the
+                    description: Contains the effective quota value of the 
                       current project for the orders resource.
                     type:
                       - integer
                       - 'null'
                   secrets:
-                    description: Contains the effective quota value of the
+                    description: Contains the effective quota value of the 
                       current project for the secret resource.
                     type:
                       - integer
                       - 'null'
-                required:
-                  - cas
-                  - consumers
-                  - containers
-                  - orders
-                  - secrets
                 type: object
             required:
               - project_id
@@ -1739,42 +1939,43 @@ components:
     QuotasListResponse:
       additionalProperties: false
       properties:
-        cas:
-          description: Contains the effective quota value of the current project
-            for the CAs resource.
-          type:
-            - integer
-            - 'null'
-        consumers:
-          description: Contains the effective quota value of the current project
-            for the consumers resource.
-          type:
-            - integer
-            - 'null'
-        containers:
-          description: Contains the effective quota value of the current project
-            for the containers resource.
-          type:
-            - integer
-            - 'null'
-        orders:
-          description: Contains the effective quota value of the current project
-            for the orders resource.
-          type:
-            - integer
-            - 'null'
-        secrets:
-          description: Contains the effective quota value of the current project
-            for the secret resource.
-          type:
-            - integer
-            - 'null'
+        quotas:
+          additionalProperties: false
+          description: Contains a dictionary with quota information
+          properties:
+            cas:
+              description: Contains the effective quota value of the current 
+                project for the CAs resource.
+              type:
+                - integer
+                - 'null'
+            consumers:
+              description: Contains the effective quota value of the current 
+                project for the consumers resource.
+              type:
+                - integer
+                - 'null'
+            containers:
+              description: Contains the effective quota value of the current 
+                project for the containers resource.
+              type:
+                - integer
+                - 'null'
+            orders:
+              description: Contains the effective quota value of the current 
+                project for the orders resource.
+              type:
+                - integer
+                - 'null'
+            secrets:
+              description: Contains the effective quota value of the current 
+                project for the secret resource.
+              type:
+                - integer
+                - 'null'
+          type: object
       required:
-        - cas
-        - consumers
-        - containers
-        - orders
-        - secrets
+        - quotas
       type: object
     SecretCreateRequest:
       description: Request of the secrets/secret_id:put operation
@@ -1785,7 +1986,7 @@ components:
       additionalProperties: false
       properties:
         algorithm:
-          description: Metadata provided by a user or system for informational
+          description: Metadata provided by a user or system for informational 
             purposes.
           type:
             - 'null'
@@ -1799,11 +2000,11 @@ components:
           items:
             properties:
               resource_id:
-                description: Unique identifier for the resource using this
+                description: Unique identifier for the resource using this 
                   secret.
                 type: string
               resource_type:
-                description: Name of the resource type using the secret e.g.
+                description: Name of the resource type using the secret e.g. 
                   'images' or 'lbaas/loadbalancers'
                 type: string
               service:
@@ -1822,13 +2023,21 @@ components:
         created:
           format: date-time
           type: string
+        creator_id:
+          description: Keystone Id of the user who created the secret.
+          type:
+            - 'null'
+            - string
         expiration:
+          description: This is a UTC timestamp in ISO 8601 format 
+            YYYY-MM-DDTHH:MM:SSZ. If set, the secret will not be available after
+            this time.
           format: date-time
           type:
             - 'null'
             - string
         mode:
-          description: Metadata provided by a user or system for informational
+          description: Metadata provided by a user or system for informational 
             purposes.
           type:
             - 'null'
@@ -1941,11 +2150,11 @@ components:
                   - 'null'
                   - string
               global_default:
-                description: flag indicating if this secret store is global
+                description: flag indicating if this secret store is global 
                   default or not
                 type: boolean
               name:
-                description: store and crypto plugin name delimited by ‘+’
+                description: store and crypto plugin name delimited by ‘+’ 
                   (plus) sign
                 type: string
               secret_store_ref:
@@ -2002,20 +2211,18 @@ components:
         read:
           additionalProperties: false
           properties:
-            project_access:
-              description: Flag to mark a secret private so that the user who
-                created the secret and users specified in above list can only
+            project-access:
+              description: Flag to mark a secret private so that the user who 
+                created the secret and users specified in above list can only 
                 access the secret. Pass false to mark the secret private.
               type: boolean
             users:
-              description: List of user ids. This needs to be a user id as
+              description: List of user ids. This needs to be a user id as 
                 returned by Keystone.
               items:
                 type: string
               type: array
           type: object
-      required:
-        - read
       type: object
     SecretsAclCreateResponse:
       additionalProperties: false
@@ -2031,20 +2238,26 @@ components:
         read:
           additionalProperties: false
           properties:
-            project_access:
-              description: Flag to mark a secret private so that the user who
-                created the secret and users specified in above list can only
+            created:
+              format: date-time
+              type: string
+            project-access:
+              description: Flag to mark a secret private so that the user who 
+                created the secret and users specified in above list can only 
                 access the secret. Pass false to mark the secret private.
               type: boolean
+            updated:
+              format: date-time
+              type:
+                - 'null'
+                - string
             users:
-              description: List of user ids. This needs to be a user id as
+              description: List of user ids. This needs to be a user id as 
                 returned by Keystone.
               items:
                 type: string
               type: array
           type: object
-      required:
-        - read
       type: object
     SecretsAclUpdateRequest:
       additionalProperties: false
@@ -2052,20 +2265,18 @@ components:
         read:
           additionalProperties: false
           properties:
-            project_access:
-              description: Flag to mark a secret private so that the user who
-                created the secret and users specified in above list can only
+            project-access:
+              description: Flag to mark a secret private so that the user who 
+                created the secret and users specified in above list can only 
                 access the secret. Pass false to mark the secret private.
               type: boolean
             users:
-              description: List of user ids. This needs to be a user id as
+              description: List of user ids. This needs to be a user id as 
                 returned by Keystone.
               items:
                 type: string
               type: array
           type: object
-      required:
-        - read
       type: object
     SecretsAclUpdateResponse:
       additionalProperties: false
@@ -2075,13 +2286,41 @@ components:
       required:
         - acl_ref
       type: object
+    SecretsConsumerGetResponse:
+      additionalProperties: false
+      properties:
+        created:
+          format: date-time
+          type: string
+        resource_id:
+          description: Unique identifier for the resource using this secret.
+          type: string
+        resource_type:
+          description: Name of the resource type using the secret e.g. 'images' 
+            or 'lbaas/loadbalancers'
+          type: string
+        service:
+          description: Consume service type
+          type: string
+        status:
+          type: string
+        updated:
+          format: date-time
+          type:
+            - 'null'
+            - string
+      required:
+        - resource_id
+        - resource_type
+        - service
+      type: object
     SecretsConsumersCreateRequest:
       properties:
         resource_id:
           description: Unique identifier for the resource using this secret.
           type: string
         resource_type:
-          description: Name of the resource type using the secret e.g. 'images'
+          description: Name of the resource type using the secret e.g. 'images' 
             or 'lbaas/loadbalancers'
           type: string
         service:
@@ -2096,7 +2335,7 @@ components:
       additionalProperties: false
       properties:
         algorithm:
-          description: Metadata provided by a user or system for informational
+          description: Metadata provided by a user or system for informational 
             purposes.
           type:
             - 'null'
@@ -2110,11 +2349,11 @@ components:
           items:
             properties:
               resource_id:
-                description: Unique identifier for the resource using this
+                description: Unique identifier for the resource using this 
                   secret.
                 type: string
               resource_type:
-                description: Name of the resource type using the secret e.g.
+                description: Name of the resource type using the secret e.g. 
                   'images' or 'lbaas/loadbalancers'
                 type: string
               service:
@@ -2133,13 +2372,21 @@ components:
         created:
           format: date-time
           type: string
+        creator_id:
+          description: Keystone Id of the user who created the secret.
+          type:
+            - 'null'
+            - string
         expiration:
+          description: This is a UTC timestamp in ISO 8601 format 
+            YYYY-MM-DDTHH:MM:SSZ. If set, the secret will not be available after
+            this time.
           format: date-time
           type:
             - 'null'
             - string
         mode:
-          description: Metadata provided by a user or system for informational
+          description: Metadata provided by a user or system for informational 
             purposes.
           type:
             - 'null'
@@ -2180,11 +2427,11 @@ components:
           items:
             properties:
               resource_id:
-                description: Unique identifier for the resource using this
+                description: Unique identifier for the resource using this 
                   secret.
                 type: string
               resource_type:
-                description: Name of the resource type using the secret e.g.
+                description: Name of the resource type using the secret e.g. 
                   'images' or 'lbaas/loadbalancers'
                 type: string
               service:
@@ -2197,14 +2444,14 @@ components:
             type: object
           type: array
         next:
-          description: A HATEOAS URL to retrieve the next set of secrets based
+          description: A HATEOAS URL to retrieve the next set of secrets based 
             on the offset and limit parameters. This attribute is only available
-            when the total number of secrets is greater than offset and limit
+            when the total number of secrets is greater than offset and limit 
             parameter combined.
           type: string
         previous:
-          description: A HATEOAS URL to retrieve the previous set of secrets
-            based on the offset and limit parameters. This attribute is only
+          description: A HATEOAS URL to retrieve the previous set of secrets 
+            based on the offset and limit parameters. This attribute is only 
             available when the request offset is greater than 0.
           type: string
         total:
@@ -2270,29 +2517,34 @@ components:
         secret_ref:
           description: Reference of the new secret
           type: string
+        transport_key_ref:
+          description: Reference of the transport key used to wrap the secret 
+            payload. Present only when the secret was created with 
+            transport_key_needed set to true.
+          type: string
       type: object
     SecretsListResponse:
       additionalProperties: false
       properties:
         next:
-          description: A HATEOAS URL to retrieve the next set of secrets based
+          description: A HATEOAS URL to retrieve the next set of secrets based 
             on the offset and limit parameters. This attribute is only available
-            when the total number of secrets is greater than offset and limit
+            when the total number of secrets is greater than offset and limit 
             parameter combined.
           type: string
         previous:
-          description: A HATEOAS URL to retrieve the previous set of secrets
-            based on the offset and limit parameters. This attribute is only
+          description: A HATEOAS URL to retrieve the previous set of secrets 
+            based on the offset and limit parameters. This attribute is only 
             available when the request offset is greater than 0.
           type: string
         secrets:
-          description: Contains a list of secrets. The attributes in the secret
+          description: Contains a list of secrets. The attributes in the secret 
             objects are the same as for an individual secret.
           items:
             additionalProperties: false
             properties:
               algorithm:
-                description: Metadata provided by a user or system for
+                description: Metadata provided by a user or system for 
                   informational purposes.
                 type:
                   - 'null'
@@ -2311,7 +2563,7 @@ components:
                         secret.
                       type: string
                     resource_type:
-                      description: Name of the resource type using the secret
+                      description: Name of the resource type using the secret 
                         e.g. 'images' or 'lbaas/loadbalancers'
                       type: string
                     service:
@@ -2330,13 +2582,21 @@ components:
               created:
                 format: date-time
                 type: string
+              creator_id:
+                description: Keystone Id of the user who created the secret.
+                type:
+                  - 'null'
+                  - string
               expiration:
+                description: This is a UTC timestamp in ISO 8601 format 
+                  YYYY-MM-DDTHH:MM:SSZ. If set, the secret will not be available
+                  after this time.
                 format: date-time
                 type:
                   - 'null'
                   - string
               mode:
-                description: Metadata provided by a user or system for
+                description: Metadata provided by a user or system for 
                   informational purposes.
                 type:
                   - 'null'
@@ -2461,11 +2721,75 @@ components:
         - key
         - value
       type: object
-    Transport_KeysCreateRequest:
-      description: Request of the transport_keys:post operation
+    Transport_KeyGetResponse:
+      additionalProperties: false
+      properties:
+        created:
+          description: Date and time the transport key was created.
+          format: date-time
+          type: string
+        plugin_name:
+          description: The name of the crypto plugin that manages the secret 
+            store this transport key is for.
+          type: string
+        status:
+          description: Status of the transport key.
+          type: string
+        transport_key_id:
+          description: ID of the transport key.
+          type: string
+        updated:
+          description: Date and time the transport key was last updated.
+          format: date-time
+          type:
+            - 'null'
+            - string
       type: object
-      x-openstack:
-        action-name: create
+    Transport_KeysCreateRequest:
+      additionalProperties: false
+      properties:
+        plugin_name:
+          description: The name of the crypto plugin that manages the secret 
+            store this transport key is for.
+          type: string
+        transport_key:
+          description: The value of the transport key, base64 encoded.
+          type: string
+      required:
+        - plugin_name
+        - transport_key
+      type: object
+    Transport_KeysCreateResponse:
+      additionalProperties: false
+      properties:
+        transport_key_ref:
+          description: Reference (href) of the newly created transport key.
+          type: string
+      required:
+        - transport_key_ref
+      type: object
+    Transport_KeysListResponse:
+      additionalProperties: false
+      properties:
+        next:
+          description: A HATEOAS URL to retrieve the next set of transport keys 
+            based on the offset and limit parameters.
+          type: string
+        previous:
+          description: A HATEOAS URL to retrieve the previous set of transport 
+            keys based on the offset and limit parameters.
+          type: string
+        total:
+          description: The total number of transport keys available to the user.
+          type: integer
+        transport_keys:
+          description: A list of transport key references.
+          items:
+            type: string
+          type: array
+      required:
+        - transport_keys
+      type: object
   securitySchemes:
     ApiKeyAuth:
       in: header
