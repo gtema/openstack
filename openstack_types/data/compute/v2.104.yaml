@@ -4547,7 +4547,6 @@ paths:
             application/json:
               schema:
                 oneOf:
-                  - $ref: '#/components/schemas/ServersActionEvacuateResponse'
                   - $ref: '#/components/schemas/ServersActionGet_Console_OutputResponse'
                   - $ref: '#/components/schemas/ServersActionGet_Rdp_ConsoleResponse_21'
                   - $ref: '#/components/schemas/ServersActionGet_Serial_ConsoleResponse_21'
@@ -4555,6 +4554,7 @@ paths:
                   - $ref: '#/components/schemas/ServersActionGet_Vnc_ConsoleResponse_21'
                   - $ref: '#/components/schemas/ServersAction_Create_BackupResponse_245'
                   - $ref: '#/components/schemas/ServersAction_Create_ImageResponse_245'
+                  - $ref: '#/components/schemas/ServersAction_EvacuateResponse_20'
                   - $ref: '#/components/schemas/ServersAction_RebuildResponse_20'
                   - $ref: '#/components/schemas/ServersAction_RebuildResponse_2100'
                   - $ref: '#/components/schemas/ServersAction_RebuildResponse_219'
@@ -69934,18 +69934,6 @@ components:
       x-openstack:
         action-name: evacuate
         discriminator: microversion
-    ServersActionEvacuateResponse:
-      properties:
-        adminPass:
-          description: An administrative password to access moved instance. If 
-            you set enable_instance_password configuration option to False, the 
-            API wouldn’t return the adminPass field in response.
-          type: string
-      required:
-        - adminPass
-      type: object
-      x-openstack:
-        action-name: evacuate
     ServersActionGet_Console_Output:
       additionalProperties: false
       description: |-
@@ -70794,6 +70782,21 @@ components:
       x-openstack:
         action-name: createImage
         min-ver: '2.1'
+    ServersAction_EvacuateResponse_20:
+      additionalProperties: false
+      properties:
+        adminPass:
+          type:
+            - 'null'
+            - string
+      required: []
+      type:
+        - 'null'
+        - object
+      x-openstack:
+        action-name: evacuate
+        max-ver: '2.13'
+        min-ver: '2.0'
     ServersAction_Evacuate_20:
       additionalProperties: false
       properties:

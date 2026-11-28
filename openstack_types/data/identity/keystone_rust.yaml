@@ -7108,6 +7108,34 @@ paths:
                 $ref: '#/components/schemas/RotateSigningKeyResponse'
       security:
       - x-auth: []
+  /v4/oauth2/{domain_id}/sessions:
+    get:
+      tags:
+      - oauth2_revocation
+      summary: List the OAuth2 sessions of a user.
+      operationId: /oauth2/session:list
+      parameters:
+      - name: domain_id
+        in: path
+        description: Domain ID
+        required: true
+        schema:
+          type: string
+      - name: user_id
+        in: query
+        description: User whose sessions are listed.
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Sessions of the user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Oauth2SessionList'
+      security:
+      - x-auth: []
   /v4/oauth2/{domain_id}/settings:
     get:
       tags:
@@ -13035,10 +13063,65 @@ components:
         revoked_families:
           type: integer
           description: |-
-            Refresh token families processed by the request. Selecting a client
-            counts every family issued to it, including ones already revoked;
-            selecting a user or the whole domain counts only newly revoked ones.
+            Refresh token families processed by the request. Every family the
+            selector matches is counted, including ones already revoked, because
+            revocation is idempotent and the backend does not report which ones
+            changed.
           minimum: 0
+    Oauth2Session:
+      type: object
+      description: One OAuth2 session (refresh token family).
+      required:
+      - client_id
+      - family_id
+      - issued_at
+      - last_rotated
+      - user_id
+      properties:
+        client_id:
+          type: string
+          description: Client the session was issued to.
+        family_id:
+          type: string
+          description: Family id.
+        issued_at:
+          type: integer
+          format: int64
+          description: UTC epoch seconds the session was created.
+        last_rotated:
+          type: integer
+          format: int64
+          description: UTC epoch seconds of the latest refresh token rotation.
+        revocation_reason:
+          type:
+          - string
+          - 'null'
+          description: Why the session was revoked.
+        revoked_at:
+          type:
+          - integer
+          - 'null'
+          format: int64
+          description: UTC epoch seconds the session was revoked.
+        user_id:
+          type: string
+          description: Owning user.
+    Oauth2SessionList:
+      type: object
+      description: Response of `GET /v4/oauth2/{domain_id}/sessions`.
+      required:
+      - oauth2_sessions
+      properties:
+        oauth2_sessions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Oauth2Session'
+          description: The user's sessions.
+        truncated:
+          type: boolean
+          description: |-
+            Whether the user has more sessions than are listed. The listing is
+            capped, so a `true` here means some sessions were not returned.
     OpenIdConfiguration:
       type: object
       description: OIDC Discovery 1.0 / RFC 8414 / RFC 8628 provider metadata.
@@ -15264,7 +15347,14 @@ components:
         catalog:
           oneOf:
           - $ref: '#/components/schemas/Catalog'
-            description: A catalog object.
+            description: |-
+              A catalog object.
+
+              Shared (`Arc`) rather than deep-copied per response: the catalog
+              rarely changes, and the response-shaped conversion is built once per
+              catalog generation (see the keystone crate's catalog response cache),
+              so serving a token response never re-copies the service/endpoint
+              strings.
           - type: 'null'
         domain:
           oneOf:
