@@ -2901,7 +2901,6 @@ paths:
         - $ref: '#/components/parameters/networks_provider_network_type'
         - $ref: '#/components/parameters/networks_provider_physical_network'
         - $ref: '#/components/parameters/networks_provider_segmentation_id'
-        - $ref: '#/components/parameters/networks_qinq'
         - $ref: '#/components/parameters/networks_revision_number'
         - $ref: '#/components/parameters/networks_router_external'
         - $ref: '#/components/parameters/networks_shared'
@@ -2909,7 +2908,6 @@ paths:
         - $ref: '#/components/parameters/networks_tags'
         - $ref: '#/components/parameters/networks_tags-any'
         - $ref: '#/components/parameters/networks_tenant_id'
-        - $ref: '#/components/parameters/networks_vlan_transparent'
         - $ref: '#/components/parameters/page_reverse'
         - $ref: '#/components/parameters/sort_dir'
         - $ref: '#/components/parameters/sort_key'
@@ -7267,6 +7265,231 @@ paths:
           description: Ok
       tags:
         - subnets
+  /v2.0/trunks:
+    get:
+      description: |-
+        Lists trunks that are accessible to the user who submits the request.
+
+        Default policy settings return only those trunks that are
+        owned by the user who submits the request, unless an admin user
+        submits the request.
+
+        Standard query parameters are supported on the URI.
+        For more information, see [Filtering and Column Selection](#filtering).
+
+        Use the `fields` query parameter to control which fields are returned
+        in the response body.
+        For more information, see [Fields](#fields).
+
+        Pagination query parameters are supported if Neutron configuration supports
+        it by overriding `allow_pagination=false`.
+        For more information, see [Pagination](#pagination).
+
+        Sorting query parameters are supported if Neutron configuration supports
+        it with `allow_sorting=true`.
+        For more information, see [Sorting](#sorting).
+
+        Normal response codes: 200
+
+        Error response codes: 401, 404
+      operationId: trunks:get
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/marker'
+        - $ref: '#/components/parameters/page_reverse'
+        - $ref: '#/components/parameters/sort_dir'
+        - $ref: '#/components/parameters/sort_key'
+        - $ref: '#/components/parameters/trunks_admin_state_up'
+        - $ref: '#/components/parameters/trunks_description'
+        - $ref: '#/components/parameters/trunks_id'
+        - $ref: '#/components/parameters/trunks_name'
+        - $ref: '#/components/parameters/trunks_not-tags'
+        - $ref: '#/components/parameters/trunks_not-tags-any'
+        - $ref: '#/components/parameters/trunks_port_id'
+        - $ref: '#/components/parameters/trunks_revision_number'
+        - $ref: '#/components/parameters/trunks_status'
+        - $ref: '#/components/parameters/trunks_tags'
+        - $ref: '#/components/parameters/trunks_tags-any'
+        - $ref: '#/components/parameters/trunks_tenant_id'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrunksIndexResponse'
+          description: Ok
+      summary: List trunks
+      tags:
+        - trunks
+    post:
+      description: |-
+        Error codes:
+
+        Normal response codes: 201
+
+        Error response codes: 400, 401, 404, 409
+      operationId: trunks:post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrunksCreateRequest'
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrunksCreateResponse'
+          description: Ok
+      summary: Create trunk
+      tags:
+        - trunks
+  /v2.0/trunks/{id}:
+    delete:
+      description: |-
+        Deletes a trunk, if its state allows it.
+
+        Normal response codes: 204
+
+        Error response codes: 401, 404, 409, 412
+      operationId: trunks/id:delete
+      responses:
+        '204':
+          description: Ok
+      summary: Delete trunk
+      tags:
+        - trunks
+    get:
+      description: |-
+        Shows details for a trunk.
+
+        Use the `fields` query parameter to control which fields are returned
+        in the response body.
+        For more information, see [Fields](#fields).
+
+        Normal response codes: 200
+
+        Error response codes: 401, 404
+      operationId: trunks/id:get
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrunkShowResponse'
+          description: Ok
+      summary: Show trunk
+      tags:
+        - trunks
+    parameters:
+      - $ref: '#/components/parameters/trunks_trunk_id'
+    put:
+      description: |-
+        The update request is only for changing fields like name, description or
+        admin_state_up. Setting the admin_state_up to False locks the trunk in
+        that it prevents operations such as as adding/removing subports.
+
+        Normal response codes: 200
+
+        Error response codes: 400, 401, 404, 409, 412
+      operationId: trunks/id:put
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrunkUpdateRequest'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrunkUpdateResponse'
+          description: Ok
+      summary: Update trunk
+      tags:
+        - trunks
+  /v2.0/trunks/{id}/add_subports:
+    parameters:
+      - $ref: '#/components/parameters/trunks_trunk_id'
+    put:
+      description: |-
+        Normal response codes: 200
+
+        Error response codes: 400, 401, 404, 409
+      operationId: trunks/id/add_subports:put
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrunksAdd_SubportsAdd_SubportsRequest'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrunksAdd_SubportsAdd_SubportsResponse'
+          description: Ok
+      summary: Add subports to trunk
+      tags:
+        - trunks
+  /v2.0/trunks/{id}/get_subports:
+    get:
+      description: |-
+        Normal response codes: 200
+
+        Standard query parameters are supported on the URI.
+        For more information, see [Filtering and Column Selection](#filtering).
+
+        Use the `fields` query parameter to control which fields are returned
+        in the response body.
+        For more information, see [Fields](#fields).
+
+        Pagination query parameters are supported if Neutron configuration supports
+        it by overriding `allow_pagination=false`.
+        For more information, see [Pagination](#pagination).
+
+        Sorting query parameters are supported if Neutron configuration supports
+        it with `allow_sorting=true`.
+        For more information, see [Sorting](#sorting).
+
+        Error response codes: 401, 404
+      operationId: trunks/id/get_subports:get
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrunksGet_SubportsGet_SubportsResponse'
+          description: Ok
+      summary: List subports for trunk
+      tags:
+        - trunks
+    parameters:
+      - $ref: '#/components/parameters/trunks_trunk_id'
+  /v2.0/trunks/{id}/remove_subports:
+    parameters:
+      - $ref: '#/components/parameters/trunks_trunk_id'
+    put:
+      description: |-
+        Normal response codes: 200
+
+        Error response codes: 400, 401, 404, 409
+      operationId: trunks/id/remove_subports:put
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrunksRemove_SubportsRemove_SubportsRequest'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrunksRemove_SubportsRemove_SubportsResponse'
+          description: Ok
+      summary: Delete subports from trunk
+      tags:
+        - trunks
   /v2.0/trunks/{trunk_id}/tags:
     delete:
       operationId: trunks/trunk_id/tags:delete
@@ -10266,14 +10489,6 @@ components:
         type:
           - integer
           - string
-    networks_qinq:
-      description: qinq query parameter for /v2.0/networks API
-      in: query
-      name: qinq
-      schema:
-        type:
-          - boolean
-          - string
     networks_revision_number:
       description: revision_number query parameter for /v2.0/networks API
       in: query
@@ -10344,14 +10559,6 @@ components:
       schema:
         maxLength: 255
         type: string
-    networks_vlan_transparent:
-      description: vlan_transparent query parameter for /v2.0/networks API
-      in: query
-      name: vlan_transparent
-      schema:
-        type:
-          - boolean
-          - string
     next_providers_next_provider_flavor_id:
       description: flavor_id parameter for 
         /v2.0/flavors/{flavor_id}/next_providers/{id} API
@@ -11865,6 +12072,93 @@ components:
       schema:
         maxLength: 255
         type: string
+    trunks_admin_state_up:
+      description: admin_state_up query parameter for /v2.0/trunks API
+      in: query
+      name: admin_state_up
+      schema:
+        type:
+          - boolean
+          - string
+    trunks_description:
+      description: description query parameter for /v2.0/trunks API
+      in: query
+      name: description
+      schema:
+        maxLength: 255
+        type: string
+    trunks_id:
+      description: id query parameter for /v2.0/trunks API
+      in: query
+      name: id
+      schema:
+        format: uuid
+        type: string
+    trunks_name:
+      description: name query parameter for /v2.0/trunks API
+      in: query
+      name: name
+      schema:
+        type: string
+    trunks_not-tags:
+      description: not-tags query parameter for /v2.0/trunks API
+      explode: false
+      in: query
+      name: not-tags
+      schema:
+        items:
+          type: string
+        type: array
+      style: form
+    trunks_not-tags-any:
+      description: not-tags-any query parameter for /v2.0/trunks API
+      explode: false
+      in: query
+      name: not-tags-any
+      schema:
+        items:
+          type: string
+        type: array
+      style: form
+    trunks_port_id:
+      description: port_id query parameter for /v2.0/trunks API
+      in: query
+      name: port_id
+      schema:
+        format: uuid
+        type: string
+    trunks_revision_number:
+      description: revision_number query parameter for /v2.0/trunks API
+      in: query
+      name: revision_number
+      schema:
+        type: string
+    trunks_status:
+      description: status query parameter for /v2.0/trunks API
+      in: query
+      name: status
+      schema:
+        type: string
+    trunks_tags:
+      description: tags query parameter for /v2.0/trunks API
+      explode: false
+      in: query
+      name: tags
+      schema:
+        items:
+          type: string
+        type: array
+      style: form
+    trunks_tags-any:
+      description: tags-any query parameter for /v2.0/trunks API
+      explode: false
+      in: query
+      name: tags-any
+      schema:
+        items:
+          type: string
+        type: array
+      style: form
     trunks_tags_id:
       description: id parameter for /v2.0/trunks/{trunk_id}/tags/{id} API
       in: path
@@ -11876,6 +12170,20 @@ components:
       description: trunk_id parameter for /v2.0/trunks/{trunk_id}/tags/{id} API
       in: path
       name: trunk_id
+      required: true
+      schema:
+        type: string
+    trunks_tenant_id:
+      description: tenant_id query parameter for /v2.0/trunks API
+      in: query
+      name: tenant_id
+      schema:
+        maxLength: 255
+        type: string
+    trunks_trunk_id:
+      description: id parameter for /v2.0/trunks/{id} API
+      in: path
+      name: id
       required: true
       schema:
         type: string
@@ -16863,10 +17171,6 @@ components:
               type:
                 - integer
                 - string
-            qinq:
-              type:
-                - boolean
-                - string
             qos_policy_id:
               description: |-
                 The ID of the QoS policy associated with the network.
@@ -16933,13 +17237,6 @@ components:
               description: |-
                 Time at which the resource has been updated (in UTC ISO8601 format).
               type: string
-            vlan_transparent:
-              description: |-
-                Indicates the VLAN transparency mode of the network, which is
-                VLAN transparent (`true`) or not VLAN transparent (`false`).
-              type:
-                - boolean
-                - string
           type: object
       type: object
     NetworkUpdateRequest:
@@ -17173,10 +17470,6 @@ components:
               type:
                 - integer
                 - string
-            qinq:
-              type:
-                - boolean
-                - string
             qos_policy_id:
               description: |-
                 The ID of the QoS policy associated with the network.
@@ -17243,10 +17536,6 @@ components:
               description: |-
                 Time at which the resource has been updated (in UTC ISO8601 format).
               type: string
-            vlan_transparent:
-              type:
-                - boolean
-                - string
           type: object
       type: object
     Network_Ip_AvailabilitiesCreateRequest:
@@ -17841,10 +18130,6 @@ components:
               type:
                 - integer
                 - string
-            qinq:
-              type:
-                - boolean
-                - string
             qos_policy_id:
               description: |-
                 The ID of the QoS policy associated with the network.
@@ -17887,13 +18172,6 @@ components:
                 You cannot change this value through authorization policies.
               maxLength: 255
               type: string
-            vlan_transparent:
-              description: |-
-                Indicates the VLAN transparency mode of the network, which is
-                VLAN transparent (`true`) or not VLAN transparent (`false`).
-              type:
-                - boolean
-                - string
           type: object
       type: object
     NetworksCreateResponse:
@@ -18014,10 +18292,6 @@ components:
               type:
                 - integer
                 - string
-            qinq:
-              type:
-                - boolean
-                - string
             qos_policy_id:
               description: |-
                 The ID of the QoS policy associated with the network.
@@ -18084,13 +18358,6 @@ components:
               description: |-
                 Time at which the resource has been updated (in UTC ISO8601 format).
               type: string
-            vlan_transparent:
-              description: |-
-                Indicates the VLAN transparency mode of the network, which is
-                VLAN transparent (`true`) or not VLAN transparent (`false`).
-              type:
-                - boolean
-                - string
           type: object
       type: object
     NetworksDhcp_AgentShowResponse:
@@ -18234,10 +18501,6 @@ components:
                 type:
                   - integer
                   - string
-              qinq:
-                type:
-                  - boolean
-                  - string
               qos_policy_id:
                 description: |-
                   The ID of the QoS policy associated with the network.
@@ -18304,13 +18567,6 @@ components:
                 description: |-
                   Time at which the resource has been updated (in UTC ISO8601 format).
                 type: string
-              vlan_transparent:
-                description: |-
-                  Indicates the VLAN transparency mode of the network, which is
-                  VLAN transparent (`true`) or not VLAN transparent (`false`).
-                type:
-                  - boolean
-                  - string
             type: object
           type: array
       type: object
@@ -18855,6 +19111,8 @@ components:
                 The ID of the project.
               maxLength: 255
               type: string
+            trunk_details:
+              type: string
             updated_at:
               description: |-
                 Time at which the resource has been updated (in UTC ISO8601 format).
@@ -19393,6 +19651,8 @@ components:
               description: |-
                 The ID of the project.
               maxLength: 255
+              type: string
+            trunk_details:
               type: string
             updated_at:
               description: |-
@@ -20249,6 +20509,8 @@ components:
                 The ID of the project.
               maxLength: 255
               type: string
+            trunk_details:
+              type: string
             updated_at:
               description: |-
                 Time at which the resource has been updated (in UTC ISO8601 format).
@@ -20566,6 +20828,8 @@ components:
                 description: |-
                   The ID of the project.
                 maxLength: 255
+                type: string
+              trunk_details:
                 type: string
               updated_at:
                 description: |-
@@ -28567,6 +28831,391 @@ components:
             maxLength: 255
             type: string
           type: array
+      type: object
+    TrunkShowResponse:
+      description: Response of the trunks/id:get operation
+      properties:
+        trunk:
+          properties:
+            admin_state_up:
+              description: |-
+                The administrative state of the trunk, which
+                is up (`true`) or down (`false`).
+              type:
+                - boolean
+                - string
+            created_at:
+              description: |-
+                Time at which the resource has been created (in UTC ISO8601 format).
+              type: string
+            description:
+              description: |-
+                The description for the resource.
+              maxLength: 255
+              type: string
+            id:
+              description: |-
+                The ID for the resource.
+              format: uuid
+              type: string
+            name:
+              description: |-
+                The name of the resource.
+              type: string
+            port_id:
+              description: |-
+                The ID of the parent port.
+              format: uuid
+              type: string
+            revision_number:
+              description: |-
+                The revision number of the resource.
+              type: integer
+            status:
+              description: |-
+                The status for the trunk. Possible values are `ACTIVE`,
+                `DOWN`, `BUILD`, `DEGRADED`, and `ERROR`.
+              type: string
+            sub_ports:
+              description: |-
+                A list of ports associated with the trunk.
+              items:
+                properties:
+                  port_id:
+                    format: uuid
+                    type: string
+                  segmentation_id:
+                    type: integer
+                  segmentation_type:
+                    type: string
+                type: object
+              type: array
+            tags:
+              description: |-
+                The list of tags on the resource.
+              items:
+                type: string
+              type: array
+            tenant_id:
+              description: |-
+                The ID of the project.
+              maxLength: 255
+              type: string
+            updated_at:
+              description: |-
+                Time at which the resource has been updated (in UTC ISO8601 format).
+              type: string
+          type: object
+      type: object
+    TrunkUpdateRequest:
+      description: Request of the trunks/id:put operation
+      properties:
+        trunk:
+          properties:
+            admin_state_up:
+              type:
+                - boolean
+                - string
+            description:
+              maxLength: 255
+              type: string
+            name:
+              type: string
+          type: object
+      type: object
+    TrunkUpdateResponse:
+      description: Response of the trunks/id:put operation
+      properties:
+        trunk:
+          properties:
+            admin_state_up:
+              description: |-
+                The administrative state of the trunk, which
+                is up (`true`) or down (`false`).
+              type:
+                - boolean
+                - string
+            created_at:
+              description: |-
+                Time at which the resource has been created (in UTC ISO8601 format).
+              type: string
+            description:
+              description: |-
+                The description for the resource.
+              maxLength: 255
+              type: string
+            id:
+              description: |-
+                The ID for the resource.
+              format: uuid
+              type: string
+            name:
+              description: |-
+                The name of the resource.
+              type: string
+            port_id:
+              description: |-
+                The ID of the parent port.
+              format: uuid
+              type: string
+            revision_number:
+              description: |-
+                The revision number of the resource.
+              type: integer
+            status:
+              description: |-
+                The status for the trunk. Possible values are `ACTIVE`,
+                `DOWN`, `BUILD`, `DEGRADED`, and `ERROR`.
+              type: string
+            sub_ports:
+              description: |-
+                A list of ports associated with the trunk.
+              items:
+                properties:
+                  port_id:
+                    format: uuid
+                    type: string
+                  segmentation_id:
+                    type: integer
+                  segmentation_type:
+                    type: string
+                type: object
+              type: array
+            tags:
+              description: |-
+                The list of tags on the resource.
+              items:
+                type: string
+              type: array
+            tenant_id:
+              description: |-
+                The ID of the project.
+              maxLength: 255
+              type: string
+            updated_at:
+              description: |-
+                Time at which the resource has been updated (in UTC ISO8601 format).
+              type: string
+          type: object
+      type: object
+    TrunksAdd_SubportsAdd_SubportsRequest:
+      description: Request of the trunks/id/add_subports:put operation
+      type: object
+    TrunksAdd_SubportsAdd_SubportsResponse:
+      description: Response of the trunks/id/add_subports:put operation
+      type: object
+    TrunksCreateRequest:
+      description: Request of the trunks:post operation
+      properties:
+        trunk:
+          properties:
+            admin_state_up:
+              description: |-
+                The administrative state of the trunk, which
+                is up (`true`) or down (`false`).
+              type:
+                - boolean
+                - string
+            description:
+              description: |-
+                The description for the resource.
+              maxLength: 255
+              type: string
+            name:
+              description: |-
+                The name of the resource.
+              type: string
+            port_id:
+              description: |-
+                The ID of the parent port.
+              format: uuid
+              type: string
+            sub_ports:
+              description: |-
+                A list of ports associated with the trunk.
+              items:
+                properties:
+                  port_id:
+                    format: uuid
+                    type: string
+                  segmentation_id:
+                    type: integer
+                  segmentation_type:
+                    type: string
+                type: object
+              type: array
+            tenant_id:
+              description: |-
+                The ID of the project.
+              maxLength: 255
+              type: string
+          required:
+            - port_id
+          type: object
+      type: object
+    TrunksCreateResponse:
+      description: Response of the trunks:post operation
+      properties:
+        trunk:
+          properties:
+            admin_state_up:
+              description: |-
+                The administrative state of the trunk, which
+                is up (`true`) or down (`false`).
+              type:
+                - boolean
+                - string
+            created_at:
+              description: |-
+                Time at which the resource has been created (in UTC ISO8601 format).
+              type: string
+            description:
+              description: |-
+                The description for the resource.
+              maxLength: 255
+              type: string
+            id:
+              description: |-
+                The ID for the resource.
+              format: uuid
+              type: string
+            name:
+              description: |-
+                The name of the resource.
+              type: string
+            port_id:
+              description: |-
+                The ID of the parent port.
+              format: uuid
+              type: string
+            revision_number:
+              description: |-
+                The revision number of the resource.
+              type: integer
+            status:
+              description: |-
+                The status for the trunk. Possible values are `ACTIVE`,
+                `DOWN`, `BUILD`, `DEGRADED`, and `ERROR`.
+              type: string
+            sub_ports:
+              description: |-
+                A list of ports associated with the trunk.
+              items:
+                properties:
+                  port_id:
+                    format: uuid
+                    type: string
+                  segmentation_id:
+                    type: integer
+                  segmentation_type:
+                    type: string
+                type: object
+              type: array
+            tags:
+              description: |-
+                The list of tags on the resource.
+              items:
+                type: string
+              type: array
+            tenant_id:
+              description: |-
+                The ID of the project.
+              maxLength: 255
+              type: string
+            updated_at:
+              description: |-
+                Time at which the resource has been updated (in UTC ISO8601 format).
+              type: string
+          type: object
+      type: object
+    TrunksGet_SubportsGet_SubportsResponse:
+      description: Response of the trunks/id/get_subports:get operation
+      type: object
+    TrunksIndexResponse:
+      description: Response of the trunks:get operation
+      properties:
+        trunks:
+          items:
+            properties:
+              admin_state_up:
+                description: |-
+                  The administrative state of the trunk, which
+                  is up (`true`) or down (`false`).
+                type:
+                  - boolean
+                  - string
+              created_at:
+                description: |-
+                  Time at which the resource has been created (in UTC ISO8601 format).
+                type: string
+              description:
+                description: |-
+                  The description for the resource.
+                maxLength: 255
+                type: string
+              id:
+                description: |-
+                  The ID for the resource.
+                format: uuid
+                type: string
+              name:
+                description: |-
+                  The name of the resource.
+                type: string
+              port_id:
+                description: |-
+                  The ID of the parent port.
+                format: uuid
+                type: string
+              revision_number:
+                description: |-
+                  The revision number of the resource.
+                type: integer
+              status:
+                description: |-
+                  The status for the trunk. Possible values are `ACTIVE`,
+                  `DOWN`, `BUILD`, `DEGRADED`, and `ERROR`.
+                type: string
+              sub_ports:
+                description: |-
+                  A list of ports associated with the trunk.
+                items:
+                  properties:
+                    port_id:
+                      format: uuid
+                      type: string
+                    segmentation_id:
+                      type: integer
+                    segmentation_type:
+                      type: string
+                  type: object
+                type: array
+              tags:
+                description: |-
+                  The list of tags on the resource.
+                items:
+                  type: string
+                type: array
+              tenant_id:
+                description: |-
+                  The ID of the project that owns the resource.
+                  Only administrative and users with advsvc role can specify
+                  a project ID other than their own.
+                  You cannot change this value through authorization policies.
+                maxLength: 255
+                type: string
+              updated_at:
+                description: |-
+                  Time at which the resource has been updated (in UTC ISO8601 format).
+                type: string
+            type: object
+          type: array
+      type: object
+    TrunksRemove_SubportsRemove_SubportsRequest:
+      description: Request of the trunks/id/remove_subports:put operation
+      type: object
+    TrunksRemove_SubportsRemove_SubportsResponse:
+      description: Response of the trunks/id/remove_subports:put operation
       type: object
     TrunksTagUpdateRequest:
       description: Request of the trunks/trunk_id/tags/id:put operation
