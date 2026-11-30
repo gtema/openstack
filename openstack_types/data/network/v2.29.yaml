@@ -1,7 +1,6 @@
 openapi: 3.1.0
 info:
-  description: |-
-    None
+  description: Network API provided by Neutron service
   title: OpenStack Network API
   version: '2.29'
 paths:

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   description: |-
-    None
+    Container Management Infrastructure API provided by Magnum service
   title: OpenStack Container Managent Infrastructure API
   version: '1.14'
 paths:
@@ -246,10 +246,6 @@ paths:
         | param cluster_id: | |
         | --- | --- |
         |  | cluster id. |
-
-        System Message: WARNING/2 (<string>, line 4)
-
-        Field list ends without a blank line; unexpected unindent.
 
         :param : resource name.
         :param values: a json document to update a nodegroup.
