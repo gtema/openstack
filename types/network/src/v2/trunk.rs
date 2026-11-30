@@ -16,4 +16,5 @@
 // `openstack-codegenerator`.
 
 //! `Network` Service bindings
+pub mod response;
 pub mod tag;
