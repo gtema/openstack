@@ -31,6 +31,8 @@ mod dns;
 mod identity;
 #[cfg(feature = "image")]
 mod image;
+#[cfg(feature = "key_manager")]
+mod key_manager;
 #[cfg(feature = "load_balancer")]
 mod load_balancer;
 #[cfg(feature = "network")]
@@ -89,6 +91,17 @@ pub fn get_client<S: AsRef<str>>(service: S) -> FakeOpenStackClient {
                 Url::parse(
                     &env::var("OPENSTACK_IMAGE_ENDPOINT")
                         .expect("OPENSTACK_IMAGE_ENDPOINT environment variable must be present"),
+                )
+                .expect("url must be valid uri"),
+            );
+        }
+        "key-manager" => {
+            client.add_endpoint(
+                service,
+                Url::parse(
+                    &env::var("OPENSTACK_KEY_MANAGER_ENDPOINT").expect(
+                        "OPENSTACK_KEY_MANAGER_ENDPOINT environment variable must be present",
+                    ),
                 )
                 .expect("url must be valid uri"),
             );

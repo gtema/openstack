@@ -20,7 +20,7 @@
 //! Wraps invoking of the `v1/containers/{container_id}/acl` with `PUT` method
 
 use clap::Args;
-use eyre::{OptionExt, WrapErr};
+use eyre::WrapErr;
 use tracing::info;
 
 use openstack_cli_core::cli::CliArgs;

@@ -15,8 +15,10 @@
 mod acl;
 mod consumer;
 mod create_autogen;
+mod crud;
 mod delete_autogen;
 mod list_autogen;
+mod list_smoke;
 mod metadata;
 mod payload;
 mod show_autogen;
