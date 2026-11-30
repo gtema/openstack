@@ -111,11 +111,11 @@ impl RestEndpoint for Request<'_> {
 
     fn endpoint(&self) -> Cow<'static, str> {
         format!(
-      "OS-INHERIT/projects/{project_id}/groups/{group_id}/roles/{role_id}/inherited_to_projects",
-          group_id = self.group_id.as_ref(),
-          project_id = self.project_id.as_ref(),
-          role_id = self.role_id.as_ref(),
-      ).into()
+       "OS-INHERIT/projects/{project_id}/groups/{group_id}/roles/{role_id}/inherited_to_projects",
+           group_id = self.group_id.as_ref(),
+           project_id = self.project_id.as_ref(),
+           role_id = self.role_id.as_ref(),
+       ).into()
     }
 
     fn parameters(&self) -> QueryParams<'_> {
@@ -189,11 +189,11 @@ mod tests {
         let mock = server.mock(|when, then| {
             when.method(httpmock::Method::PUT)
             .path(format!(
-      "/OS-INHERIT/projects/{project_id}/groups/{group_id}/roles/{role_id}/inherited_to_projects",
-          group_id = "group_id",
-          project_id = "project_id",
-          role_id = "role_id",
-      ));
+       "/OS-INHERIT/projects/{project_id}/groups/{group_id}/roles/{role_id}/inherited_to_projects",
+           group_id = "group_id",
+           project_id = "project_id",
+           role_id = "role_id",
+       ));
 
             then.status(200)
                 .header("content-type", "application/json")
@@ -218,11 +218,11 @@ mod tests {
         let mock = server.mock(|when, then| {
             when.method(httpmock::Method::PUT)
                 .path(format!(
-      "/OS-INHERIT/projects/{project_id}/groups/{group_id}/roles/{role_id}/inherited_to_projects",
-          group_id = "group_id",
-          project_id = "project_id",
-          role_id = "role_id",
-      ))
+       "/OS-INHERIT/projects/{project_id}/groups/{group_id}/roles/{role_id}/inherited_to_projects",
+           group_id = "group_id",
+           project_id = "project_id",
+           role_id = "role_id",
+       ))
                 .header("foo", "bar")
                 .header("not_foo", "not_bar");
             then.status(200)

@@ -192,11 +192,11 @@ mod tests {
         let mock = server.mock(|when, then| {
             when.method(httpmock::Method::PUT)
             .path(format!(
-      "/OS-INHERIT/domains/{domain_id}/users/{user_id}/roles/{role_id}/inherited_to_projects",
-          domain_id = "domain_id",
-          role_id = "role_id",
-          user_id = "user_id",
-      ));
+       "/OS-INHERIT/domains/{domain_id}/users/{user_id}/roles/{role_id}/inherited_to_projects",
+           domain_id = "domain_id",
+           role_id = "role_id",
+           user_id = "user_id",
+       ));
 
             then.status(200)
                 .header("content-type", "application/json")
@@ -221,11 +221,11 @@ mod tests {
         let mock = server.mock(|when, then| {
             when.method(httpmock::Method::PUT)
                 .path(format!(
-      "/OS-INHERIT/domains/{domain_id}/users/{user_id}/roles/{role_id}/inherited_to_projects",
-          domain_id = "domain_id",
-          role_id = "role_id",
-          user_id = "user_id",
-      ))
+       "/OS-INHERIT/domains/{domain_id}/users/{user_id}/roles/{role_id}/inherited_to_projects",
+           domain_id = "domain_id",
+           role_id = "role_id",
+           user_id = "user_id",
+       ))
                 .header("foo", "bar")
                 .header("not_foo", "not_bar");
             then.status(200)

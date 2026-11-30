@@ -15356,6 +15356,17 @@ components:
               so serving a token response never re-copies the service/endpoint
               strings.
           - type: 'null'
+        cnf:
+          oneOf:
+          - $ref: '#/components/schemas/TokenConfirmation'
+            description: |-
+              The sender constraint of a DPoP-bound token (RFC 7800).
+
+              Present only when the token is bound to a proof key. A service that
+              validates a token on behalf of its holder must treat a token with this
+              field as usable only together with a proof of that key, which the
+              validating call cannot carry.
+          - type: 'null'
         domain:
           oneOf:
           - $ref: '#/components/schemas/Domain'
@@ -15411,6 +15422,15 @@ components:
         user:
           $ref: '#/components/schemas/User'
           description: A user object.
+    TokenConfirmation:
+      type: object
+      description: Sender constraint (`cnf`) of a DPoP-bound token.
+      required:
+      - jkt
+      properties:
+        jkt:
+          type: string
+          description: RFC 7638 SHA-256 thumbprint of the DPoP proof key.
     TokenResponse:
       type: object
       required:
