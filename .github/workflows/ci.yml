@@ -168,6 +168,10 @@ jobs:
         run: |
           docker run --init --rm -d -v "$GITHUB_WORKSPACE/openstack_types/data":"/data" -p 4014:4010 stoplight/prism:4 mock -h 0.0.0.0 /data/image/v2.yaml -d
 
+      - name: Start prism mock server - Key Manager
+        run: |
+          docker run --init --rm -d -v "$GITHUB_WORKSPACE/openstack_types/data":"/data" -p 4018:4010 stoplight/prism:4 mock -h 0.0.0.0 /data/key-manager/v1.yaml -d
+
       - name: Start prism mock server - Load Balancer
         run: |
           docker run --init --rm -d -v "$GITHUB_WORKSPACE/openstack_types/data":"/data" -p 4015:4010 stoplight/prism:4 mock -h 0.0.0.0 /data/load-balancer/v2.yaml -d
@@ -187,6 +191,7 @@ jobs:
           OPENSTACK_DNS_ENDPOINT: http://localhost:4012/v2
           OPENSTACK_IDENTITY_ENDPOINT: http://localhost:4013/v3
           OPENSTACK_IMAGE_ENDPOINT: http://localhost:4014/v2
+          OPENSTACK_KEY_MANAGER_ENDPOINT: http://localhost:4018/v1
           OPENSTACK_LOAD_BALANCER_ENDPOINT: http://localhost:4015/v2
           OPENSTACK_NETWORK_ENDPOINT: http://localhost:4016/v2.0
           OPENSTACK_OBJECT_STORE_ENDPOINT: http://localhost:4017/v1

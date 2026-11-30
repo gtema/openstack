@@ -20,7 +20,6 @@
 //! Wraps invoking of the `v1/secrets/{secret_id}/consumers` with `DELETE` method
 
 use clap::Args;
-use eyre::{OptionExt, WrapErr};
 use tracing::info;
 
 use openstack_cli_core::cli::CliArgs;
@@ -28,11 +27,8 @@ use openstack_cli_core::error::OpenStackCliError;
 use openstack_cli_core::output::OutputProcessor;
 use openstack_sdk::AsyncOpenStack;
 
-use http::Response;
 use openstack_sdk::api::QueryAsync;
 use openstack_sdk::api::key_manager::v1::secret::consumer::delete;
-use openstack_sdk::api::raw;
-use openstack_types::key_manager::v1::secret::consumer::response;
 
 /// Command without description in OpenAPI
 #[derive(Args)]
@@ -110,7 +106,7 @@ impl ConsumerCommand {
             .build()
             .map_err(|x| OpenStackCliError::EndpointBuild(x.to_string()))?;
 
-        let _rsp: Response<Bytes> = raw(ep).query_async(client).await?;
+        openstack_sdk::api::ignore(ep).query_async(client).await?;
         // Show command specific hints
         op.show_command_hint()?;
         Ok(())

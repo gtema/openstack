@@ -125,6 +125,11 @@ jobs:
           # volume's `status` as `None`, breaking any later attach/boot of
           # that volume. The functional test exercises volume backups.
           enabled_services: swift,c-bak
+          # Barbican (key-manager) is not part of devstack core and is
+          # installed as a plugin. The plugin enables its own services
+          # (barbican-svc, barbican-retry, barbican-keystone-listener).
+          conf_overrides: |
+            enable_plugin barbican https://opendev.org/openstack/barbican
           log_dir: /tmp/devstack-logs
 
       - name: Execute functional tests
@@ -138,7 +143,8 @@ jobs:
         run: |
           for unit in g-api \
                       c-api c-sch c-vol c-bak \
-                      n-api n-cond n-sch n-cpu; do
+                      n-api n-cond n-sch n-cpu \
+                      barbican-svc barbican-retry; do
             echo "::group::journalctl -u devstack@${unit}"
             journalctl -u "devstack@${unit}" --no-pager || true
             echo "::endgroup::"

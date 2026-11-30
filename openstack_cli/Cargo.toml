@@ -29,6 +29,7 @@ default = [
   "dns",
   "identity",
   "image",
+  "key_manager",
   "load_balancer",
   "network",
   "object_store",
@@ -40,6 +41,7 @@ container_infra = []
 dns = []
 identity = []
 image = ["openstack_sdk/image"]
+key_manager = []
 load_balancer = []
 network = []
 object_store = []

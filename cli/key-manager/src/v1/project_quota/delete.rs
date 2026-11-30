@@ -20,7 +20,7 @@
 //! Wraps invoking of the `v1/project-quotas/{project_id}` with `DELETE` method
 
 use clap::Args;
-use eyre::{OptionExt, WrapErr};
+use eyre::OptionExt;
 use tracing::info;
 
 use openstack_cli_core::cli::CliArgs;
@@ -29,12 +29,10 @@ use openstack_cli_core::output::OutputProcessor;
 use openstack_sdk::AsyncOpenStack;
 
 use eyre::eyre;
-use http::Response;
 use openstack_sdk::api::QueryAsync;
 use openstack_sdk::api::find_by_name;
 use openstack_sdk::api::identity::v3::project::find as find_project;
 use openstack_sdk::api::key_manager::v1::project_quota::delete;
-use openstack_sdk::api::raw;
 use tracing::warn;
 
 /// Command without description in OpenAPI

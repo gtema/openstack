@@ -19,14 +19,14 @@ use clap::{Parser, Subcommand};
 use openstack_cli_core::{cli::CliArgs, error::OpenStackCliError};
 use openstack_sdk::{AsyncOpenStack, types::ServiceType};
 
-// pub mod container;
-// pub mod order;
-// pub mod project_quota;
-// pub mod quota;
-// pub mod secret;
-// pub mod secret_store;
-// pub mod transport_key;
-// pub mod version;
+pub mod container;
+pub mod order;
+pub mod project_quota;
+pub mod quota;
+pub mod secret;
+pub mod secret_store;
+pub mod transport_key;
+pub mod version;
 
 /// Key-manager (Barbican) service operations
 #[derive(Parser)]
@@ -39,35 +39,37 @@ pub struct KeyManagerCommand {
 /// Key-manager resources commands
 #[allow(missing_docs)]
 #[derive(Subcommand)]
-pub enum KeyManagerCommands {}
+pub enum KeyManagerCommands {
+    Container(Box<container::ContainerCommand>),
+    Order(Box<order::OrderCommand>),
+    ProjectQuota(Box<project_quota::ProjectQuotaCommand>),
+    Quota(Box<quota::QuotaCommand>),
+    Secret(Box<secret::SecretCommand>),
+    SecretStore(Box<secret_store::SecretStoreCommand>),
+    TransportKey(Box<transport_key::TransportKeyCommand>),
+    Version(Box<version::VersionCommand>),
+}
 
 impl KeyManagerCommand {
     /// Perform command action
     pub async fn take_action<C: CliArgs>(
         &self,
-        _parsed_args: &C,
+        parsed_args: &C,
         session: &mut AsyncOpenStack,
     ) -> Result<(), OpenStackCliError> {
         session
             .discover_service_endpoint(&ServiceType::KeyManager)
             .await?;
 
-        // match &self.command {
-        //     KeyManagerCommands::Container(cmd) => cmd.take_action(parsed_args, session).await,
-        //     KeyManagerCommands::Order(cmd) => cmd.take_action(parsed_args, session).await,
-        //     KeyManagerCommands::ProjectQuota(cmd) => {
-        //         cmd.take_action(parsed_args, session).await
-        //     }
-        //     KeyManagerCommands::Quota(cmd) => cmd.take_action(parsed_args, session).await,
-        //     KeyManagerCommands::Secret(cmd) => cmd.take_action(parsed_args, session).await,
-        //     KeyManagerCommands::SecretStore(cmd) => {
-        //         cmd.take_action(parsed_args, session).await
-        //     }
-        //     KeyManagerCommands::TransportKey(cmd) => {
-        //         cmd.take_action(parsed_args, session).await
-        //     }
-        //     KeyManagerCommands::Version(cmd) => cmd.take_action(parsed_args, session).await,
-        // }
-        Ok(())
+        match &self.command {
+            KeyManagerCommands::Container(cmd) => cmd.take_action(parsed_args, session).await,
+            KeyManagerCommands::Order(cmd) => cmd.take_action(parsed_args, session).await,
+            KeyManagerCommands::ProjectQuota(cmd) => cmd.take_action(parsed_args, session).await,
+            KeyManagerCommands::Quota(cmd) => cmd.take_action(parsed_args, session).await,
+            KeyManagerCommands::Secret(cmd) => cmd.take_action(parsed_args, session).await,
+            KeyManagerCommands::SecretStore(cmd) => cmd.take_action(parsed_args, session).await,
+            KeyManagerCommands::TransportKey(cmd) => cmd.take_action(parsed_args, session).await,
+            KeyManagerCommands::Version(cmd) => cmd.take_action(parsed_args, session).await,
+        }
     }
 }
