@@ -39,10 +39,6 @@ use openstack_types::container_infrastructure_management::v1::cluster::nodegroup
 ///
 /// | param cluster_id: | | | --- | --- | | | cluster id. |
 ///
-/// System Message: WARNING/2 (<string>, line 4)
-///
-/// Field list ends without a blank line; unexpected unindent.
-///
 /// :param : resource name. :param values: a json document to update a
 /// nodegroup.
 #[derive(Args)]
