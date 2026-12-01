@@ -17,7 +17,7 @@
 
 //! Delete Clustertemplate command
 //!
-//! Wraps invoking of the `v1/clustertemplates/{clustertemplate_id}` with `DELETE` method
+//! Wraps invoking of the `v1/clustertemplates/{cluster_template_ident}` with `DELETE` method
 
 use clap::Args;
 use tracing::info;
@@ -50,14 +50,14 @@ struct QueryParameters {}
 /// Path parameters
 #[derive(Args)]
 struct PathParameters {
-    /// clustertemplate_id parameter for
-    /// /v1/clustertemplates/{clustertemplate_id} API
+    /// cluster_template_ident parameter for
+    /// /v1/clustertemplates/{cluster_template_ident} API
     #[arg(
         help_heading = "Path parameters",
-        id = "path_param_id",
-        value_name = "ID"
+        id = "path_param_cluster_template_ident",
+        value_name = "CLUSTER_TEMPLATE_IDENT"
     )]
-    id: String,
+    cluster_template_ident: String,
 }
 
 impl ClustertemplateCommand {
@@ -78,7 +78,7 @@ impl ClustertemplateCommand {
 
         let mut ep_builder = delete::Request::builder();
 
-        ep_builder.id(&self.path.id);
+        ep_builder.cluster_template_ident(&self.path.cluster_template_ident);
 
         let ep = ep_builder
             .build()

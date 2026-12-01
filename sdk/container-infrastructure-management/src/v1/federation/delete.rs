@@ -30,9 +30,9 @@ use std::borrow::Cow;
 #[derive(Builder, Debug, Clone)]
 #[builder(setter(strip_option))]
 pub struct Request<'a> {
-    /// federation_id parameter for /v1/federations/{federation_id} API
+    /// federation_ident parameter for /v1/federations/{federation_ident} API
     #[builder(default, setter(into))]
-    id: Cow<'a, str>,
+    federation_ident: Cow<'a, str>,
 
     #[builder(setter(name = "_headers"), default, private)]
     _headers: Option<HeaderMap>,
@@ -78,7 +78,11 @@ impl RestEndpoint for Request<'_> {
     }
 
     fn endpoint(&self) -> Cow<'static, str> {
-        format!("federations/{id}", id = self.id.as_ref(),).into()
+        format!(
+            "federations/{federation_ident}",
+            federation_ident = self.federation_ident.as_ref(),
+        )
+        .into()
     }
 
     fn parameters(&self) -> QueryParams<'_> {
@@ -134,15 +138,20 @@ mod tests {
         let server = MockServer::start();
         let client = FakeOpenStackClient::new(server.base_url());
         let mock = server.mock(|when, then| {
-            when.method(httpmock::Method::DELETE)
-                .path(format!("/federations/{id}", id = "id",));
+            when.method(httpmock::Method::DELETE).path(format!(
+                "/federations/{federation_ident}",
+                federation_ident = "federation_ident",
+            ));
 
             then.status(200)
                 .header("content-type", "application/json")
                 .json_body(json!({ "dummy": {} }));
         });
 
-        let endpoint = Request::builder().id("id").build().unwrap();
+        let endpoint = Request::builder()
+            .federation_ident("federation_ident")
+            .build()
+            .unwrap();
         let _: serde_json::Value = endpoint.query(&client).unwrap();
         mock.assert();
     }
@@ -154,7 +163,10 @@ mod tests {
         let client = FakeOpenStackClient::new(server.base_url());
         let mock = server.mock(|when, then| {
             when.method(httpmock::Method::DELETE)
-                .path(format!("/federations/{id}", id = "id",))
+                .path(format!(
+                    "/federations/{federation_ident}",
+                    federation_ident = "federation_ident",
+                ))
                 .header("foo", "bar")
                 .header("not_foo", "not_bar");
             then.status(200)
@@ -163,7 +175,7 @@ mod tests {
         });
 
         let endpoint = Request::builder()
-            .id("id")
+            .federation_ident("federation_ident")
             .headers(
                 [(
                     Some(HeaderName::from_static("foo")),

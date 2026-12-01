@@ -30,31 +30,6 @@ use serde::Serialize;
 use std::borrow::Cow;
 use std::collections::BTreeMap;
 
-/// A link representation.
-#[derive(Builder, Debug, Deserialize, Clone, Serialize)]
-#[builder(setter(strip_option))]
-pub struct Links<'a> {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(default, setter(into))]
-    pub(crate) created_at: Option<Cow<'a, str>>,
-
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(default, setter(into))]
-    pub(crate) href: Option<Cow<'a, str>>,
-
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(default, setter(into))]
-    pub(crate) rel: Option<Cow<'a, str>>,
-
-    #[serde(rename = "type", skip_serializing_if = "Option::is_none")]
-    #[builder(default, setter(into))]
-    pub(crate) _type: Option<Cow<'a, str>>,
-
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(default, setter(into))]
-    pub(crate) updated_at: Option<Cow<'a, str>>,
-}
-
 #[derive(Debug, Deserialize, Clone, Serialize)]
 pub enum Status {
     #[serde(rename = "CREATE_COMPLETE")]
@@ -81,13 +56,7 @@ pub enum Status {
 #[builder(setter(strip_option))]
 pub struct Request<'a> {
     #[builder(default, setter(into))]
-    pub(crate) created_at: Option<Cow<'a, str>>,
-
-    #[builder(default, setter(into))]
     pub(crate) hostcluster_id: Option<Cow<'a, str>>,
-
-    #[builder(default, setter(into))]
-    pub(crate) links: Option<Vec<Links<'a>>>,
 
     #[builder(default, setter(into))]
     pub(crate) member_ids: Option<Vec<Cow<'a, str>>>,
@@ -103,9 +72,6 @@ pub struct Request<'a> {
 
     #[builder(default, setter(into))]
     pub(crate) status_reason: Option<Cow<'a, str>>,
-
-    #[builder(default, setter(into))]
-    pub(crate) updated_at: Option<Cow<'a, str>>,
 
     #[builder(default, setter(into))]
     pub(crate) uuid: Option<Cow<'a, str>>,
@@ -177,14 +143,8 @@ impl RestEndpoint for Request<'_> {
     fn body(&self) -> Result<Option<(&'static str, Vec<u8>)>, BodyError> {
         let mut params = JsonBodyParams::default();
 
-        if let Some(val) = &self.created_at {
-            params.push("created_at", serde_json::to_value(val)?);
-        }
         if let Some(val) = &self.hostcluster_id {
             params.push("hostcluster_id", serde_json::to_value(val)?);
-        }
-        if let Some(val) = &self.links {
-            params.push("links", serde_json::to_value(val)?);
         }
         if let Some(val) = &self.member_ids {
             params.push("member_ids", serde_json::to_value(val)?);
@@ -200,9 +160,6 @@ impl RestEndpoint for Request<'_> {
         }
         if let Some(val) = &self.status_reason {
             params.push("status_reason", serde_json::to_value(val)?);
-        }
-        if let Some(val) = &self.updated_at {
-            params.push("updated_at", serde_json::to_value(val)?);
         }
         if let Some(val) = &self.uuid {
             params.push("uuid", serde_json::to_value(val)?);
@@ -234,7 +191,7 @@ impl RestEndpoint for Request<'_> {
 /// any codegen-side simplification -- keeps `required`, `oneOf`/mutex
 /// constraints, `enum`, ranges and descriptions that the generated struct's
 /// `Option<T>` fields alone do not express).
-pub const BODY_SCHEMA: &str = "{\"description\": \"API representation of a federation.\\n\\nThis class enforces type checking and value constraints, and converts\\nbetween the internal object model and the API representation of a\\nFederation.\", \"properties\": {\"created_at\": {\"format\": \"date-time\", \"type\": \"string\"}, \"hostcluster_id\": {\"type\": \"string\"}, \"links\": {\"items\": {\"description\": \"A link representation.\", \"properties\": {\"created_at\": {\"format\": \"date-time\", \"type\": \"string\"}, \"href\": {\"type\": \"string\"}, \"rel\": {\"type\": \"string\"}, \"type\": {\"type\": \"string\"}, \"updated_at\": {\"format\": \"date-time\", \"type\": \"string\"}}, \"type\": \"object\"}, \"type\": \"array\"}, \"member_ids\": {\"items\": {\"type\": \"string\"}, \"type\": \"array\"}, \"name\": {\"maxLength\": 242, \"minLength\": 1, \"type\": \"string\"}, \"properties\": {\"additionalProperties\": {\"type\": \"string\"}, \"type\": \"object\"}, \"status\": {\"enum\": [\"CREATE_COMPLETE\", \"CREATE_FAILED\", \"CREATE_IN_PROGRESS\", \"DELETE_COMPLETE\", \"DELETE_FAILED\", \"DELETE_IN_PROGRESS\", \"UPDATE_COMPLETE\", \"UPDATE_FAILED\", \"UPDATE_IN_PROGRESS\"], \"type\": \"string\"}, \"status_reason\": {\"type\": \"string\"}, \"updated_at\": {\"format\": \"date-time\", \"type\": \"string\"}, \"uuid\": {\"format\": \"uuid\", \"type\": \"string\"}}, \"type\": \"object\"}";
+pub const BODY_SCHEMA: &str = "{\"description\": \"API representation of a federation.\\n\\nThis class enforces type checking and value constraints, and converts\\nbetween the internal object model and the API representation of a\\nFederation.\", \"properties\": {\"created_at\": {\"format\": \"date-time\", \"readOnly\": true, \"type\": \"string\"}, \"hostcluster_id\": {\"type\": \"string\"}, \"links\": {\"items\": {\"description\": \"A link representation.\", \"properties\": {\"created_at\": {\"format\": \"date-time\", \"readOnly\": true, \"type\": \"string\"}, \"href\": {\"type\": \"string\"}, \"rel\": {\"type\": \"string\"}, \"type\": {\"type\": \"string\"}, \"updated_at\": {\"format\": \"date-time\", \"readOnly\": true, \"type\": \"string\"}}, \"type\": \"object\"}, \"readOnly\": true, \"type\": \"array\"}, \"member_ids\": {\"items\": {\"type\": \"string\"}, \"type\": \"array\"}, \"name\": {\"maxLength\": 242, \"minLength\": 1, \"type\": \"string\"}, \"properties\": {\"additionalProperties\": {\"type\": \"string\"}, \"type\": \"object\"}, \"status\": {\"enum\": [\"CREATE_COMPLETE\", \"CREATE_FAILED\", \"CREATE_IN_PROGRESS\", \"DELETE_COMPLETE\", \"DELETE_FAILED\", \"DELETE_IN_PROGRESS\", \"UPDATE_COMPLETE\", \"UPDATE_FAILED\", \"UPDATE_IN_PROGRESS\"], \"type\": \"string\"}, \"status_reason\": {\"type\": \"string\"}, \"updated_at\": {\"format\": \"date-time\", \"readOnly\": true, \"type\": \"string\"}, \"uuid\": {\"format\": \"uuid\", \"type\": \"string\"}}, \"type\": \"object\"}";
 
 #[cfg(test)]
 mod tests {

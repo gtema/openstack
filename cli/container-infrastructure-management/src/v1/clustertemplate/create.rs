@@ -32,7 +32,6 @@ use openstack_cli_core::common::parse_key_val;
 use openstack_sdk::api::QueryAsync;
 use openstack_sdk::api::container_infrastructure_management::v1::clustertemplate::create;
 use openstack_types::container_infrastructure_management::v1::clustertemplate::response;
-use serde_json::Value;
 
 /// Create new cluster template.
 #[derive(Args)]
@@ -58,9 +57,6 @@ pub struct ClustertemplateCommand {
     /// new COE names.
     #[arg(help_heading = "Body parameters", long)]
     coe: Option<Coe>,
-
-    #[arg(help_heading = "Body parameters", long)]
-    created_at: Option<String>,
 
     /// The DNS nameserver for the servers and containers in the cluster to
     /// use. This is configured in the private Neutron network for the cluster.
@@ -164,10 +160,6 @@ pub struct ClustertemplateCommand {
     #[arg(help_heading = "Body parameters", long, value_name="key=value", value_parser=parse_key_val::<String, String>)]
     labels: Option<Vec<(String, String)>>,
 
-    /// Parameter is an array, may be provided multiple times.
-    #[arg(action=clap::ArgAction::Append, help_heading = "Body parameters", long, value_name="JSON", value_parser=openstack_cli_core::common::parse_json)]
-    links: Option<Vec<Value>>,
-
     /// The flavor of the master node for this cluster template.
     #[arg(help_heading = "Body parameters", long)]
     master_flavor_id: Option<String>,
@@ -198,9 +190,6 @@ pub struct ClustertemplateCommand {
     /// sites as a comma separated list of IPs. The default is `None`.
     #[arg(help_heading = "Body parameters", long)]
     no_proxy: Option<String>,
-
-    #[arg(help_heading = "Body parameters", long)]
-    project_id: Option<String>,
 
     /// Access to a cluster template is normally limited to the admin, owner or
     /// users within the same tenant as the owners. Setting this flag makes the
@@ -234,12 +223,6 @@ pub struct ClustertemplateCommand {
     /// COE endpoints without a certificate. The default is TLS enabled.
     #[arg(help_heading = "Body parameters", long)]
     tls_disabled: Option<String>,
-
-    #[arg(help_heading = "Body parameters", long)]
-    updated_at: Option<String>,
-
-    #[arg(help_heading = "Body parameters", long)]
-    user_id: Option<String>,
 
     #[arg(help_heading = "Body parameters", long)]
     uuid: Option<String>,
@@ -304,11 +287,6 @@ impl ClustertemplateCommand {
                 Coe::Kubernetes => create::Coe::Kubernetes,
             };
             ep_builder.coe(tmp);
-        }
-
-        // Set Request.created_at data
-        if let Some(arg) = &self.created_at {
-            ep_builder.created_at(arg);
         }
 
         // Set Request.dns_nameserver data
@@ -393,15 +371,6 @@ impl ClustertemplateCommand {
             ep_builder.labels(data.into_iter());
         }
 
-        // Set Request.links data
-        if let Some(arg) = &self.links {
-            let links_builder: Vec<create::Links> = arg
-                .iter()
-                .flat_map(|v| serde_json::from_value::<create::Links>(v.to_owned()))
-                .collect::<Vec<create::Links>>();
-            ep_builder.links(links_builder);
-        }
-
         // Set Request.master_flavor_id data
         if let Some(arg) = &self.master_flavor_id {
             ep_builder.master_flavor_id(arg);
@@ -425,11 +394,6 @@ impl ClustertemplateCommand {
         // Set Request.no_proxy data
         if let Some(arg) = &self.no_proxy {
             ep_builder.no_proxy(arg);
-        }
-
-        // Set Request.project_id data
-        if let Some(arg) = &self.project_id {
-            ep_builder.project_id(arg);
         }
 
         // Set Request.public data
@@ -459,16 +423,6 @@ impl ClustertemplateCommand {
         // Set Request.tls_disabled data
         if let Some(arg) = &self.tls_disabled {
             ep_builder.tls_disabled(arg);
-        }
-
-        // Set Request.updated_at data
-        if let Some(arg) = &self.updated_at {
-            ep_builder.updated_at(arg);
-        }
-
-        // Set Request.user_id data
-        if let Some(arg) = &self.user_id {
-            ep_builder.user_id(arg);
         }
 
         // Set Request.uuid data

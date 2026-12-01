@@ -27,10 +27,10 @@ use std::borrow::Cow;
 #[derive(Builder, Debug, Clone)]
 #[builder(setter(strip_option))]
 pub struct Request<'a> {
-    /// clustertemplate_id parameter for
-    /// /v1/clustertemplates/{clustertemplate_id} API
+    /// cluster_template_ident parameter for
+    /// /v1/clustertemplates/{cluster_template_ident} API
     #[builder(default, setter(into))]
-    id: Cow<'a, str>,
+    cluster_template_ident: Cow<'a, str>,
 
     #[builder(setter(name = "_headers"), default, private)]
     _headers: Option<HeaderMap>,
@@ -76,7 +76,11 @@ impl RestEndpoint for Request<'_> {
     }
 
     fn endpoint(&self) -> Cow<'static, str> {
-        format!("clustertemplates/{id}", id = self.id.as_ref(),).into()
+        format!(
+            "clustertemplates/{cluster_template_ident}",
+            cluster_template_ident = self.cluster_template_ident.as_ref(),
+        )
+        .into()
     }
 
     fn parameters(&self) -> QueryParams<'_> {
@@ -132,15 +136,20 @@ mod tests {
         let server = MockServer::start();
         let client = FakeOpenStackClient::new(server.base_url());
         let mock = server.mock(|when, then| {
-            when.method(httpmock::Method::GET)
-                .path(format!("/clustertemplates/{id}", id = "id",));
+            when.method(httpmock::Method::GET).path(format!(
+                "/clustertemplates/{cluster_template_ident}",
+                cluster_template_ident = "cluster_template_ident",
+            ));
 
             then.status(200)
                 .header("content-type", "application/json")
                 .json_body(json!({ "dummy": {} }));
         });
 
-        let endpoint = Request::builder().id("id").build().unwrap();
+        let endpoint = Request::builder()
+            .cluster_template_ident("cluster_template_ident")
+            .build()
+            .unwrap();
         let _: serde_json::Value = endpoint.query(&client).unwrap();
         mock.assert();
     }
@@ -152,7 +161,10 @@ mod tests {
         let client = FakeOpenStackClient::new(server.base_url());
         let mock = server.mock(|when, then| {
             when.method(httpmock::Method::GET)
-                .path(format!("/clustertemplates/{id}", id = "id",))
+                .path(format!(
+                    "/clustertemplates/{cluster_template_ident}",
+                    cluster_template_ident = "cluster_template_ident",
+                ))
                 .header("foo", "bar")
                 .header("not_foo", "not_bar");
             then.status(200)
@@ -161,7 +173,7 @@ mod tests {
         });
 
         let endpoint = Request::builder()
-            .id("id")
+            .cluster_template_ident("cluster_template_ident")
             .headers(
                 [(
                     Some(HeaderName::from_static("foo")),

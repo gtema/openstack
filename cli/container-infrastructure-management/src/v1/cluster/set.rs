@@ -17,7 +17,7 @@
 
 //! Set Cluster command
 //!
-//! Wraps invoking of the `v1/clusters/{cluster_id}` with `PATCH` method
+//! Wraps invoking of the `v1/clusters/{cluster_ident}` with `PATCH` method
 
 use clap::Args;
 use eyre::{OptionExt, WrapErr};
@@ -64,18 +64,22 @@ pub struct ClusterCommand {
 
 /// Query parameters
 #[derive(Args)]
-struct QueryParameters {}
+struct QueryParameters {
+    /// rollback parameter for /v1/clusters/{cluster_ident} API
+    #[arg(help_heading = "Query parameters", long)]
+    rollback: Option<String>,
+}
 
 /// Path parameters
 #[derive(Args)]
 struct PathParameters {
-    /// cluster_id parameter for /v1/clusters/{cluster_id} API
+    /// cluster_ident parameter for /v1/clusters/{cluster_ident} API
     #[arg(
         help_heading = "Path parameters",
-        id = "path_param_id",
-        value_name = "ID"
+        id = "path_param_cluster_ident",
+        value_name = "CLUSTER_IDENT"
     )]
-    id: String,
+    cluster_ident: String,
 }
 
 #[derive(Clone, Eq, Ord, PartialEq, PartialOrd, ValueEnum)]
@@ -103,7 +107,11 @@ impl ClusterCommand {
 
         let mut ep_builder = set::Request::builder();
 
-        ep_builder.id(&self.path.id);
+        ep_builder.cluster_ident(&self.path.cluster_ident);
+        // Set query parameters
+        if let Some(val) = &self.query.rollback {
+            ep_builder.rollback(val);
+        }
 
         // Set body parameters
         // Set Request.op data

@@ -32,7 +32,6 @@ use openstack_cli_core::common::parse_key_val;
 use openstack_sdk::api::QueryAsync;
 use openstack_sdk::api::container_infrastructure_management::v1::federation::create;
 use openstack_types::container_infrastructure_management::v1::federation::response;
-use serde_json::Value;
 
 /// Create a new federation.
 ///
@@ -49,14 +48,7 @@ pub struct FederationCommand {
     path: PathParameters,
 
     #[arg(help_heading = "Body parameters", long)]
-    created_at: Option<String>,
-
-    #[arg(help_heading = "Body parameters", long)]
     hostcluster_id: Option<String>,
-
-    /// Parameter is an array, may be provided multiple times.
-    #[arg(action=clap::ArgAction::Append, help_heading = "Body parameters", long, value_name="JSON", value_parser=openstack_cli_core::common::parse_json)]
-    links: Option<Vec<Value>>,
 
     /// Parameter is an array, may be provided multiple times.
     #[arg(action=clap::ArgAction::Append, help_heading = "Body parameters", long)]
@@ -73,9 +65,6 @@ pub struct FederationCommand {
 
     #[arg(help_heading = "Body parameters", long)]
     status_reason: Option<String>,
-
-    #[arg(help_heading = "Body parameters", long)]
-    updated_at: Option<String>,
 
     #[arg(help_heading = "Body parameters", long)]
     uuid: Option<String>,
@@ -121,23 +110,9 @@ impl FederationCommand {
         let mut ep_builder = create::Request::builder();
 
         // Set body parameters
-        // Set Request.created_at data
-        if let Some(arg) = &self.created_at {
-            ep_builder.created_at(arg);
-        }
-
         // Set Request.hostcluster_id data
         if let Some(arg) = &self.hostcluster_id {
             ep_builder.hostcluster_id(arg);
-        }
-
-        // Set Request.links data
-        if let Some(arg) = &self.links {
-            let links_builder: Vec<create::Links> = arg
-                .iter()
-                .flat_map(|v| serde_json::from_value::<create::Links>(v.to_owned()))
-                .collect::<Vec<create::Links>>();
-            ep_builder.links(links_builder);
         }
 
         // Set Request.member_ids data
@@ -174,11 +149,6 @@ impl FederationCommand {
         // Set Request.status_reason data
         if let Some(arg) = &self.status_reason {
             ep_builder.status_reason(arg);
-        }
-
-        // Set Request.updated_at data
-        if let Some(arg) = &self.updated_at {
-            ep_builder.updated_at(arg);
         }
 
         // Set Request.uuid data

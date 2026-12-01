@@ -28,9 +28,13 @@ use std::borrow::Cow;
 #[derive(Builder, Debug, Clone)]
 #[builder(setter(strip_option))]
 pub struct Request<'a> {
-    /// certificate_id parameter for /v1/certificates/{certificate_id} API
+    /// ca_cert_type parameter for /v1/certificates/{cluster_ident} API
     #[builder(default, setter(into))]
-    id: Cow<'a, str>,
+    ca_cert_type: Option<Cow<'a, str>>,
+
+    /// cluster_ident parameter for /v1/certificates/{cluster_ident} API
+    #[builder(default, setter(into))]
+    cluster_ident: Cow<'a, str>,
 
     #[builder(setter(name = "_headers"), default, private)]
     _headers: Option<HeaderMap>,
@@ -76,11 +80,18 @@ impl RestEndpoint for Request<'_> {
     }
 
     fn endpoint(&self) -> Cow<'static, str> {
-        format!("certificates/{id}", id = self.id.as_ref(),).into()
+        format!(
+            "certificates/{cluster_ident}",
+            cluster_ident = self.cluster_ident.as_ref(),
+        )
+        .into()
     }
 
     fn parameters(&self) -> QueryParams<'_> {
-        QueryParams::default()
+        let mut params = QueryParams::default();
+        params.push_opt("ca_cert_type", self.ca_cert_type.as_ref());
+
+        params
     }
 
     fn service_type(&self) -> ServiceType {
@@ -132,15 +143,20 @@ mod tests {
         let server = MockServer::start();
         let client = FakeOpenStackClient::new(server.base_url());
         let mock = server.mock(|when, then| {
-            when.method(httpmock::Method::GET)
-                .path(format!("/certificates/{id}", id = "id",));
+            when.method(httpmock::Method::GET).path(format!(
+                "/certificates/{cluster_ident}",
+                cluster_ident = "cluster_ident",
+            ));
 
             then.status(200)
                 .header("content-type", "application/json")
                 .json_body(json!({ "dummy": {} }));
         });
 
-        let endpoint = Request::builder().id("id").build().unwrap();
+        let endpoint = Request::builder()
+            .cluster_ident("cluster_ident")
+            .build()
+            .unwrap();
         let _: serde_json::Value = endpoint.query(&client).unwrap();
         mock.assert();
     }
@@ -152,7 +168,10 @@ mod tests {
         let client = FakeOpenStackClient::new(server.base_url());
         let mock = server.mock(|when, then| {
             when.method(httpmock::Method::GET)
-                .path(format!("/certificates/{id}", id = "id",))
+                .path(format!(
+                    "/certificates/{cluster_ident}",
+                    cluster_ident = "cluster_ident",
+                ))
                 .header("foo", "bar")
                 .header("not_foo", "not_bar");
             then.status(200)
@@ -161,7 +180,7 @@ mod tests {
         });
 
         let endpoint = Request::builder()
-            .id("id")
+            .cluster_ident("cluster_ident")
             .headers(
                 [(
                     Some(HeaderName::from_static("foo")),

@@ -17,9 +17,10 @@
 
 //! Delete Quota command
 //!
-//! Wraps invoking of the `v1/quotas/{quota_id}` with `DELETE` method
+//! Wraps invoking of the `v1/quotas/{project_id}/{resource}` with `DELETE` method
 
 use clap::Args;
+use eyre::OptionExt;
 use tracing::info;
 
 use openstack_cli_core::cli::CliArgs;
@@ -27,14 +28,16 @@ use openstack_cli_core::error::OpenStackCliError;
 use openstack_cli_core::output::OutputProcessor;
 use openstack_sdk::AsyncOpenStack;
 
+use eyre::eyre;
 use openstack_sdk::api::QueryAsync;
 use openstack_sdk::api::container_infrastructure_management::v1::quota::delete;
+use openstack_sdk::api::find_by_name;
+use openstack_sdk::api::identity::v3::project::find as find_project;
+use tracing::warn;
 
-/// Delete Quota for a given project_id and resource.
-///
-/// | param project_id: | | | --- | --- | | | project id. | | param resource: |
-/// resource name. |
+/// Delete a resource quota for the given project id.
 #[derive(Args)]
+#[command(about = "Delete a resource quota")]
 pub struct QuotaCommand {
     /// Request Query parameters
     #[command(flatten)]
@@ -52,13 +55,32 @@ struct QueryParameters {}
 /// Path parameters
 #[derive(Args)]
 struct PathParameters {
-    /// quota_id parameter for /v1/quotas/{quota_id} API
+    /// Project resource for which the operation should be performed.
+    #[command(flatten)]
+    project: ProjectInput,
+
+    /// resource parameter for /v1/quotas/{project_id}/{resource} API
     #[arg(
         help_heading = "Path parameters",
-        id = "path_param_id",
-        value_name = "ID"
+        id = "path_param_resource",
+        value_name = "RESOURCE"
     )]
-    id: String,
+    resource: String,
+}
+
+/// Project input select group
+#[derive(Args)]
+#[group(required = true, multiple = false)]
+struct ProjectInput {
+    /// Project Name.
+    #[arg(long, help_heading = "Path parameters", value_name = "PROJECT_NAME")]
+    project_name: Option<String>,
+    /// Project ID.
+    #[arg(long, help_heading = "Path parameters", value_name = "PROJECT_ID")]
+    project_id: Option<String>,
+    /// Current project.
+    #[arg(long, help_heading = "Path parameters", action = clap::ArgAction::SetTrue)]
+    current_project: bool,
 }
 
 impl QuotaCommand {
@@ -79,7 +101,56 @@ impl QuotaCommand {
 
         let mut ep_builder = delete::Request::builder();
 
-        ep_builder.id(&self.path.id);
+        // Process path parameter `project_id`
+        if let Some(id) = &self.path.project.project_id {
+            // project_id is passed. No need to lookup
+            ep_builder.project_id(id);
+        } else if let Some(name) = &self.path.project.project_name {
+            // project_name is passed. Need to lookup resource
+            let mut sub_find_builder = find_project::Request::builder();
+            warn!(
+                "Querying project by name (because of `--project-name` parameter passed) may not be definite. This may fail in which case parameter `--project-id` should be used instead."
+            );
+
+            sub_find_builder.id(name);
+            let find_ep = sub_find_builder
+                .build()
+                .map_err(|x| OpenStackCliError::EndpointBuild(x.to_string()))?;
+            let find_data: serde_json::Value = find_by_name(find_ep).query_async(client).await?;
+            // Try to extract resource id
+            match find_data.get("id") {
+                Some(val) => match val.as_str() {
+                    Some(id_str) => {
+                        ep_builder.project_id(id_str.to_owned());
+                    }
+                    None => {
+                        return Err(OpenStackCliError::ResourceAttributeNotString(
+                            serde_json::to_string(&val)?,
+                        ));
+                    }
+                },
+                None => {
+                    return Err(OpenStackCliError::ResourceAttributeMissing(
+                        "id".to_string(),
+                    ));
+                }
+            };
+        } else if self.path.project.current_project {
+            let token = client
+                .get_auth_info()
+                .ok_or_eyre("Cannot determine current authentication information")?
+                .token;
+            if let Some(project) = token.project {
+                ep_builder.project_id(
+                    project
+                        .id
+                        .ok_or_eyre("Project ID is missing in the project auth info")?,
+                );
+            } else {
+                return Err(eyre!("Current project information can not be identified").into());
+            }
+        }
+        ep_builder.resource(&self.path.resource);
 
         let ep = ep_builder
             .build()

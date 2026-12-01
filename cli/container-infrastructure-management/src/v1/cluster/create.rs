@@ -32,7 +32,6 @@ use openstack_cli_core::common::parse_key_val;
 use openstack_sdk::api::QueryAsync;
 use openstack_sdk::api::container_infrastructure_management::v1::cluster::create;
 use openstack_types::container_infrastructure_management::v1::cluster::response;
-use serde_json::Value;
 
 /// Create new cluster based on cluster template.
 #[derive(Args)]
@@ -46,21 +45,9 @@ pub struct ClusterCommand {
     #[command(flatten)]
     path: PathParameters,
 
-    #[arg(help_heading = "Body parameters", long)]
-    api_address: Option<String>,
-
-    #[arg(help_heading = "Body parameters", long)]
-    cluster_id: Option<String>,
-
     /// The UUID of the cluster template.
     #[arg(help_heading = "Body parameters", long)]
     cluster_template_id: String,
-
-    #[arg(help_heading = "Body parameters", long)]
-    coe_version: Option<String>,
-
-    #[arg(help_heading = "Body parameters", long)]
-    container_version: Option<String>,
 
     /// The timeout for cluster creation in minutes. The value expected is a
     /// positive integer and the default is 60 minutes. If the timeout is
@@ -68,9 +55,6 @@ pub struct ClusterCommand {
     /// and the cluster status will be set to `CREATE_FAILED`.
     #[arg(help_heading = "Body parameters", long)]
     create_timeout: Option<i32>,
-
-    #[arg(help_heading = "Body parameters", long)]
-    created_at: Option<String>,
 
     /// The custom discovery url for node discovery. This is used by the COE to
     /// discover the servers that have been created to host the containers. The
@@ -146,14 +130,6 @@ pub struct ClusterCommand {
     #[arg(help_heading = "Body parameters", long, value_name="key=value", value_parser=parse_key_val::<String, String>)]
     labels_skipped: Option<Vec<(String, String)>>,
 
-    /// Parameter is an array, may be provided multiple times.
-    #[arg(action=clap::ArgAction::Append, help_heading = "Body parameters", long, value_name="JSON", value_parser=openstack_cli_core::common::parse_json)]
-    links: Option<Vec<Value>>,
-
-    /// Parameter is an array, may be provided multiple times.
-    #[arg(action=clap::ArgAction::Append, help_heading = "Body parameters", long)]
-    master_addresses: Option<Vec<String>>,
-
     /// The number of servers that will serve as master for the cluster. The
     /// default is 1. Set to more than 1 master to enable High Availability. If
     /// the option `master-lb-enabled` is specified in the cluster template,
@@ -182,32 +158,16 @@ pub struct ClusterCommand {
     #[arg(help_heading = "Body parameters", long)]
     name: Option<String>,
 
-    /// Parameter is an array, may be provided multiple times.
-    #[arg(action=clap::ArgAction::Append, help_heading = "Body parameters", long)]
-    node_addresses: Option<Vec<String>>,
-
     /// The number of servers that will serve as node in the cluster. The
     /// default is 1.
     #[arg(help_heading = "Body parameters", long)]
     node_count: Option<i32>,
 
     #[arg(help_heading = "Body parameters", long)]
-    project_id: Option<String>,
-
-    #[arg(help_heading = "Body parameters", long)]
-    stack_id: Option<String>,
-
-    #[arg(help_heading = "Body parameters", long)]
     status: Option<Status>,
 
     #[arg(help_heading = "Body parameters", long)]
     status_reason: Option<String>,
-
-    #[arg(help_heading = "Body parameters", long)]
-    updated_at: Option<String>,
-
-    #[arg(help_heading = "Body parameters", long)]
-    user_id: Option<String>,
 
     #[arg(help_heading = "Body parameters", long)]
     uuid: Option<String>,
@@ -269,37 +229,12 @@ impl ClusterCommand {
         let mut ep_builder = create::Request::builder();
 
         // Set body parameters
-        // Set Request.api_address data
-        if let Some(arg) = &self.api_address {
-            ep_builder.api_address(arg);
-        }
-
-        // Set Request.cluster_id data
-        if let Some(arg) = &self.cluster_id {
-            ep_builder.cluster_id(arg);
-        }
-
         // Set Request.cluster_template_id data
         ep_builder.cluster_template_id(&self.cluster_template_id);
-
-        // Set Request.coe_version data
-        if let Some(arg) = &self.coe_version {
-            ep_builder.coe_version(arg);
-        }
-
-        // Set Request.container_version data
-        if let Some(arg) = &self.container_version {
-            ep_builder.container_version(arg);
-        }
 
         // Set Request.create_timeout data
         if let Some(arg) = &self.create_timeout {
             ep_builder.create_timeout(*arg);
-        }
-
-        // Set Request.created_at data
-        if let Some(arg) = &self.created_at {
-            ep_builder.created_at(arg);
         }
 
         // Set Request.discovery_url data
@@ -393,20 +328,6 @@ impl ClusterCommand {
             ep_builder.labels_skipped(data.into_iter());
         }
 
-        // Set Request.links data
-        if let Some(arg) = &self.links {
-            let links_builder: Vec<create::Links> = arg
-                .iter()
-                .flat_map(|v| serde_json::from_value::<create::Links>(v.to_owned()))
-                .collect::<Vec<create::Links>>();
-            ep_builder.links(links_builder);
-        }
-
-        // Set Request.master_addresses data
-        if let Some(arg) = &self.master_addresses {
-            ep_builder.master_addresses(arg.iter().map(Into::into).collect::<Vec<_>>());
-        }
-
         // Set Request.master_count data
         if let Some(arg) = &self.master_count {
             ep_builder.master_count(*arg);
@@ -432,24 +353,9 @@ impl ClusterCommand {
             ep_builder.name(arg);
         }
 
-        // Set Request.node_addresses data
-        if let Some(arg) = &self.node_addresses {
-            ep_builder.node_addresses(arg.iter().map(Into::into).collect::<Vec<_>>());
-        }
-
         // Set Request.node_count data
         if let Some(arg) = &self.node_count {
             ep_builder.node_count(*arg);
-        }
-
-        // Set Request.project_id data
-        if let Some(arg) = &self.project_id {
-            ep_builder.project_id(arg);
-        }
-
-        // Set Request.stack_id data
-        if let Some(arg) = &self.stack_id {
-            ep_builder.stack_id(arg);
         }
 
         // Set Request.status data
@@ -482,16 +388,6 @@ impl ClusterCommand {
             ep_builder.status_reason(arg);
         }
 
-        // Set Request.updated_at data
-        if let Some(arg) = &self.updated_at {
-            ep_builder.updated_at(arg);
-        }
-
-        // Set Request.user_id data
-        if let Some(arg) = &self.user_id {
-            ep_builder.user_id(arg);
-        }
-
         // Set Request.uuid data
         if let Some(arg) = &self.uuid {
             ep_builder.uuid(arg);
@@ -503,8 +399,7 @@ impl ClusterCommand {
 
         let data: serde_json::Value = ep.query_async(client).await?;
 
-        op.output_single::<response::create_a::ClusterResponse>(data.clone())
-            .or_else(|_| op.output_single::<response::create_b::ClusterResponse>(data.clone()))?;
+        op.output_single::<response::create::ClusterResponse>(data.clone())?;
         // Show command specific hints
         op.show_command_hint()?;
         Ok(())

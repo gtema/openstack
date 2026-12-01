@@ -23,20 +23,30 @@ use http::{HeaderMap, HeaderName, HeaderValue};
 
 use openstack_sdk_core::api::rest_endpoint_prelude::*;
 
+use std::borrow::Cow;
+
 #[derive(Builder, Debug, Clone)]
 #[builder(setter(strip_option))]
-pub struct Request {
+pub struct Request<'a> {
+    /// type parameter for /v1/stats API
+    #[builder(default, setter(into))]
+    _type: Option<Cow<'a, str>>,
+
+    /// project_id parameter for /v1/stats API
+    #[builder(default, setter(into))]
+    project_id: Option<Cow<'a, str>>,
+
     #[builder(setter(name = "_headers"), default, private)]
     _headers: Option<HeaderMap>,
 }
-impl Request {
+impl<'a> Request<'a> {
     /// Create a builder for the endpoint.
-    pub fn builder() -> RequestBuilder {
+    pub fn builder() -> RequestBuilder<'a> {
         RequestBuilder::default()
     }
 }
 
-impl RequestBuilder {
+impl<'a> RequestBuilder<'a> {
     /// Add a single header to the Stat.
     pub fn header<K, V>(&mut self, header_name: K, header_value: V) -> &mut Self
     where
@@ -64,7 +74,7 @@ impl RequestBuilder {
     }
 }
 
-impl RestEndpoint for Request {
+impl RestEndpoint for Request<'_> {
     fn method(&self) -> http::Method {
         http::Method::GET
     }
@@ -74,7 +84,11 @@ impl RestEndpoint for Request {
     }
 
     fn parameters(&self) -> QueryParams<'_> {
-        QueryParams::default()
+        let mut params = QueryParams::default();
+        params.push_opt("project_id", self.project_id.as_ref());
+        params.push_opt("type", self._type.as_ref());
+
+        params
     }
 
     fn service_type(&self) -> ServiceType {

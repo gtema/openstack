@@ -55,9 +55,13 @@ pub struct Request<'a> {
     #[builder(default, setter(into))]
     pub(crate) value: Option<Cow<'a, str>>,
 
-    /// cluster_id parameter for /v1/clusters/{cluster_id} API
+    /// cluster_ident parameter for /v1/clusters/{cluster_ident} API
     #[builder(default, setter(into))]
-    id: Cow<'a, str>,
+    cluster_ident: Cow<'a, str>,
+
+    /// rollback parameter for /v1/clusters/{cluster_ident} API
+    #[builder(default, setter(into))]
+    rollback: Option<Cow<'a, str>>,
 
     #[builder(setter(name = "_headers"), default, private)]
     _headers: Option<HeaderMap>,
@@ -103,11 +107,18 @@ impl RestEndpoint for Request<'_> {
     }
 
     fn endpoint(&self) -> Cow<'static, str> {
-        format!("clusters/{id}", id = self.id.as_ref(),).into()
+        format!(
+            "clusters/{cluster_ident}",
+            cluster_ident = self.cluster_ident.as_ref(),
+        )
+        .into()
     }
 
     fn parameters(&self) -> QueryParams<'_> {
-        QueryParams::default()
+        let mut params = QueryParams::default();
+        params.push_opt("rollback", self.rollback.as_ref());
+
+        params
     }
 
     fn body(&self) -> Result<Option<(&'static str, Vec<u8>)>, BodyError> {
@@ -190,8 +201,10 @@ mod tests {
         let server = MockServer::start();
         let client = FakeOpenStackClient::new(server.base_url());
         let mock = server.mock(|when, then| {
-            when.method(httpmock::Method::PATCH)
-                .path(format!("/clusters/{id}", id = "id",));
+            when.method(httpmock::Method::PATCH).path(format!(
+                "/clusters/{cluster_ident}",
+                cluster_ident = "cluster_ident",
+            ));
 
             then.status(200)
                 .header("content-type", "application/json")
@@ -199,7 +212,7 @@ mod tests {
         });
 
         let endpoint = Request::builder()
-            .id("id")
+            .cluster_ident("cluster_ident")
             .op(Op::Add)
             .path("foo")
             .build()
@@ -215,7 +228,10 @@ mod tests {
         let client = FakeOpenStackClient::new(server.base_url());
         let mock = server.mock(|when, then| {
             when.method(httpmock::Method::PATCH)
-                .path(format!("/clusters/{id}", id = "id",))
+                .path(format!(
+                    "/clusters/{cluster_ident}",
+                    cluster_ident = "cluster_ident",
+                ))
                 .header("foo", "bar")
                 .header("not_foo", "not_bar");
             then.status(200)
@@ -224,7 +240,7 @@ mod tests {
         });
 
         let endpoint = Request::builder()
-            .id("id")
+            .cluster_ident("cluster_ident")
             .op(Op::Add)
             .path("foo")
             .headers(

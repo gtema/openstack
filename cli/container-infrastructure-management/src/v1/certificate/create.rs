@@ -30,7 +30,6 @@ use openstack_sdk::AsyncOpenStack;
 use openstack_sdk::api::QueryAsync;
 use openstack_sdk::api::container_infrastructure_management::v1::certificate::create;
 use openstack_types::container_infrastructure_management::v1::certificate::response;
-use serde_json::Value;
 
 /// Sign a new certificate by the CA.
 ///
@@ -53,20 +52,10 @@ pub struct CertificateCommand {
     cluster_uuid: Option<String>,
 
     #[arg(help_heading = "Body parameters", long)]
-    created_at: Option<String>,
-
-    #[arg(help_heading = "Body parameters", long)]
     csr: Option<String>,
-
-    /// Parameter is an array, may be provided multiple times.
-    #[arg(action=clap::ArgAction::Append, help_heading = "Body parameters", long, value_name="JSON", value_parser=openstack_cli_core::common::parse_json)]
-    links: Option<Vec<Value>>,
 
     #[arg(help_heading = "Body parameters", long)]
     pem: Option<String>,
-
-    #[arg(help_heading = "Body parameters", long)]
-    updated_at: Option<String>,
 }
 
 /// Query parameters
@@ -106,33 +95,14 @@ impl CertificateCommand {
             ep_builder.cluster_uuid(arg);
         }
 
-        // Set Request.created_at data
-        if let Some(arg) = &self.created_at {
-            ep_builder.created_at(arg);
-        }
-
         // Set Request.csr data
         if let Some(arg) = &self.csr {
             ep_builder.csr(arg);
         }
 
-        // Set Request.links data
-        if let Some(arg) = &self.links {
-            let links_builder: Vec<create::Links> = arg
-                .iter()
-                .flat_map(|v| serde_json::from_value::<create::Links>(v.to_owned()))
-                .collect::<Vec<create::Links>>();
-            ep_builder.links(links_builder);
-        }
-
         // Set Request.pem data
         if let Some(arg) = &self.pem {
             ep_builder.pem(arg);
-        }
-
-        // Set Request.updated_at data
-        if let Some(arg) = &self.updated_at {
-            ep_builder.updated_at(arg);
         }
 
         let ep = ep_builder

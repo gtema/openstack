@@ -17,7 +17,7 @@
 
 //! Create Resize command
 //!
-//! Wraps invoking of the `v1/clusters/actions/resize` with `POST` method
+//! Wraps invoking of the `v1/clusters/{cluster_ident}/actions/resize` with `POST` method
 
 use clap::Args;
 use eyre::{OptionExt, WrapErr};
@@ -32,8 +32,9 @@ use openstack_sdk::api::QueryAsync;
 use openstack_sdk::api::container_infrastructure_management::v1::cluster::action::resize::create;
 use openstack_types::container_infrastructure_management::v1::cluster::action::resize::response;
 
-/// Command without description in OpenAPI
+/// Resize a cluster.
 #[derive(Args)]
+#[command(about = "Resize a cluster")]
 pub struct ResizeCommand {
     /// Request Query parameters
     #[command(flatten)]
@@ -43,21 +44,21 @@ pub struct ResizeCommand {
     #[command(flatten)]
     path: PathParameters,
 
-    #[arg(help_heading = "Body parameters", long)]
-    created_at: Option<String>,
-
+    /// The number of servers that will serve as node in the cluster. The
+    /// default is 1.
     #[arg(help_heading = "Body parameters", long)]
     node_count: i32,
 
+    /// The ID of node group. A node group is a subset of node instances within
+    /// a cluster that all have the same configuration.
     #[arg(help_heading = "Body parameters", long)]
     nodegroup: Option<String>,
 
+    /// The server ID list will be removed.
+    ///
     /// Parameter is an array, may be provided multiple times.
     #[arg(action=clap::ArgAction::Append, help_heading = "Body parameters", long)]
     nodes_to_remove: Option<Vec<String>>,
-
-    #[arg(help_heading = "Body parameters", long)]
-    updated_at: Option<String>,
 }
 
 /// Query parameters
@@ -66,7 +67,16 @@ struct QueryParameters {}
 
 /// Path parameters
 #[derive(Args)]
-struct PathParameters {}
+struct PathParameters {
+    /// cluster_ident parameter for /v1/clusters/{cluster_ident}/actions/resize
+    /// API
+    #[arg(
+        help_heading = "Path parameters",
+        id = "path_param_cluster_ident",
+        value_name = "CLUSTER_IDENT"
+    )]
+    cluster_ident: String,
+}
 
 impl ResizeCommand {
     /// Perform command action
@@ -86,12 +96,9 @@ impl ResizeCommand {
 
         let mut ep_builder = create::Request::builder();
 
-        // Set body parameters
-        // Set Request.created_at data
-        if let Some(arg) = &self.created_at {
-            ep_builder.created_at(arg);
-        }
+        ep_builder.cluster_ident(&self.path.cluster_ident);
 
+        // Set body parameters
         // Set Request.node_count data
         ep_builder.node_count(self.node_count);
 
@@ -103,11 +110,6 @@ impl ResizeCommand {
         // Set Request.nodes_to_remove data
         if let Some(arg) = &self.nodes_to_remove {
             ep_builder.nodes_to_remove(arg.iter().map(Into::into).collect::<Vec<_>>());
-        }
-
-        // Set Request.updated_at data
-        if let Some(arg) = &self.updated_at {
-            ep_builder.updated_at(arg);
         }
 
         let ep = ep_builder

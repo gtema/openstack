@@ -53,7 +53,12 @@ pub struct Request<'a> {
     #[builder(default, setter(into))]
     pub(crate) value: Option<Cow<'a, str>>,
 
-    /// nodegroup_id parameter for /v1/clusters/nodegroups/{nodegroup_id} API
+    /// cluster_ident parameter for /v1/clusters/{cluster_ident}/nodegroups API
+    #[builder(default, setter(into))]
+    cluster_ident: Cow<'a, str>,
+
+    /// nodegroup_id parameter for
+    /// /v1/clusters/{cluster_ident}/nodegroups/{nodegroup_id} API
     #[builder(default, setter(into))]
     id: Cow<'a, str>,
 
@@ -101,7 +106,12 @@ impl RestEndpoint for Request<'_> {
     }
 
     fn endpoint(&self) -> Cow<'static, str> {
-        format!("clusters/nodegroups/{id}", id = self.id.as_ref(),).into()
+        format!(
+            "clusters/{cluster_ident}/nodegroups/{id}",
+            cluster_ident = self.cluster_ident.as_ref(),
+            id = self.id.as_ref(),
+        )
+        .into()
     }
 
     fn parameters(&self) -> QueryParams<'_> {
@@ -205,8 +215,11 @@ mod tests {
         let server = MockServer::start();
         let client = FakeOpenStackClient::new(server.base_url());
         let mock = server.mock(|when, then| {
-            when.method(httpmock::Method::PATCH)
-                .path(format!("/clusters/nodegroups/{id}", id = "id",));
+            when.method(httpmock::Method::PATCH).path(format!(
+                "/clusters/{cluster_ident}/nodegroups/{id}",
+                cluster_ident = "cluster_ident",
+                id = "id",
+            ));
 
             then.status(200)
                 .header("content-type", "application/json")
@@ -214,6 +227,7 @@ mod tests {
         });
 
         let endpoint = Request::builder()
+            .cluster_ident("cluster_ident")
             .id("id")
             .op(Op::Add)
             .path("foo")
@@ -230,7 +244,11 @@ mod tests {
         let client = FakeOpenStackClient::new(server.base_url());
         let mock = server.mock(|when, then| {
             when.method(httpmock::Method::PATCH)
-                .path(format!("/clusters/nodegroups/{id}", id = "id",))
+                .path(format!(
+                    "/clusters/{cluster_ident}/nodegroups/{id}",
+                    cluster_ident = "cluster_ident",
+                    id = "id",
+                ))
                 .header("foo", "bar")
                 .header("not_foo", "not_bar");
             then.status(200)
@@ -239,6 +257,7 @@ mod tests {
         });
 
         let endpoint = Request::builder()
+            .cluster_ident("cluster_ident")
             .id("id")
             .op(Op::Add)
             .path("foo")

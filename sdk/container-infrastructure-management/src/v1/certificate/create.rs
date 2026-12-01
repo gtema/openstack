@@ -25,34 +25,7 @@ use http::{HeaderMap, HeaderName, HeaderValue};
 
 use openstack_sdk_core::api::rest_endpoint_prelude::*;
 
-use serde::Deserialize;
-use serde::Serialize;
 use std::borrow::Cow;
-
-/// A link representation.
-#[derive(Builder, Debug, Deserialize, Clone, Serialize)]
-#[builder(setter(strip_option))]
-pub struct Links<'a> {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(default, setter(into))]
-    pub(crate) created_at: Option<Cow<'a, str>>,
-
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(default, setter(into))]
-    pub(crate) href: Option<Cow<'a, str>>,
-
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(default, setter(into))]
-    pub(crate) rel: Option<Cow<'a, str>>,
-
-    #[serde(rename = "type", skip_serializing_if = "Option::is_none")]
-    #[builder(default, setter(into))]
-    pub(crate) _type: Option<Cow<'a, str>>,
-
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(default, setter(into))]
-    pub(crate) updated_at: Option<Cow<'a, str>>,
-}
 
 #[derive(Builder, Debug, Clone)]
 #[builder(setter(strip_option))]
@@ -64,19 +37,10 @@ pub struct Request<'a> {
     pub(crate) cluster_uuid: Option<Cow<'a, str>>,
 
     #[builder(default, setter(into))]
-    pub(crate) created_at: Option<Cow<'a, str>>,
-
-    #[builder(default, setter(into))]
     pub(crate) csr: Option<Cow<'a, str>>,
 
     #[builder(default, setter(into))]
-    pub(crate) links: Option<Vec<Links<'a>>>,
-
-    #[builder(default, setter(into))]
     pub(crate) pem: Option<Cow<'a, str>>,
-
-    #[builder(default, setter(into))]
-    pub(crate) updated_at: Option<Cow<'a, str>>,
 
     #[builder(setter(name = "_headers"), default, private)]
     _headers: Option<HeaderMap>,
@@ -138,20 +102,11 @@ impl RestEndpoint for Request<'_> {
         if let Some(val) = &self.cluster_uuid {
             params.push("cluster_uuid", serde_json::to_value(val)?);
         }
-        if let Some(val) = &self.created_at {
-            params.push("created_at", serde_json::to_value(val)?);
-        }
         if let Some(val) = &self.csr {
             params.push("csr", serde_json::to_value(val)?);
         }
-        if let Some(val) = &self.links {
-            params.push("links", serde_json::to_value(val)?);
-        }
         if let Some(val) = &self.pem {
             params.push("pem", serde_json::to_value(val)?);
-        }
-        if let Some(val) = &self.updated_at {
-            params.push("updated_at", serde_json::to_value(val)?);
         }
 
         params.into_body()
@@ -180,7 +135,7 @@ impl RestEndpoint for Request<'_> {
 /// any codegen-side simplification -- keeps `required`, `oneOf`/mutex
 /// constraints, `enum`, ranges and descriptions that the generated struct's
 /// `Option<T>` fields alone do not express).
-pub const BODY_SCHEMA: &str = "{\"description\": \"API representation of a certificate.\\n\\nThis class enforces type checking and value constraints, and converts\\nbetween the internal object model and the API representation of a\\ncertificate.\", \"properties\": {\"ca_cert_type\": {\"type\": \"string\"}, \"cluster_uuid\": {\"type\": \"string\"}, \"created_at\": {\"format\": \"date-time\", \"type\": \"string\"}, \"csr\": {\"minLength\": 1, \"type\": \"string\"}, \"links\": {\"items\": {\"description\": \"A link representation.\", \"properties\": {\"created_at\": {\"format\": \"date-time\", \"type\": \"string\"}, \"href\": {\"type\": \"string\"}, \"rel\": {\"type\": \"string\"}, \"type\": {\"type\": \"string\"}, \"updated_at\": {\"format\": \"date-time\", \"type\": \"string\"}}, \"type\": \"object\"}, \"type\": \"array\"}, \"pem\": {\"type\": \"string\"}, \"updated_at\": {\"format\": \"date-time\", \"type\": \"string\"}}, \"type\": \"object\"}";
+pub const BODY_SCHEMA: &str = "{\"description\": \"API representation of a certificate.\\n\\nThis class enforces type checking and value constraints, and converts\\nbetween the internal object model and the API representation of a\\ncertificate.\", \"properties\": {\"ca_cert_type\": {\"type\": \"string\"}, \"cluster_uuid\": {\"type\": \"string\"}, \"created_at\": {\"format\": \"date-time\", \"readOnly\": true, \"type\": \"string\"}, \"csr\": {\"minLength\": 1, \"type\": \"string\"}, \"links\": {\"items\": {\"description\": \"A link representation.\", \"properties\": {\"created_at\": {\"format\": \"date-time\", \"readOnly\": true, \"type\": \"string\"}, \"href\": {\"type\": \"string\"}, \"rel\": {\"type\": \"string\"}, \"type\": {\"type\": \"string\"}, \"updated_at\": {\"format\": \"date-time\", \"readOnly\": true, \"type\": \"string\"}}, \"type\": \"object\"}, \"readOnly\": true, \"type\": \"array\"}, \"pem\": {\"type\": \"string\"}, \"updated_at\": {\"format\": \"date-time\", \"readOnly\": true, \"type\": \"string\"}}, \"type\": \"object\"}";
 
 #[cfg(test)]
 mod tests {

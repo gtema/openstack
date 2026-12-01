@@ -16,8 +16,7 @@
 // `openstack-codegenerator`.
 
 //! `cluster` REST operations of container-infrastructure-management
-pub mod create_a;
-pub mod create_b;
+pub mod create;
 pub mod get;
 pub mod list;
 pub mod set;

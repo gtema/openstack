@@ -30,6 +30,8 @@ use crate::v1::cluster::nodegroup::{get as Get, list as List};
 pub struct Request<'a> {
     #[builder(setter(into), default)]
     id: Cow<'a, str>,
+    #[builder(default, setter(into))]
+    cluster_ident: Cow<'a, str>,
 
     #[builder(setter(name = "_headers"), default, private)]
     _headers: Option<HeaderMap>,
@@ -72,18 +74,20 @@ impl<'a> RequestBuilder<'a> {
 
 impl<'a> Findable for Request<'a> {
     type G = Get::Request<'a>;
-    type L = List::Request;
+    type L = List::Request<'a>;
     fn get_ep<C: RestClient>(&self) -> Result<Get::Request<'a>, ApiError<C::Error>> {
         let mut ep = Get::Request::builder();
         ep.id(self.id.clone());
+        ep.cluster_ident(self.cluster_ident.clone());
         if let Some(headers) = &self._headers {
             ep.headers(headers.iter().map(|(k, v)| (Some(k.clone()), v.clone())));
         }
         ep.build().map_err(ApiError::endpoint_builder)
     }
 
-    fn list_ep<C: RestClient>(&self) -> Result<List::Request, ApiError<C::Error>> {
+    fn list_ep<C: RestClient>(&self) -> Result<List::Request<'a>, ApiError<C::Error>> {
         let mut ep = List::Request::builder();
+        ep.cluster_ident(self.cluster_ident.clone());
         if let Some(headers) = &self._headers {
             ep.headers(headers.iter().map(|(k, v)| (Some(k.clone()), v.clone())));
         }

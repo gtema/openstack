@@ -17,7 +17,7 @@
 
 //! Create Upgrade command
 //!
-//! Wraps invoking of the `v1/clusters/actions/upgrade` with `POST` method
+//! Wraps invoking of the `v1/clusters/{cluster_ident}/actions/upgrade` with `POST` method
 
 use clap::Args;
 use eyre::{OptionExt, WrapErr};
@@ -32,8 +32,9 @@ use openstack_sdk::api::QueryAsync;
 use openstack_sdk::api::container_infrastructure_management::v1::cluster::action::upgrade::create;
 use openstack_types::container_infrastructure_management::v1::cluster::action::upgrade::response;
 
-/// Command without description in OpenAPI
+/// Resize a cluster.
 #[derive(Args)]
+#[command(about = "Upgrade a cluster")]
 pub struct UpgradeCommand {
     /// Request Query parameters
     #[command(flatten)]
@@ -43,20 +44,18 @@ pub struct UpgradeCommand {
     #[command(flatten)]
     path: PathParameters,
 
+    /// The UUID of the cluster template.
     #[arg(help_heading = "Body parameters", long)]
     cluster_template: Option<String>,
 
-    #[arg(help_heading = "Body parameters", long)]
-    created_at: Option<String>,
-
+    /// The max batch size each time when doing upgrade, default value is 1
     #[arg(help_heading = "Body parameters", long)]
     max_batch_size: Option<i32>,
 
+    /// The ID of node group. A node group is a subset of node instances within
+    /// a cluster that all have the same configuration.
     #[arg(help_heading = "Body parameters", long)]
     nodegroup: Option<String>,
-
-    #[arg(help_heading = "Body parameters", long)]
-    updated_at: Option<String>,
 }
 
 /// Query parameters
@@ -65,7 +64,16 @@ struct QueryParameters {}
 
 /// Path parameters
 #[derive(Args)]
-struct PathParameters {}
+struct PathParameters {
+    /// cluster_ident parameter for
+    /// /v1/clusters/{cluster_ident}/actions/upgrade API
+    #[arg(
+        help_heading = "Path parameters",
+        id = "path_param_cluster_ident",
+        value_name = "CLUSTER_IDENT"
+    )]
+    cluster_ident: String,
+}
 
 impl UpgradeCommand {
     /// Perform command action
@@ -85,15 +93,12 @@ impl UpgradeCommand {
 
         let mut ep_builder = create::Request::builder();
 
+        ep_builder.cluster_ident(&self.path.cluster_ident);
+
         // Set body parameters
         // Set Request.cluster_template data
         if let Some(arg) = &self.cluster_template {
             ep_builder.cluster_template(arg);
-        }
-
-        // Set Request.created_at data
-        if let Some(arg) = &self.created_at {
-            ep_builder.created_at(arg);
         }
 
         // Set Request.max_batch_size data
@@ -104,11 +109,6 @@ impl UpgradeCommand {
         // Set Request.nodegroup data
         if let Some(arg) = &self.nodegroup {
             ep_builder.nodegroup(arg);
-        }
-
-        // Set Request.updated_at data
-        if let Some(arg) = &self.updated_at {
-            ep_builder.updated_at(arg);
         }
 
         let ep = ep_builder

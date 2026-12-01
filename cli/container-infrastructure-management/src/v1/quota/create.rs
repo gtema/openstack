@@ -45,9 +45,6 @@ pub struct QuotaCommand {
     path: PathParameters,
 
     #[arg(help_heading = "Body parameters", long)]
-    created_at: Option<String>,
-
-    #[arg(help_heading = "Body parameters", long)]
     hard_limit: Option<i32>,
 
     #[arg(help_heading = "Body parameters", long)]
@@ -58,9 +55,6 @@ pub struct QuotaCommand {
 
     #[arg(help_heading = "Body parameters", long)]
     resource: Option<Resource>,
-
-    #[arg(help_heading = "Body parameters", long)]
-    updated_at: Option<String>,
 }
 
 /// Query parameters
@@ -95,11 +89,6 @@ impl QuotaCommand {
         let mut ep_builder = create::Request::builder();
 
         // Set body parameters
-        // Set Request.created_at data
-        if let Some(arg) = &self.created_at {
-            ep_builder.created_at(arg);
-        }
-
         // Set Request.hard_limit data
         if let Some(arg) = &self.hard_limit {
             ep_builder.hard_limit(*arg);
@@ -121,11 +110,6 @@ impl QuotaCommand {
                 Resource::Cluster => create::Resource::Cluster,
             };
             ep_builder.resource(tmp);
-        }
-
-        // Set Request.updated_at data
-        if let Some(arg) = &self.updated_at {
-            ep_builder.updated_at(arg);
         }
 
         let ep = ep_builder
