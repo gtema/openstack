@@ -38,6 +38,7 @@ mod security_group;
 mod security_group_rule;
 mod subnet;
 mod subnetpool;
+mod trunk;
 mod vpn;
 
 use assert_cmd::prelude::*;

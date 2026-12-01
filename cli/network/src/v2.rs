@@ -46,6 +46,7 @@ pub mod security_group_rule;
 pub mod segment;
 pub mod subnet;
 pub mod subnetpool;
+pub mod trunk;
 pub mod vpn;
 
 /// Network (Neutron) commands
@@ -88,6 +89,7 @@ pub enum NetworkCommands {
     Subnet(Box<subnet::SubnetCommand>),
     #[command(visible_alias = "subnet-pool")]
     Subnetpool(Box<subnetpool::SubnetPoolCommand>),
+    Trunk(Box<trunk::TrunkCommand>),
     Vpn(Box<vpn::VpnCommand>),
 }
 
@@ -138,6 +140,7 @@ impl NetworkCommand {
             NetworkCommands::Segment(cmd) => cmd.take_action(parsed_args, session).await,
             NetworkCommands::Subnet(cmd) => cmd.take_action(parsed_args, session).await,
             NetworkCommands::Subnetpool(cmd) => cmd.take_action(parsed_args, session).await,
+            NetworkCommands::Trunk(cmd) => cmd.take_action(parsed_args, session).await,
             NetworkCommands::Vpn(cmd) => cmd.take_action(parsed_args, session).await,
         }
     }
