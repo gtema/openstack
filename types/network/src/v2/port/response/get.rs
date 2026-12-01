@@ -270,8 +270,8 @@ pub struct PortResponse {
     pub tenant_id: Option<String>,
 
     #[serde(default)]
-    #[structable(optional)]
-    pub trunk_details: Option<String>,
+    #[structable(optional, serialize)]
+    pub trunk_details: Option<TrunkDetails>,
 
     /// Time at which the resource has been updated (in UTC ISO8601 format).
     #[serde(default)]
@@ -427,4 +427,26 @@ impl std::str::FromStr for NumaAffinityPolicy {
             _ => Err(()),
         }
     }
+}
+
+/// `SubPorts` type
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct SubPorts {
+    #[serde(default)]
+    pub mac_address: Option<String>,
+    #[serde(default)]
+    pub port_id: Option<String>,
+    #[serde(default)]
+    pub segmentation_id: Option<i32>,
+    #[serde(default)]
+    pub segmentation_type: Option<String>,
+}
+
+/// `TrunkDetails` type
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct TrunkDetails {
+    #[serde(default)]
+    pub sub_ports: Option<Vec<SubPorts>>,
+    #[serde(default)]
+    pub trunk_id: Option<String>,
 }

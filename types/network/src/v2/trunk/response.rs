@@ -16,7 +16,10 @@
 // `openstack-codegenerator`.
 
 //! `trunk` REST operations of network
+pub mod add_subports;
 pub mod create;
 pub mod get;
+pub mod get_subports;
 pub mod list;
+pub mod remove_subports;
 pub mod set;

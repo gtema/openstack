@@ -269,10 +269,6 @@ pub struct PortResponse {
     #[structable(optional)]
     pub tenant_id: Option<String>,
 
-    #[serde(default)]
-    #[structable(optional)]
-    pub trunk_details: Option<String>,
-
     /// Time at which the resource has been updated (in UTC ISO8601 format).
     #[serde(default)]
     #[structable(optional)]
