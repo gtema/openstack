@@ -17,7 +17,7 @@
 
 //! Create Nodegroup command
 //!
-//! Wraps invoking of the `v1/clusters/nodegroups` with `POST` method
+//! Wraps invoking of the `v1/clusters/{cluster_ident}/nodegroups` with `POST` method
 
 use clap::Args;
 use eyre::OptionExt;
@@ -35,14 +35,10 @@ use openstack_sdk::api::container_infrastructure_management::v1::cluster::nodegr
 use openstack_types::container_infrastructure_management::v1::cluster::nodegroup::response;
 use serde_json::Value;
 
-/// Retrieve a list of nodegroups.
+/// Create NodeGroup.
 ///
-/// | param cluster_id: | | | --- | --- | | | the cluster id or name | | param
-/// marker: | pagination marker for large data sets. | | param limit: | maximum
-/// number of resources to return in a single result. | | param sort_key: |
-/// column to sort results by. Default: id. | | param sort_dir: | direction to
-/// sort. "asc" or "desc". Default: asc. | | param role: | list all nodegroups
-/// with the specified role. |
+/// | param nodegroup: | | | --- | --- | | | a json document to create this
+/// NodeGroup. |
 #[derive(Args)]
 pub struct NodegroupCommand {
     /// Request Query parameters
@@ -55,9 +51,6 @@ pub struct NodegroupCommand {
 
     #[arg(help_heading = "Body parameters", long)]
     cluster_id: Option<String>,
-
-    #[arg(help_heading = "Body parameters", long)]
-    created_at: Option<String>,
 
     #[arg(help_heading = "Body parameters", long)]
     docker_volume_size: Option<i32>,
@@ -86,10 +79,6 @@ pub struct NodegroupCommand {
     #[arg(help_heading = "Body parameters", long, value_name="key=value", value_parser=parse_key_val::<String, String>)]
     labels_skipped: Option<Vec<(String, String)>>,
 
-    /// Parameter is an array, may be provided multiple times.
-    #[arg(action=clap::ArgAction::Append, help_heading = "Body parameters", long, value_name="JSON", value_parser=openstack_cli_core::common::parse_json)]
-    links: Option<Vec<Value>>,
-
     #[arg(help_heading = "Body parameters", long)]
     max_node_count: Option<i32>,
 
@@ -102,10 +91,6 @@ pub struct NodegroupCommand {
     #[arg(help_heading = "Body parameters", long)]
     name: Option<String>,
 
-    /// Parameter is an array, may be provided multiple times.
-    #[arg(action=clap::ArgAction::Append, help_heading = "Body parameters", long)]
-    node_addresses: Option<Vec<String>>,
-
     #[arg(help_heading = "Body parameters", long)]
     node_count: Option<i32>,
 
@@ -117,22 +102,13 @@ pub struct NodegroupCommand {
     node_taints: Option<Vec<Value>>,
 
     #[arg(help_heading = "Body parameters", long)]
-    project_id: Option<String>,
-
-    #[arg(help_heading = "Body parameters", long)]
     role: Option<String>,
-
-    #[arg(help_heading = "Body parameters", long)]
-    stack_id: Option<String>,
 
     #[arg(help_heading = "Body parameters", long)]
     status: Option<Status>,
 
     #[arg(help_heading = "Body parameters", long)]
     status_reason: Option<String>,
-
-    #[arg(help_heading = "Body parameters", long)]
-    updated_at: Option<String>,
 
     #[arg(help_heading = "Body parameters", long)]
     uuid: Option<String>,
@@ -147,7 +123,15 @@ struct QueryParameters {}
 
 /// Path parameters
 #[derive(Args)]
-struct PathParameters {}
+struct PathParameters {
+    /// cluster_ident parameter for /v1/clusters/{cluster_ident}/nodegroups API
+    #[arg(
+        help_heading = "Path parameters",
+        id = "path_param_cluster_ident",
+        value_name = "CLUSTER_IDENT"
+    )]
+    cluster_ident: String,
+}
 
 #[derive(Clone, Eq, Ord, PartialEq, PartialOrd, ValueEnum)]
 enum Status {
@@ -189,15 +173,12 @@ impl NodegroupCommand {
 
         let mut ep_builder = create::Request::builder();
 
+        ep_builder.cluster_ident(&self.path.cluster_ident);
+
         // Set body parameters
         // Set Request.cluster_id data
         if let Some(arg) = &self.cluster_id {
             ep_builder.cluster_id(arg);
-        }
-
-        // Set Request.created_at data
-        if let Some(arg) = &self.created_at {
-            ep_builder.created_at(arg);
         }
 
         // Set Request.docker_volume_size data
@@ -261,15 +242,6 @@ impl NodegroupCommand {
             ep_builder.labels_skipped(data.into_iter());
         }
 
-        // Set Request.links data
-        if let Some(arg) = &self.links {
-            let links_builder: Vec<create::Links> = arg
-                .iter()
-                .flat_map(|v| serde_json::from_value::<create::Links>(v.to_owned()))
-                .collect::<Vec<create::Links>>();
-            ep_builder.links(links_builder);
-        }
-
         // Set Request.max_node_count data
         if let Some(arg) = &self.max_node_count {
             ep_builder.max_node_count(*arg);
@@ -288,11 +260,6 @@ impl NodegroupCommand {
         // Set Request.name data
         if let Some(arg) = &self.name {
             ep_builder.name(arg);
-        }
-
-        // Set Request.node_addresses data
-        if let Some(arg) = &self.node_addresses {
-            ep_builder.node_addresses(arg.iter().map(Into::into).collect::<Vec<_>>());
         }
 
         // Set Request.node_count data
@@ -328,19 +295,9 @@ impl NodegroupCommand {
             );
         }
 
-        // Set Request.project_id data
-        if let Some(arg) = &self.project_id {
-            ep_builder.project_id(arg);
-        }
-
         // Set Request.role data
         if let Some(arg) = &self.role {
             ep_builder.role(arg);
-        }
-
-        // Set Request.stack_id data
-        if let Some(arg) = &self.stack_id {
-            ep_builder.stack_id(arg);
         }
 
         // Set Request.status data
@@ -373,11 +330,6 @@ impl NodegroupCommand {
             ep_builder.status_reason(arg);
         }
 
-        // Set Request.updated_at data
-        if let Some(arg) = &self.updated_at {
-            ep_builder.updated_at(arg);
-        }
-
         // Set Request.uuid data
         if let Some(arg) = &self.uuid {
             ep_builder.uuid(arg);
@@ -394,10 +346,7 @@ impl NodegroupCommand {
 
         let data: serde_json::Value = ep.query_async(client).await?;
 
-        op.output_single::<response::create::NodegroupResponse>(data.clone())
-            .or_else(|_| op.output_single::<response::create_a::NodegroupResponse>(data.clone()))
-            .or_else(|_| op.output_single::<response::create_a::NodegroupResponse>(data.clone()))
-            .or_else(|_| op.output_single::<response::create_b::NodegroupResponse>(data.clone()))?;
+        op.output_single::<response::create::NodegroupResponse>(data.clone())?;
         // Show command specific hints
         op.show_command_hint()?;
         Ok(())

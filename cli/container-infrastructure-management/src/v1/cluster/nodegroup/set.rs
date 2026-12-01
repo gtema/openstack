@@ -17,7 +17,7 @@
 
 //! Set Nodegroup command
 //!
-//! Wraps invoking of the `v1/clusters/nodegroups/{nodegroup_id}` with `PATCH` method
+//! Wraps invoking of the `v1/clusters/{cluster_ident}/nodegroups/{nodegroup_id}` with `PATCH` method
 
 use clap::Args;
 use eyre::{OptionExt, WrapErr};
@@ -68,7 +68,16 @@ struct QueryParameters {}
 /// Path parameters
 #[derive(Args)]
 struct PathParameters {
-    /// nodegroup_id parameter for /v1/clusters/nodegroups/{nodegroup_id} API
+    /// cluster_ident parameter for /v1/clusters/{cluster_ident}/nodegroups API
+    #[arg(
+        help_heading = "Path parameters",
+        id = "path_param_cluster_ident",
+        value_name = "CLUSTER_IDENT"
+    )]
+    cluster_ident: String,
+
+    /// nodegroup_id parameter for
+    /// /v1/clusters/{cluster_ident}/nodegroups/{nodegroup_id} API
     #[arg(
         help_heading = "Path parameters",
         id = "path_param_id",
@@ -102,6 +111,7 @@ impl NodegroupCommand {
 
         let mut find_builder = find::Request::builder();
 
+        find_builder.cluster_ident(&self.path.cluster_ident);
         find_builder.id(&self.path.id);
 
         let find_ep = find_builder
@@ -111,6 +121,11 @@ impl NodegroupCommand {
 
         let mut ep_builder = set::Request::builder();
 
+        let resource_id = find_data["id"]
+            .as_str()
+            .ok_or_else(|| eyre::eyre!("resource ID must be a string"))?
+            .to_string();
+        ep_builder.cluster_ident(resource_id.clone());
         let resource_id = find_data["id"]
             .as_str()
             .ok_or_else(|| eyre::eyre!("resource ID must be a string"))?

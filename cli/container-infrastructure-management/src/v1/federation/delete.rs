@@ -17,7 +17,7 @@
 
 //! Delete Federation command
 //!
-//! Wraps invoking of the `v1/federations/{federation_id}` with `DELETE` method
+//! Wraps invoking of the `v1/federations/{federation_ident}` with `DELETE` method
 
 use clap::Args;
 use tracing::info;
@@ -52,13 +52,13 @@ struct QueryParameters {}
 /// Path parameters
 #[derive(Args)]
 struct PathParameters {
-    /// federation_id parameter for /v1/federations/{federation_id} API
+    /// federation_ident parameter for /v1/federations/{federation_ident} API
     #[arg(
         help_heading = "Path parameters",
-        id = "path_param_id",
-        value_name = "ID"
+        id = "path_param_federation_ident",
+        value_name = "FEDERATION_IDENT"
     )]
-    id: String,
+    federation_ident: String,
 }
 
 impl FederationCommand {
@@ -79,7 +79,7 @@ impl FederationCommand {
 
         let mut ep_builder = delete::Request::builder();
 
-        ep_builder.id(&self.path.id);
+        ep_builder.federation_ident(&self.path.federation_ident);
 
         let ep = ep_builder
             .build()

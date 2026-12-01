@@ -36,9 +36,6 @@ pub enum Resource {
 #[builder(setter(strip_option))]
 pub struct Request<'a> {
     #[builder(default, setter(into))]
-    pub(crate) created_at: Option<Cow<'a, str>>,
-
-    #[builder(default, setter(into))]
     pub(crate) hard_limit: Option<i32>,
 
     #[builder(default, setter(into))]
@@ -49,9 +46,6 @@ pub struct Request<'a> {
 
     #[builder(default)]
     pub(crate) resource: Option<Resource>,
-
-    #[builder(default, setter(into))]
-    pub(crate) updated_at: Option<Cow<'a, str>>,
 
     #[builder(setter(name = "_headers"), default, private)]
     _headers: Option<HeaderMap>,
@@ -107,9 +101,6 @@ impl RestEndpoint for Request<'_> {
     fn body(&self) -> Result<Option<(&'static str, Vec<u8>)>, BodyError> {
         let mut params = JsonBodyParams::default();
 
-        if let Some(val) = &self.created_at {
-            params.push("created_at", serde_json::to_value(val)?);
-        }
         if let Some(val) = &self.hard_limit {
             params.push("hard_limit", serde_json::to_value(val)?);
         }
@@ -121,9 +112,6 @@ impl RestEndpoint for Request<'_> {
         }
         if let Some(val) = &self.resource {
             params.push("resource", serde_json::to_value(val)?);
-        }
-        if let Some(val) = &self.updated_at {
-            params.push("updated_at", serde_json::to_value(val)?);
         }
 
         params.into_body()
@@ -152,7 +140,7 @@ impl RestEndpoint for Request<'_> {
 /// any codegen-side simplification -- keeps `required`, `oneOf`/mutex
 /// constraints, `enum`, ranges and descriptions that the generated struct's
 /// `Option<T>` fields alone do not express).
-pub const BODY_SCHEMA: &str = "{\"description\": \"API representation of a project Quota.\\n\\nThis class enforces type checking and value constraints, and converts\\nbetween the internal object model and the API representation of Quota.\", \"properties\": {\"created_at\": {\"format\": \"date-time\", \"type\": \"string\"}, \"hard_limit\": {\"type\": \"integer\"}, \"id\": {\"minimum\": 1, \"type\": \"integer\"}, \"project_id\": {\"maxLength\": 255, \"minLength\": 1, \"type\": \"string\"}, \"resource\": {\"enum\": [\"Cluster\"], \"type\": \"string\"}, \"updated_at\": {\"format\": \"date-time\", \"type\": \"string\"}}, \"type\": \"object\"}";
+pub const BODY_SCHEMA: &str = "{\"description\": \"API representation of a project Quota.\\n\\nThis class enforces type checking and value constraints, and converts\\nbetween the internal object model and the API representation of Quota.\", \"properties\": {\"created_at\": {\"format\": \"date-time\", \"readOnly\": true, \"type\": \"string\"}, \"hard_limit\": {\"type\": \"integer\"}, \"id\": {\"minimum\": 1, \"type\": \"integer\"}, \"project_id\": {\"maxLength\": 255, \"minLength\": 1, \"type\": \"string\"}, \"resource\": {\"enum\": [\"Cluster\"], \"type\": \"string\"}, \"updated_at\": {\"format\": \"date-time\", \"readOnly\": true, \"type\": \"string\"}}, \"type\": \"object\"}";
 
 #[cfg(test)]
 mod tests {

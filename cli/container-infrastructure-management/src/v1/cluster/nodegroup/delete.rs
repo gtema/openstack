@@ -17,7 +17,7 @@
 
 //! Delete Nodegroup command
 //!
-//! Wraps invoking of the `v1/clusters/nodegroups/{nodegroup_id}` with `DELETE` method
+//! Wraps invoking of the `v1/clusters/{cluster_ident}/nodegroups/{nodegroup_id}` with `DELETE` method
 
 use clap::Args;
 use tracing::info;
@@ -52,7 +52,16 @@ struct QueryParameters {}
 /// Path parameters
 #[derive(Args)]
 struct PathParameters {
-    /// nodegroup_id parameter for /v1/clusters/nodegroups/{nodegroup_id} API
+    /// cluster_ident parameter for /v1/clusters/{cluster_ident}/nodegroups API
+    #[arg(
+        help_heading = "Path parameters",
+        id = "path_param_cluster_ident",
+        value_name = "CLUSTER_IDENT"
+    )]
+    cluster_ident: String,
+
+    /// nodegroup_id parameter for
+    /// /v1/clusters/{cluster_ident}/nodegroups/{nodegroup_id} API
     #[arg(
         help_heading = "Path parameters",
         id = "path_param_id",
@@ -79,6 +88,7 @@ impl NodegroupCommand {
 
         let mut ep_builder = delete::Request::builder();
 
+        ep_builder.cluster_ident(&self.path.cluster_ident);
         ep_builder.id(&self.path.id);
 
         let ep = ep_builder

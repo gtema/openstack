@@ -29,6 +29,7 @@ use openstack_sdk::AsyncOpenStack;
 
 use openstack_sdk::api::QueryAsync;
 use openstack_sdk::api::container_infrastructure_management::v1::quota::list;
+use openstack_sdk::api::{Pagination, paged};
 use openstack_types::container_infrastructure_management::v1::quota::response;
 
 /// List all quotas in Magnum.
@@ -42,11 +43,39 @@ pub struct QuotasCommand {
     /// Path parameters
     #[command(flatten)]
     path: PathParameters,
+
+    /// Total limit of entities count to return. Use this when there are too many entries.
+    #[arg(long, default_value_t = 10000)]
+    max_items: usize,
 }
 
 /// Query parameters
 #[derive(Args)]
-struct QueryParameters {}
+struct QueryParameters {
+    /// all_tenants parameter for /v1/quotas API
+    #[arg(help_heading = "Query parameters", long)]
+    all_tenants: Option<String>,
+
+    /// limit parameter for /v1/quotas API
+    #[arg(
+        help_heading = "Query parameters",
+        long("page-size"),
+        visible_alias("limit")
+    )]
+    limit: Option<i32>,
+
+    /// marker parameter for /v1/quotas API
+    #[arg(help_heading = "Query parameters", long)]
+    marker: Option<i32>,
+
+    /// sort_dir parameter for /v1/quotas API
+    #[arg(help_heading = "Query parameters", long)]
+    sort_dir: Option<String>,
+
+    /// sort_key parameter for /v1/quotas API
+    #[arg(help_heading = "Query parameters", long)]
+    sort_key: Option<String>,
+}
 
 /// Path parameters
 #[derive(Args)]
@@ -68,13 +97,32 @@ impl QuotasCommand {
         );
         op.validate_args(parsed_args)?;
 
-        let ep_builder = list::Request::builder();
+        let mut ep_builder = list::Request::builder();
+
+        // Set query parameters
+        if let Some(val) = &self.query.all_tenants {
+            ep_builder.all_tenants(val);
+        }
+        if let Some(val) = &self.query.limit {
+            ep_builder.limit(*val);
+        }
+        if let Some(val) = &self.query.marker {
+            ep_builder.marker(*val);
+        }
+        if let Some(val) = &self.query.sort_dir {
+            ep_builder.sort_dir(val);
+        }
+        if let Some(val) = &self.query.sort_key {
+            ep_builder.sort_key(val);
+        }
 
         let ep = ep_builder
             .build()
             .map_err(|x| OpenStackCliError::EndpointBuild(x.to_string()))?;
 
-        let data: Vec<serde_json::Value> = ep.query_async(client).await?;
+        let data: Vec<serde_json::Value> = paged(ep, Pagination::Limit(self.max_items))
+            .query_async(client)
+            .await?;
 
         op.output_list::<response::list::QuotaResponse>(data.clone())?;
         // Show command specific hints

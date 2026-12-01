@@ -22,20 +22,43 @@ use http::{HeaderMap, HeaderName, HeaderValue};
 
 use openstack_sdk_core::api::rest_endpoint_prelude::*;
 
+use std::borrow::Cow;
+
+use openstack_sdk_core::api::Pageable;
 #[derive(Builder, Debug, Clone)]
 #[builder(setter(strip_option))]
-pub struct Request {
+pub struct Request<'a> {
+    /// all_tenants parameter for /v1/quotas API
+    #[builder(default, setter(into))]
+    all_tenants: Option<Cow<'a, str>>,
+
+    /// limit parameter for /v1/quotas API
+    #[builder(default)]
+    limit: Option<i32>,
+
+    /// marker parameter for /v1/quotas API
+    #[builder(default)]
+    marker: Option<i32>,
+
+    /// sort_dir parameter for /v1/quotas API
+    #[builder(default, setter(into))]
+    sort_dir: Option<Cow<'a, str>>,
+
+    /// sort_key parameter for /v1/quotas API
+    #[builder(default, setter(into))]
+    sort_key: Option<Cow<'a, str>>,
+
     #[builder(setter(name = "_headers"), default, private)]
     _headers: Option<HeaderMap>,
 }
-impl Request {
+impl<'a> Request<'a> {
     /// Create a builder for the endpoint.
-    pub fn builder() -> RequestBuilder {
+    pub fn builder() -> RequestBuilder<'a> {
         RequestBuilder::default()
     }
 }
 
-impl RequestBuilder {
+impl<'a> RequestBuilder<'a> {
     /// Add a single header to the Quota.
     pub fn header<K, V>(&mut self, header_name: K, header_value: V) -> &mut Self
     where
@@ -63,7 +86,7 @@ impl RequestBuilder {
     }
 }
 
-impl RestEndpoint for Request {
+impl RestEndpoint for Request<'_> {
     fn method(&self) -> http::Method {
         http::Method::GET
     }
@@ -73,7 +96,14 @@ impl RestEndpoint for Request {
     }
 
     fn parameters(&self) -> QueryParams<'_> {
-        QueryParams::default()
+        let mut params = QueryParams::default();
+        params.push_opt("all_tenants", self.all_tenants.as_ref());
+        params.push_opt("limit", self.limit);
+        params.push_opt("marker", self.marker);
+        params.push_opt("sort_dir", self.sort_dir.as_ref());
+        params.push_opt("sort_key", self.sort_key.as_ref());
+
+        params
     }
 
     fn service_type(&self) -> ServiceType {
@@ -94,6 +124,7 @@ impl RestEndpoint for Request {
         Some(ApiVersion::new(1, 0))
     }
 }
+impl Pageable for Request<'_> {}
 
 #[cfg(test)]
 mod tests {

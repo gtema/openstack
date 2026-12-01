@@ -17,7 +17,7 @@
 
 //! Show Cluster command
 //!
-//! Wraps invoking of the `v1/clusters/{cluster_id}` with `GET` method
+//! Wraps invoking of the `v1/clusters/{cluster_ident}` with `GET` method
 
 use clap::Args;
 use tracing::info;
@@ -51,13 +51,13 @@ struct QueryParameters {}
 /// Path parameters
 #[derive(Args)]
 struct PathParameters {
-    /// cluster_id parameter for /v1/clusters/{cluster_id} API
+    /// cluster_ident parameter for /v1/clusters/{cluster_ident} API
     #[arg(
         help_heading = "Path parameters",
-        id = "path_param_id",
-        value_name = "ID"
+        id = "path_param_cluster_ident",
+        value_name = "CLUSTER_IDENT"
     )]
-    id: String,
+    cluster_ident: String,
 }
 
 impl ClusterCommand {
@@ -78,7 +78,7 @@ impl ClusterCommand {
 
         let mut ep_builder = get::Request::builder();
 
-        ep_builder.id(&self.path.id);
+        ep_builder.cluster_ident(&self.path.cluster_ident);
 
         let ep = ep_builder
             .build()

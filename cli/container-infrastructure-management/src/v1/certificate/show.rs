@@ -17,7 +17,7 @@
 
 //! Show Certificate command
 //!
-//! Wraps invoking of the `v1/certificates/{certificate_id}` with `GET` method
+//! Wraps invoking of the `v1/certificates/{cluster_ident}` with `GET` method
 
 use clap::Args;
 use tracing::info;
@@ -47,18 +47,22 @@ pub struct CertificateCommand {
 
 /// Query parameters
 #[derive(Args)]
-struct QueryParameters {}
+struct QueryParameters {
+    /// ca_cert_type parameter for /v1/certificates/{cluster_ident} API
+    #[arg(help_heading = "Query parameters", long)]
+    ca_cert_type: Option<String>,
+}
 
 /// Path parameters
 #[derive(Args)]
 struct PathParameters {
-    /// certificate_id parameter for /v1/certificates/{certificate_id} API
+    /// cluster_ident parameter for /v1/certificates/{cluster_ident} API
     #[arg(
         help_heading = "Path parameters",
-        id = "path_param_id",
-        value_name = "ID"
+        id = "path_param_cluster_ident",
+        value_name = "CLUSTER_IDENT"
     )]
-    id: String,
+    cluster_ident: String,
 }
 
 impl CertificateCommand {
@@ -79,7 +83,11 @@ impl CertificateCommand {
 
         let mut ep_builder = get::Request::builder();
 
-        ep_builder.id(&self.path.id);
+        ep_builder.cluster_ident(&self.path.cluster_ident);
+        // Set query parameters
+        if let Some(val) = &self.query.ca_cert_type {
+            ep_builder.ca_cert_type(val);
+        }
 
         let ep = ep_builder
             .build()

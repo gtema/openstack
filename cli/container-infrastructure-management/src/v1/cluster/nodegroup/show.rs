@@ -17,7 +17,7 @@
 
 //! Show Nodegroup command
 //!
-//! Wraps invoking of the `v1/clusters/nodegroups/{nodegroup_id}` with `GET` method
+//! Wraps invoking of the `v1/clusters/{cluster_ident}/nodegroups/{nodegroup_id}` with `GET` method
 
 use clap::Args;
 use tracing::info;
@@ -54,7 +54,16 @@ struct QueryParameters {}
 /// Path parameters
 #[derive(Args)]
 struct PathParameters {
-    /// nodegroup_id parameter for /v1/clusters/nodegroups/{nodegroup_id} API
+    /// cluster_ident parameter for /v1/clusters/{cluster_ident}/nodegroups API
+    #[arg(
+        help_heading = "Path parameters",
+        id = "path_param_cluster_ident",
+        value_name = "CLUSTER_IDENT"
+    )]
+    cluster_ident: String,
+
+    /// nodegroup_id parameter for
+    /// /v1/clusters/{cluster_ident}/nodegroups/{nodegroup_id} API
     #[arg(
         help_heading = "Path parameters",
         id = "path_param_id",
@@ -81,6 +90,7 @@ impl NodegroupCommand {
 
         let mut find_builder = find::Request::builder();
 
+        find_builder.cluster_ident(&self.path.cluster_ident);
         find_builder.id(&self.path.id);
 
         let find_ep = find_builder

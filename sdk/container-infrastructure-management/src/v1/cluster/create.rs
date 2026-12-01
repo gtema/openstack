@@ -69,31 +69,6 @@ pub enum LabelsSkipped<'a> {
     F3(Cow<'a, str>),
 }
 
-/// A link representation.
-#[derive(Builder, Debug, Deserialize, Clone, Serialize)]
-#[builder(setter(strip_option))]
-pub struct Links<'a> {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(default, setter(into))]
-    pub(crate) created_at: Option<Cow<'a, str>>,
-
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(default, setter(into))]
-    pub(crate) href: Option<Cow<'a, str>>,
-
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(default, setter(into))]
-    pub(crate) rel: Option<Cow<'a, str>>,
-
-    #[serde(rename = "type", skip_serializing_if = "Option::is_none")]
-    #[builder(default, setter(into))]
-    pub(crate) _type: Option<Cow<'a, str>>,
-
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(default, setter(into))]
-    pub(crate) updated_at: Option<Cow<'a, str>>,
-}
-
 #[derive(Debug, Deserialize, Clone, Serialize)]
 pub enum Status {
     #[serde(rename = "ADOPT_COMPLETE")]
@@ -137,21 +112,9 @@ pub enum Status {
 #[derive(Builder, Debug, Clone)]
 #[builder(setter(strip_option))]
 pub struct Request<'a> {
-    #[builder(default, setter(into))]
-    pub(crate) api_address: Option<Cow<'a, str>>,
-
-    #[builder(default, setter(into))]
-    pub(crate) cluster_id: Option<Cow<'a, str>>,
-
     /// The UUID of the cluster template.
     #[builder(setter(into))]
     pub(crate) cluster_template_id: Cow<'a, str>,
-
-    #[builder(default, setter(into))]
-    pub(crate) coe_version: Option<Cow<'a, str>>,
-
-    #[builder(default, setter(into))]
-    pub(crate) container_version: Option<Cow<'a, str>>,
 
     /// The timeout for cluster creation in minutes. The value expected is a
     /// positive integer and the default is 60 minutes. If the timeout is
@@ -159,9 +122,6 @@ pub struct Request<'a> {
     /// and the cluster status will be set to `CREATE_FAILED`.
     #[builder(default, setter(into))]
     pub(crate) create_timeout: Option<i32>,
-
-    #[builder(default, setter(into))]
-    pub(crate) created_at: Option<Cow<'a, str>>,
 
     /// The custom discovery url for node discovery. This is used by the COE to
     /// discover the servers that have been created to host the containers. The
@@ -237,12 +197,6 @@ pub struct Request<'a> {
     #[builder(default, private, setter(into, name = "_labels_skipped"))]
     pub(crate) labels_skipped: Option<BTreeMap<Cow<'a, str>, LabelsSkipped<'a>>>,
 
-    #[builder(default, setter(into))]
-    pub(crate) links: Option<Vec<Links<'a>>>,
-
-    #[builder(default, setter(into))]
-    pub(crate) master_addresses: Option<Vec<Cow<'a, str>>>,
-
     /// The number of servers that will serve as master for the cluster. The
     /// default is 1. Set to more than 1 master to enable High Availability. If
     /// the option `master-lb-enabled` is specified in the cluster template,
@@ -271,31 +225,16 @@ pub struct Request<'a> {
     #[builder(default, setter(into))]
     pub(crate) name: Option<Cow<'a, str>>,
 
-    #[builder(default, setter(into))]
-    pub(crate) node_addresses: Option<Vec<Cow<'a, str>>>,
-
     /// The number of servers that will serve as node in the cluster. The
     /// default is 1.
     #[builder(default, setter(into))]
     pub(crate) node_count: Option<i32>,
-
-    #[builder(default, setter(into))]
-    pub(crate) project_id: Option<Cow<'a, str>>,
-
-    #[builder(default, setter(into))]
-    pub(crate) stack_id: Option<Cow<'a, str>>,
 
     #[builder(default)]
     pub(crate) status: Option<Status>,
 
     #[builder(default, setter(into))]
     pub(crate) status_reason: Option<Cow<'a, str>>,
-
-    #[builder(default, setter(into))]
-    pub(crate) updated_at: Option<Cow<'a, str>>,
-
-    #[builder(default, setter(into))]
-    pub(crate) user_id: Option<Cow<'a, str>>,
 
     #[builder(default, setter(into))]
     pub(crate) uuid: Option<Cow<'a, str>>,
@@ -436,27 +375,12 @@ impl RestEndpoint for Request<'_> {
     fn body(&self) -> Result<Option<(&'static str, Vec<u8>)>, BodyError> {
         let mut params = JsonBodyParams::default();
 
-        if let Some(val) = &self.api_address {
-            params.push("api_address", serde_json::to_value(val)?);
-        }
-        if let Some(val) = &self.cluster_id {
-            params.push("cluster_id", serde_json::to_value(val)?);
-        }
         params.push(
             "cluster_template_id",
             serde_json::to_value(&self.cluster_template_id)?,
         );
-        if let Some(val) = &self.coe_version {
-            params.push("coe_version", serde_json::to_value(val)?);
-        }
-        if let Some(val) = &self.container_version {
-            params.push("container_version", serde_json::to_value(val)?);
-        }
         if let Some(val) = &self.create_timeout {
             params.push("create_timeout", serde_json::to_value(val)?);
-        }
-        if let Some(val) = &self.created_at {
-            params.push("created_at", serde_json::to_value(val)?);
         }
         if let Some(val) = &self.discovery_url {
             params.push("discovery_url", serde_json::to_value(val)?);
@@ -500,12 +424,6 @@ impl RestEndpoint for Request<'_> {
         if let Some(val) = &self.labels_skipped {
             params.push("labels_skipped", serde_json::to_value(val)?);
         }
-        if let Some(val) = &self.links {
-            params.push("links", serde_json::to_value(val)?);
-        }
-        if let Some(val) = &self.master_addresses {
-            params.push("master_addresses", serde_json::to_value(val)?);
-        }
         if let Some(val) = &self.master_count {
             params.push("master_count", serde_json::to_value(val)?);
         }
@@ -521,29 +439,14 @@ impl RestEndpoint for Request<'_> {
         if let Some(val) = &self.name {
             params.push("name", serde_json::to_value(val)?);
         }
-        if let Some(val) = &self.node_addresses {
-            params.push("node_addresses", serde_json::to_value(val)?);
-        }
         if let Some(val) = &self.node_count {
             params.push("node_count", serde_json::to_value(val)?);
-        }
-        if let Some(val) = &self.project_id {
-            params.push("project_id", serde_json::to_value(val)?);
-        }
-        if let Some(val) = &self.stack_id {
-            params.push("stack_id", serde_json::to_value(val)?);
         }
         if let Some(val) = &self.status {
             params.push("status", serde_json::to_value(val)?);
         }
         if let Some(val) = &self.status_reason {
             params.push("status_reason", serde_json::to_value(val)?);
-        }
-        if let Some(val) = &self.updated_at {
-            params.push("updated_at", serde_json::to_value(val)?);
-        }
-        if let Some(val) = &self.user_id {
-            params.push("user_id", serde_json::to_value(val)?);
         }
         if let Some(val) = &self.uuid {
             params.push("uuid", serde_json::to_value(val)?);
@@ -575,7 +478,7 @@ impl RestEndpoint for Request<'_> {
 /// any codegen-side simplification -- keeps `required`, `oneOf`/mutex
 /// constraints, `enum`, ranges and descriptions that the generated struct's
 /// `Option<T>` fields alone do not express).
-pub const BODY_SCHEMA: &str = "{\"description\": \"API representation of a cluster.\\n\\nThis class enforces type checking and value constraints, and converts\\nbetween the internal object model and the API representation of a Cluster.\", \"properties\": {\"api_address\": {\"type\": \"string\"}, \"cluster_id\": {\"type\": \"string\"}, \"cluster_template_id\": {\"description\": \"The UUID of the cluster template.\", \"type\": \"string\"}, \"coe_version\": {\"type\": \"string\"}, \"container_version\": {\"type\": \"string\"}, \"create_timeout\": {\"description\": \"The timeout for cluster creation in minutes. The value expected is a\\npositive integer and the default is 60 minutes. If the timeout is reached\\nduring cluster creation process, the operation will be aborted and the\\ncluster status will be set to `CREATE_FAILED`.\", \"type\": \"integer\"}, \"created_at\": {\"format\": \"date-time\", \"type\": \"string\"}, \"discovery_url\": {\"description\": \"The custom discovery url for node discovery. This is used by the COE to\\ndiscover the servers that have been created to host the containers. The\\nactual discovery mechanism varies with the COE. In some cases, Magnum fills\\nin the server info in the discovery service. In other cases, if the\\n`discovery_url` is not specified, Magnum will use the public discovery\\nservice at:\\n\\n```\\nhttps://discovery.etcd.io\\n```\\n\\nIn this case, Magnum will generate a unique url here for each uster and\\nstore the info for the servers.\", \"type\": \"string\"}, \"docker_volume_size\": {\"minimum\": 1, \"type\": \"integer\"}, \"faults\": {\"additionalProperties\": {\"type\": \"string\"}, \"type\": \"object\"}, \"fixed_network\": {\"description\": \"The name or network ID of a Neutron network to provide connectivity to\\nthe internal network for the cluster.\", \"maxLength\": 255, \"minLength\": 1, \"type\": \"string\"}, \"fixed_subnet\": {\"description\": \"Fixed subnet that are using to allocate network address for nodes in\\ncluster.\", \"maxLength\": 255, \"minLength\": 1, \"type\": \"string\"}, \"flavor_id\": {\"description\": \"The nova flavor ID or name for booting the node servers. The default is\\n`m1.small`.\", \"maxLength\": 255, \"minLength\": 1, \"type\": \"string\"}, \"floating_ip_enabled\": {\"description\": \"Whether enable or not using the floating IP of cloud provider. Some\\ncloud providers used floating IP, some used public IP, thus Magnum\\nprovide this option for specifying the choice of using floating IP.\\nIf it’s not set, the value of floating_ip_enabled in template\\nwill be used.\", \"format\": \"boolean\", \"type\": \"string\"}, \"health_status\": {\"enum\": [\"HEALTHY\", \"UNHEALTHY\", \"UNKNOWN\"], \"type\": \"string\"}, \"health_status_reason\": {\"additionalProperties\": {\"type\": \"string\"}, \"type\": \"object\"}, \"keypair\": {\"description\": \"The name of the SSH keypair to configure in the cluster servers\\nfor ssh access. Users will need the key to be able to ssh to the servers in\\nthe cluster. The login name is specific to the cluster driver, for\\nexample with fedora-atomic image, default login name is `fedora`.\", \"maxLength\": 255, \"minLength\": 1, \"type\": \"string\"}, \"labels\": {\"additionalProperties\": {\"type\": [\"boolean\", \"integer\", \"number\", \"string\"]}, \"description\": \"Arbitrary labels in the form of `key=value` pairs. The accepted keys and\\nvalid values are defined in the cluster drivers. They are used as a way\\nto pass additional parameters that are specific to a cluster driver.\", \"type\": \"object\"}, \"labels_added\": {\"additionalProperties\": {\"type\": [\"boolean\", \"integer\", \"number\", \"string\"]}, \"type\": \"object\"}, \"labels_overridden\": {\"additionalProperties\": {\"type\": [\"boolean\", \"integer\", \"number\", \"string\"]}, \"type\": \"object\"}, \"labels_skipped\": {\"additionalProperties\": {\"type\": [\"boolean\", \"integer\", \"number\", \"string\"]}, \"type\": \"object\"}, \"links\": {\"items\": {\"description\": \"A link representation.\", \"properties\": {\"created_at\": {\"format\": \"date-time\", \"type\": \"string\"}, \"href\": {\"type\": \"string\"}, \"rel\": {\"type\": \"string\"}, \"type\": {\"type\": \"string\"}, \"updated_at\": {\"format\": \"date-time\", \"type\": \"string\"}}, \"type\": \"object\"}, \"type\": \"array\"}, \"master_addresses\": {\"items\": {\"type\": \"string\"}, \"type\": \"array\"}, \"master_count\": {\"description\": \"The number of servers that will serve as master for the cluster. The\\ndefault is 1. Set to more than 1 master to enable High Availability. If\\nthe option `master-lb-enabled` is specified in the cluster\\ntemplate, the master servers will be placed in a load balancer pool.\", \"minimum\": 1, \"type\": \"integer\"}, \"master_flavor_id\": {\"description\": \"The flavor of the master node for this cluster template.\", \"maxLength\": 255, \"minLength\": 1, \"type\": \"string\"}, \"master_lb_enabled\": {\"description\": \"Since multiple masters may exist in a cluster, a Neutron load balancer\\nis created to provide the API endpoint for the cluster and to direct\\nrequests to the masters. In some cases, such as when the LBaaS service is\\nnot available, this option can be set to `false` to create a cluster\\nwithout the load balancer. In this case, one of the masters will serve as\\nthe API endpoint. The default is `true`, i.e. to create the load\\nbalancer for the cluster.\", \"format\": \"boolean\", \"type\": \"string\"}, \"merge_labels\": {\"format\": \"boolean\", \"type\": \"string\"}, \"name\": {\"description\": \"Name of the resource.\", \"maxLength\": 242, \"minLength\": 1, \"type\": \"string\"}, \"node_addresses\": {\"items\": {\"type\": \"string\"}, \"type\": \"array\"}, \"node_count\": {\"description\": \"The number of servers that will serve as node in the cluster. The\\ndefault is 1.\", \"type\": \"integer\"}, \"project_id\": {\"type\": \"string\"}, \"stack_id\": {\"type\": \"string\"}, \"status\": {\"enum\": [\"ADOPT_COMPLETE\", \"CHECK_COMPLETE\", \"CREATE_COMPLETE\", \"CREATE_FAILED\", \"CREATE_IN_PROGRESS\", \"DELETE_COMPLETE\", \"DELETE_FAILED\", \"DELETE_IN_PROGRESS\", \"RESTORE_COMPLETE\", \"RESUME_COMPLETE\", \"RESUME_FAILED\", \"ROLLBACK_COMPLETE\", \"ROLLBACK_FAILED\", \"ROLLBACK_IN_PROGRESS\", \"SNAPSHOT_COMPLETE\", \"UPDATE_COMPLETE\", \"UPDATE_FAILED\", \"UPDATE_IN_PROGRESS\"], \"type\": \"string\"}, \"status_reason\": {\"type\": \"string\"}, \"updated_at\": {\"format\": \"date-time\", \"type\": \"string\"}, \"user_id\": {\"type\": \"string\"}, \"uuid\": {\"format\": \"uuid\", \"type\": \"string\"}}, \"required\": [\"cluster_template_id\"], \"type\": \"object\"}";
+pub const BODY_SCHEMA: &str = "{\"description\": \"API representation of a cluster.\\n\\nThis class enforces type checking and value constraints, and converts\\nbetween the internal object model and the API representation of a Cluster.\", \"properties\": {\"api_address\": {\"readOnly\": true, \"type\": \"string\"}, \"cluster_id\": {\"readOnly\": true, \"type\": \"string\"}, \"cluster_template_id\": {\"description\": \"The UUID of the cluster template.\", \"type\": \"string\"}, \"coe_version\": {\"readOnly\": true, \"type\": \"string\"}, \"container_version\": {\"readOnly\": true, \"type\": \"string\"}, \"create_timeout\": {\"description\": \"The timeout for cluster creation in minutes. The value expected is a\\npositive integer and the default is 60 minutes. If the timeout is reached\\nduring cluster creation process, the operation will be aborted and the\\ncluster status will be set to `CREATE_FAILED`.\", \"type\": \"integer\"}, \"created_at\": {\"format\": \"date-time\", \"readOnly\": true, \"type\": \"string\"}, \"discovery_url\": {\"description\": \"The custom discovery url for node discovery. This is used by the COE to\\ndiscover the servers that have been created to host the containers. The\\nactual discovery mechanism varies with the COE. In some cases, Magnum fills\\nin the server info in the discovery service. In other cases, if the\\n`discovery_url` is not specified, Magnum will use the public discovery\\nservice at:\\n\\n```\\nhttps://discovery.etcd.io\\n```\\n\\nIn this case, Magnum will generate a unique url here for each uster and\\nstore the info for the servers.\", \"type\": \"string\"}, \"docker_volume_size\": {\"minimum\": 1, \"type\": \"integer\"}, \"faults\": {\"additionalProperties\": {\"type\": \"string\"}, \"type\": \"object\"}, \"fixed_network\": {\"description\": \"The name or network ID of a Neutron network to provide connectivity to\\nthe internal network for the cluster.\", \"maxLength\": 255, \"minLength\": 1, \"type\": \"string\"}, \"fixed_subnet\": {\"description\": \"Fixed subnet that are using to allocate network address for nodes in\\ncluster.\", \"maxLength\": 255, \"minLength\": 1, \"type\": \"string\"}, \"flavor_id\": {\"description\": \"The nova flavor ID or name for booting the node servers. The default is\\n`m1.small`.\", \"maxLength\": 255, \"minLength\": 1, \"type\": \"string\"}, \"floating_ip_enabled\": {\"description\": \"Whether enable or not using the floating IP of cloud provider. Some\\ncloud providers used floating IP, some used public IP, thus Magnum\\nprovide this option for specifying the choice of using floating IP.\\nIf it’s not set, the value of floating_ip_enabled in template\\nwill be used.\", \"format\": \"boolean\", \"type\": \"string\"}, \"health_status\": {\"enum\": [\"HEALTHY\", \"UNHEALTHY\", \"UNKNOWN\"], \"type\": \"string\"}, \"health_status_reason\": {\"additionalProperties\": {\"type\": \"string\"}, \"type\": \"object\"}, \"keypair\": {\"description\": \"The name of the SSH keypair to configure in the cluster servers\\nfor ssh access. Users will need the key to be able to ssh to the servers in\\nthe cluster. The login name is specific to the cluster driver, for\\nexample with fedora-atomic image, default login name is `fedora`.\", \"maxLength\": 255, \"minLength\": 1, \"type\": \"string\"}, \"labels\": {\"additionalProperties\": {\"type\": [\"boolean\", \"integer\", \"number\", \"string\"]}, \"description\": \"Arbitrary labels in the form of `key=value` pairs. The accepted keys and\\nvalid values are defined in the cluster drivers. They are used as a way\\nto pass additional parameters that are specific to a cluster driver.\", \"type\": \"object\"}, \"labels_added\": {\"additionalProperties\": {\"type\": [\"boolean\", \"integer\", \"number\", \"string\"]}, \"type\": \"object\"}, \"labels_overridden\": {\"additionalProperties\": {\"type\": [\"boolean\", \"integer\", \"number\", \"string\"]}, \"type\": \"object\"}, \"labels_skipped\": {\"additionalProperties\": {\"type\": [\"boolean\", \"integer\", \"number\", \"string\"]}, \"type\": \"object\"}, \"links\": {\"items\": {\"description\": \"A link representation.\", \"properties\": {\"created_at\": {\"format\": \"date-time\", \"readOnly\": true, \"type\": \"string\"}, \"href\": {\"type\": \"string\"}, \"rel\": {\"type\": \"string\"}, \"type\": {\"type\": \"string\"}, \"updated_at\": {\"format\": \"date-time\", \"readOnly\": true, \"type\": \"string\"}}, \"type\": \"object\"}, \"readOnly\": true, \"type\": \"array\"}, \"master_addresses\": {\"items\": {\"type\": \"string\"}, \"readOnly\": true, \"type\": \"array\"}, \"master_count\": {\"description\": \"The number of servers that will serve as master for the cluster. The\\ndefault is 1. Set to more than 1 master to enable High Availability. If\\nthe option `master-lb-enabled` is specified in the cluster\\ntemplate, the master servers will be placed in a load balancer pool.\", \"minimum\": 1, \"type\": \"integer\"}, \"master_flavor_id\": {\"description\": \"The flavor of the master node for this cluster template.\", \"maxLength\": 255, \"minLength\": 1, \"type\": \"string\"}, \"master_lb_enabled\": {\"description\": \"Since multiple masters may exist in a cluster, a Neutron load balancer\\nis created to provide the API endpoint for the cluster and to direct\\nrequests to the masters. In some cases, such as when the LBaaS service is\\nnot available, this option can be set to `false` to create a cluster\\nwithout the load balancer. In this case, one of the masters will serve as\\nthe API endpoint. The default is `true`, i.e. to create the load\\nbalancer for the cluster.\", \"format\": \"boolean\", \"type\": \"string\"}, \"merge_labels\": {\"format\": \"boolean\", \"type\": \"string\"}, \"name\": {\"description\": \"Name of the resource.\", \"maxLength\": 242, \"minLength\": 1, \"type\": \"string\"}, \"node_addresses\": {\"items\": {\"type\": \"string\"}, \"readOnly\": true, \"type\": \"array\"}, \"node_count\": {\"description\": \"The number of servers that will serve as node in the cluster. The\\ndefault is 1.\", \"type\": \"integer\"}, \"project_id\": {\"readOnly\": true, \"type\": \"string\"}, \"stack_id\": {\"readOnly\": true, \"type\": \"string\"}, \"status\": {\"enum\": [\"ADOPT_COMPLETE\", \"CHECK_COMPLETE\", \"CREATE_COMPLETE\", \"CREATE_FAILED\", \"CREATE_IN_PROGRESS\", \"DELETE_COMPLETE\", \"DELETE_FAILED\", \"DELETE_IN_PROGRESS\", \"RESTORE_COMPLETE\", \"RESUME_COMPLETE\", \"RESUME_FAILED\", \"ROLLBACK_COMPLETE\", \"ROLLBACK_FAILED\", \"ROLLBACK_IN_PROGRESS\", \"SNAPSHOT_COMPLETE\", \"UPDATE_COMPLETE\", \"UPDATE_FAILED\", \"UPDATE_IN_PROGRESS\"], \"type\": \"string\"}, \"status_reason\": {\"type\": \"string\"}, \"updated_at\": {\"format\": \"date-time\", \"readOnly\": true, \"type\": \"string\"}, \"user_id\": {\"readOnly\": true, \"type\": \"string\"}, \"uuid\": {\"format\": \"uuid\", \"type\": \"string\"}}, \"required\": [\"cluster_template_id\"], \"type\": \"object\"}";
 
 #[cfg(test)]
 mod tests {

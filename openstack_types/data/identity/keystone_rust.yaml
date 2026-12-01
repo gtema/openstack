@@ -35,6 +35,504 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SingleVersion'
+  /v3/OS-INHERIT/domains/{domain_id}/groups/{group_id}/roles/inherited_to_projects:
+    get:
+      tags:
+      - role_assignments
+      summary: List the inherited roles of a group on a domain.
+      description: The role is inherited by all projects of the domain (`OS-INHERIT`).
+      operationId: /os_inherit/domain/group/role:list
+      parameters:
+      - name: domain_id
+        in: path
+        description: The domain ID.
+        required: true
+        schema:
+          type: string
+      - name: group_id
+        in: path
+        description: The group ID.
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: List of roles.
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+      security:
+      - x-auth: []
+  /v3/OS-INHERIT/domains/{domain_id}/groups/{group_id}/roles/{role_id}/inherited_to_projects:
+    put:
+      tags:
+      - role_assignments
+      summary: Assign an inherited role to a group on a domain.
+      description: The role is inherited by all projects of the domain (`OS-INHERIT`).
+      operationId: /os_inherit/domain/group/role:grant
+      parameters:
+      - name: domain_id
+        in: path
+        description: The domain ID.
+        required: true
+        schema:
+          type: string
+      - name: group_id
+        in: path
+        description: The group ID.
+        required: true
+        schema:
+          type: string
+      - name: role_id
+        in: path
+        description: The role ID.
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Grant is created.
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+      security:
+      - x-auth: []
+    delete:
+      tags:
+      - role_assignments
+      summary: Revoke an inherited role from a group on a domain.
+      description: The role is inherited by all projects of the domain (`OS-INHERIT`).
+      operationId: /os_inherit/domain/group/role:revoke
+      parameters:
+      - name: domain_id
+        in: path
+        description: The domain ID.
+        required: true
+        schema:
+          type: string
+      - name: group_id
+        in: path
+        description: The group ID.
+        required: true
+        schema:
+          type: string
+      - name: role_id
+        in: path
+        description: The role ID.
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Grant is revoked.
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+      security:
+      - x-auth: []
+    head:
+      tags:
+      - role_assignments
+      summary: Check whether a group has an inherited role on a domain.
+      description: The role is inherited by all projects of the domain (`OS-INHERIT`).
+      operationId: /os_inherit/domain/group/role:check
+      parameters:
+      - name: domain_id
+        in: path
+        description: The domain ID.
+        required: true
+        schema:
+          type: string
+      - name: group_id
+        in: path
+        description: The group ID.
+        required: true
+        schema:
+          type: string
+      - name: role_id
+        in: path
+        description: The role ID.
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Grant is present.
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+      security:
+      - x-auth: []
+  /v3/OS-INHERIT/domains/{domain_id}/users/{user_id}/roles/inherited_to_projects:
+    get:
+      tags:
+      - role_assignments
+      summary: List the inherited roles of a user on a domain.
+      description: The role is inherited by all projects of the domain (`OS-INHERIT`).
+      operationId: /os_inherit/domain/user/role:list
+      parameters:
+      - name: domain_id
+        in: path
+        description: The domain ID.
+        required: true
+        schema:
+          type: string
+      - name: user_id
+        in: path
+        description: The user ID.
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: List of roles.
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+      security:
+      - x-auth: []
+  /v3/OS-INHERIT/domains/{domain_id}/users/{user_id}/roles/{role_id}/inherited_to_projects:
+    put:
+      tags:
+      - role_assignments
+      summary: Assign an inherited role to a user on a domain.
+      description: The role is inherited by all projects of the domain (`OS-INHERIT`).
+      operationId: /os_inherit/domain/user/role:grant
+      parameters:
+      - name: domain_id
+        in: path
+        description: The domain ID.
+        required: true
+        schema:
+          type: string
+      - name: user_id
+        in: path
+        description: The user ID.
+        required: true
+        schema:
+          type: string
+      - name: role_id
+        in: path
+        description: The role ID.
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Grant is created.
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+      security:
+      - x-auth: []
+    delete:
+      tags:
+      - role_assignments
+      summary: Revoke an inherited role from a user on a domain.
+      description: The role is inherited by all projects of the domain (`OS-INHERIT`).
+      operationId: /os_inherit/domain/user/role:revoke
+      parameters:
+      - name: domain_id
+        in: path
+        description: The domain ID.
+        required: true
+        schema:
+          type: string
+      - name: user_id
+        in: path
+        description: The user ID.
+        required: true
+        schema:
+          type: string
+      - name: role_id
+        in: path
+        description: The role ID.
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Grant is revoked.
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+      security:
+      - x-auth: []
+    head:
+      tags:
+      - role_assignments
+      summary: Check whether a user has an inherited role on a domain.
+      description: The role is inherited by all projects of the domain (`OS-INHERIT`).
+      operationId: /os_inherit/domain/user/role:check
+      parameters:
+      - name: domain_id
+        in: path
+        description: The domain ID.
+        required: true
+        schema:
+          type: string
+      - name: user_id
+        in: path
+        description: The user ID.
+        required: true
+        schema:
+          type: string
+      - name: role_id
+        in: path
+        description: The role ID.
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Grant is present.
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+      security:
+      - x-auth: []
+  /v3/OS-INHERIT/projects/{project_id}/groups/{group_id}/roles/{role_id}/inherited_to_projects:
+    put:
+      tags:
+      - role_assignments
+      summary: Assign an inherited role to a group on a project.
+      description: The role is inherited by all projects of the project (`OS-INHERIT`).
+      operationId: /os_inherit/project/group/role:grant
+      parameters:
+      - name: project_id
+        in: path
+        description: The project ID.
+        required: true
+        schema:
+          type: string
+      - name: group_id
+        in: path
+        description: The group ID.
+        required: true
+        schema:
+          type: string
+      - name: role_id
+        in: path
+        description: The role ID.
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Grant is created.
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+      security:
+      - x-auth: []
+    delete:
+      tags:
+      - role_assignments
+      summary: Revoke an inherited role from a group on a project.
+      description: The role is inherited by all projects of the project (`OS-INHERIT`).
+      operationId: /os_inherit/project/group/role:revoke
+      parameters:
+      - name: project_id
+        in: path
+        description: The project ID.
+        required: true
+        schema:
+          type: string
+      - name: group_id
+        in: path
+        description: The group ID.
+        required: true
+        schema:
+          type: string
+      - name: role_id
+        in: path
+        description: The role ID.
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Grant is revoked.
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+      security:
+      - x-auth: []
+    head:
+      tags:
+      - role_assignments
+      summary: Check whether a group has an inherited role on a project.
+      description: The role is inherited by all projects of the project (`OS-INHERIT`).
+      operationId: /os_inherit/project/group/role:check
+      parameters:
+      - name: project_id
+        in: path
+        description: The project ID.
+        required: true
+        schema:
+          type: string
+      - name: group_id
+        in: path
+        description: The group ID.
+        required: true
+        schema:
+          type: string
+      - name: role_id
+        in: path
+        description: The role ID.
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Grant is present.
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+      security:
+      - x-auth: []
+  /v3/OS-INHERIT/projects/{project_id}/users/{user_id}/roles/{role_id}/inherited_to_projects:
+    put:
+      tags:
+      - role_assignments
+      summary: Assign an inherited role to a user on a project.
+      description: The role is inherited by all projects of the project (`OS-INHERIT`).
+      operationId: /os_inherit/project/user/role:grant
+      parameters:
+      - name: project_id
+        in: path
+        description: The project ID.
+        required: true
+        schema:
+          type: string
+      - name: user_id
+        in: path
+        description: The user ID.
+        required: true
+        schema:
+          type: string
+      - name: role_id
+        in: path
+        description: The role ID.
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Grant is created.
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+      security:
+      - x-auth: []
+    delete:
+      tags:
+      - role_assignments
+      summary: Revoke an inherited role from a user on a project.
+      description: The role is inherited by all projects of the project (`OS-INHERIT`).
+      operationId: /os_inherit/project/user/role:revoke
+      parameters:
+      - name: project_id
+        in: path
+        description: The project ID.
+        required: true
+        schema:
+          type: string
+      - name: user_id
+        in: path
+        description: The user ID.
+        required: true
+        schema:
+          type: string
+      - name: role_id
+        in: path
+        description: The role ID.
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Grant is revoked.
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+      security:
+      - x-auth: []
+    head:
+      tags:
+      - role_assignments
+      summary: Check whether a user has an inherited role on a project.
+      description: The role is inherited by all projects of the project (`OS-INHERIT`).
+      operationId: /os_inherit/project/user/role:check
+      parameters:
+      - name: project_id
+        in: path
+        description: The project ID.
+        required: true
+        schema:
+          type: string
+      - name: user_id
+        in: path
+        description: The user ID.
+        required: true
+        schema:
+          type: string
+      - name: role_id
+        in: path
+        description: The role ID.
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Grant is present.
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+      security:
+      - x-auth: []
   /v3/OS-TRUST/trusts:
     get:
       tags:
@@ -2631,15 +3129,9 @@ paths:
       tags:
       - role_assignments
       summary: Check whether user has role assignment on project.
-      description: Validates that a user has a role on a project.
+      description: Validates that a user has a role on the project.
       operationId: /project/user/role:check
       parameters:
-      - name: role_id
-        in: path
-        description: The user ID.
-        required: true
-        schema:
-          type: string
       - name: project_id
         in: path
         description: The project ID.
@@ -2652,9 +3144,19 @@ paths:
         required: true
         schema:
           type: string
+      - name: role_id
+        in: path
+        description: The role ID.
+        required: true
+        schema:
+          type: string
       responses:
         '204':
           description: Grant is present.
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
         '404':
           description: Grant not found
       security:
@@ -4272,6 +4774,504 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SingleVersion'
+  /v4/OS-INHERIT/domains/{domain_id}/groups/{group_id}/roles/inherited_to_projects:
+    get:
+      tags:
+      - role_assignments
+      summary: List the inherited roles of a group on a domain.
+      description: The role is inherited by all projects of the domain (`OS-INHERIT`).
+      operationId: /os_inherit/domain/group/role:list
+      parameters:
+      - name: domain_id
+        in: path
+        description: The domain ID.
+        required: true
+        schema:
+          type: string
+      - name: group_id
+        in: path
+        description: The group ID.
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: List of roles.
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+      security:
+      - x-auth: []
+  /v4/OS-INHERIT/domains/{domain_id}/groups/{group_id}/roles/{role_id}/inherited_to_projects:
+    put:
+      tags:
+      - role_assignments
+      summary: Assign an inherited role to a group on a domain.
+      description: The role is inherited by all projects of the domain (`OS-INHERIT`).
+      operationId: /os_inherit/domain/group/role:grant
+      parameters:
+      - name: domain_id
+        in: path
+        description: The domain ID.
+        required: true
+        schema:
+          type: string
+      - name: group_id
+        in: path
+        description: The group ID.
+        required: true
+        schema:
+          type: string
+      - name: role_id
+        in: path
+        description: The role ID.
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Grant is created.
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+      security:
+      - x-auth: []
+    delete:
+      tags:
+      - role_assignments
+      summary: Revoke an inherited role from a group on a domain.
+      description: The role is inherited by all projects of the domain (`OS-INHERIT`).
+      operationId: /os_inherit/domain/group/role:revoke
+      parameters:
+      - name: domain_id
+        in: path
+        description: The domain ID.
+        required: true
+        schema:
+          type: string
+      - name: group_id
+        in: path
+        description: The group ID.
+        required: true
+        schema:
+          type: string
+      - name: role_id
+        in: path
+        description: The role ID.
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Grant is revoked.
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+      security:
+      - x-auth: []
+    head:
+      tags:
+      - role_assignments
+      summary: Check whether a group has an inherited role on a domain.
+      description: The role is inherited by all projects of the domain (`OS-INHERIT`).
+      operationId: /os_inherit/domain/group/role:check
+      parameters:
+      - name: domain_id
+        in: path
+        description: The domain ID.
+        required: true
+        schema:
+          type: string
+      - name: group_id
+        in: path
+        description: The group ID.
+        required: true
+        schema:
+          type: string
+      - name: role_id
+        in: path
+        description: The role ID.
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Grant is present.
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+      security:
+      - x-auth: []
+  /v4/OS-INHERIT/domains/{domain_id}/users/{user_id}/roles/inherited_to_projects:
+    get:
+      tags:
+      - role_assignments
+      summary: List the inherited roles of a user on a domain.
+      description: The role is inherited by all projects of the domain (`OS-INHERIT`).
+      operationId: /os_inherit/domain/user/role:list
+      parameters:
+      - name: domain_id
+        in: path
+        description: The domain ID.
+        required: true
+        schema:
+          type: string
+      - name: user_id
+        in: path
+        description: The user ID.
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: List of roles.
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+      security:
+      - x-auth: []
+  /v4/OS-INHERIT/domains/{domain_id}/users/{user_id}/roles/{role_id}/inherited_to_projects:
+    put:
+      tags:
+      - role_assignments
+      summary: Assign an inherited role to a user on a domain.
+      description: The role is inherited by all projects of the domain (`OS-INHERIT`).
+      operationId: /os_inherit/domain/user/role:grant
+      parameters:
+      - name: domain_id
+        in: path
+        description: The domain ID.
+        required: true
+        schema:
+          type: string
+      - name: user_id
+        in: path
+        description: The user ID.
+        required: true
+        schema:
+          type: string
+      - name: role_id
+        in: path
+        description: The role ID.
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Grant is created.
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+      security:
+      - x-auth: []
+    delete:
+      tags:
+      - role_assignments
+      summary: Revoke an inherited role from a user on a domain.
+      description: The role is inherited by all projects of the domain (`OS-INHERIT`).
+      operationId: /os_inherit/domain/user/role:revoke
+      parameters:
+      - name: domain_id
+        in: path
+        description: The domain ID.
+        required: true
+        schema:
+          type: string
+      - name: user_id
+        in: path
+        description: The user ID.
+        required: true
+        schema:
+          type: string
+      - name: role_id
+        in: path
+        description: The role ID.
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Grant is revoked.
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+      security:
+      - x-auth: []
+    head:
+      tags:
+      - role_assignments
+      summary: Check whether a user has an inherited role on a domain.
+      description: The role is inherited by all projects of the domain (`OS-INHERIT`).
+      operationId: /os_inherit/domain/user/role:check
+      parameters:
+      - name: domain_id
+        in: path
+        description: The domain ID.
+        required: true
+        schema:
+          type: string
+      - name: user_id
+        in: path
+        description: The user ID.
+        required: true
+        schema:
+          type: string
+      - name: role_id
+        in: path
+        description: The role ID.
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Grant is present.
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+      security:
+      - x-auth: []
+  /v4/OS-INHERIT/projects/{project_id}/groups/{group_id}/roles/{role_id}/inherited_to_projects:
+    put:
+      tags:
+      - role_assignments
+      summary: Assign an inherited role to a group on a project.
+      description: The role is inherited by all projects of the project (`OS-INHERIT`).
+      operationId: /os_inherit/project/group/role:grant
+      parameters:
+      - name: project_id
+        in: path
+        description: The project ID.
+        required: true
+        schema:
+          type: string
+      - name: group_id
+        in: path
+        description: The group ID.
+        required: true
+        schema:
+          type: string
+      - name: role_id
+        in: path
+        description: The role ID.
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Grant is created.
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+      security:
+      - x-auth: []
+    delete:
+      tags:
+      - role_assignments
+      summary: Revoke an inherited role from a group on a project.
+      description: The role is inherited by all projects of the project (`OS-INHERIT`).
+      operationId: /os_inherit/project/group/role:revoke
+      parameters:
+      - name: project_id
+        in: path
+        description: The project ID.
+        required: true
+        schema:
+          type: string
+      - name: group_id
+        in: path
+        description: The group ID.
+        required: true
+        schema:
+          type: string
+      - name: role_id
+        in: path
+        description: The role ID.
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Grant is revoked.
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+      security:
+      - x-auth: []
+    head:
+      tags:
+      - role_assignments
+      summary: Check whether a group has an inherited role on a project.
+      description: The role is inherited by all projects of the project (`OS-INHERIT`).
+      operationId: /os_inherit/project/group/role:check
+      parameters:
+      - name: project_id
+        in: path
+        description: The project ID.
+        required: true
+        schema:
+          type: string
+      - name: group_id
+        in: path
+        description: The group ID.
+        required: true
+        schema:
+          type: string
+      - name: role_id
+        in: path
+        description: The role ID.
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Grant is present.
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+      security:
+      - x-auth: []
+  /v4/OS-INHERIT/projects/{project_id}/users/{user_id}/roles/{role_id}/inherited_to_projects:
+    put:
+      tags:
+      - role_assignments
+      summary: Assign an inherited role to a user on a project.
+      description: The role is inherited by all projects of the project (`OS-INHERIT`).
+      operationId: /os_inherit/project/user/role:grant
+      parameters:
+      - name: project_id
+        in: path
+        description: The project ID.
+        required: true
+        schema:
+          type: string
+      - name: user_id
+        in: path
+        description: The user ID.
+        required: true
+        schema:
+          type: string
+      - name: role_id
+        in: path
+        description: The role ID.
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Grant is created.
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+      security:
+      - x-auth: []
+    delete:
+      tags:
+      - role_assignments
+      summary: Revoke an inherited role from a user on a project.
+      description: The role is inherited by all projects of the project (`OS-INHERIT`).
+      operationId: /os_inherit/project/user/role:revoke
+      parameters:
+      - name: project_id
+        in: path
+        description: The project ID.
+        required: true
+        schema:
+          type: string
+      - name: user_id
+        in: path
+        description: The user ID.
+        required: true
+        schema:
+          type: string
+      - name: role_id
+        in: path
+        description: The role ID.
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Grant is revoked.
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+      security:
+      - x-auth: []
+    head:
+      tags:
+      - role_assignments
+      summary: Check whether a user has an inherited role on a project.
+      description: The role is inherited by all projects of the project (`OS-INHERIT`).
+      operationId: /os_inherit/project/user/role:check
+      parameters:
+      - name: project_id
+        in: path
+        description: The project ID.
+        required: true
+        schema:
+          type: string
+      - name: user_id
+        in: path
+        description: The user ID.
+        required: true
+        schema:
+          type: string
+      - name: role_id
+        in: path
+        description: The role ID.
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Grant is present.
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+      security:
+      - x-auth: []
   /v4/api-keys:
     get:
       tags:
@@ -7576,15 +8576,9 @@ paths:
       tags:
       - role_assignments
       summary: Check whether user has role assignment on project.
-      description: Validates that a user has a role on a project.
+      description: Validates that a user has a role on the project.
       operationId: /project/user/role:check
       parameters:
-      - name: role_id
-        in: path
-        description: The user ID.
-        required: true
-        schema:
-          type: string
       - name: project_id
         in: path
         description: The project ID.
@@ -7597,9 +8591,19 @@ paths:
         required: true
         schema:
           type: string
+      - name: role_id
+        in: path
+        description: The role ID.
+        required: true
+        schema:
+          type: string
       responses:
         '204':
           description: Grant is present.
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
         '404':
           description: Grant not found
       security:
