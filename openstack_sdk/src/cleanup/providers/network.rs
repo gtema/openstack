@@ -44,6 +44,8 @@
 //! becomes a plain `PORT` resource that blocks and cascades with its
 //! network.
 
+use std::collections::HashMap;
+
 use async_trait::async_trait;
 use serde_json::Value;
 
@@ -55,6 +57,7 @@ use crate::api::network::v2::router::remove_router_interface;
 use crate::api::network::v2::security_group;
 use crate::api::network::v2::security_group_rule;
 use crate::api::network::v2::subnet;
+use crate::api::network::v2::trunk;
 use crate::api::network::v2::vpn::{
     endpoint_group, ikepolicy, ipsec_site_connection, ipsecpolicy, vpnservice,
 };
@@ -69,6 +72,7 @@ pub const SUBNET: ResourceKind = ResourceKind::new("network", "subnet");
 pub const ROUTER: ResourceKind = ResourceKind::new("network", "router");
 pub const ROUTER_INTERFACE: ResourceKind = ResourceKind::new("network", "router_interface");
 pub const PORT: ResourceKind = ResourceKind::new("network", "port");
+pub const TRUNK: ResourceKind = ResourceKind::new("network", "trunk");
 pub const FLOATINGIP: ResourceKind = ResourceKind::new("network", "floatingip");
 pub const SECURITY_GROUP: ResourceKind = ResourceKind::new("network", "security_group");
 pub const SECURITY_GROUP_RULE: ResourceKind = ResourceKind::new("network", "security_group_rule");
@@ -104,6 +108,24 @@ fn to_planned(kind: ResourceKind, v: Value) -> PlannedResource {
         selected: false,
         reason: None,
     }
+}
+
+/// Ids of the subports attached to a trunk (`sub_ports[].port_id`).
+fn trunk_subport_ids(trunk: &Value) -> Vec<&str> {
+    trunk
+        .get("sub_ports")
+        .and_then(|v| v.as_array())
+        .map(|subs| {
+            subs.iter()
+                .filter_map(|sp| sp.get("port_id").and_then(|v| v.as_str()))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// Whether `port_id` is the trunk's parent port or one of its subports.
+fn trunk_references_port(trunk: &Value, port_id: &str) -> bool {
+    value_str(trunk, "port_id") == Some(port_id) || trunk_subport_ids(trunk).contains(&port_id)
 }
 
 /// Extracts the first subnet id from a port's `fixed_ips` array, if any.
@@ -220,6 +242,19 @@ impl CleanupProvider for NetworkCleanupProvider {
                     value_str(&child.raw, "network_id") == value_str(&parent.raw, "id")
                 },
                 effect: RelationEffect::CascadeGroup,
+            },
+            // Neutron refuses to delete a trunk's parent port (and its
+            // subports) while the trunk exists (`PortInUse`), and Nova's
+            // own port teardown during a server delete fails the same
+            // way. The trunk is therefore the child: it is removed before
+            // the parent port and every subport. Ordering against the
+            // server owning the parent port is declared by the compute
+            // provider (`SERVER Blocks TRUNK`).
+            RelationRule {
+                parent_kind: PORT,
+                child_kind: TRUNK,
+                matches: |child, parent| trunk_references_port(&child.raw, &parent.id),
+                effect: RelationEffect::Blocks,
             },
             RelationRule {
                 parent_kind: SECURITY_GROUP,
@@ -390,7 +425,15 @@ impl CleanupProvider for NetworkCleanupProvider {
         .query_async(ctx.client)
         .await
         .map_err(|e| list_err(ROUTER_INTERFACE)(e.into()))?;
+        // Remember which device (e.g. server) owns each port so trunks can
+        // be ordered against it.
+        let mut port_devices: HashMap<String, String> = HashMap::new();
         for port_v in ports {
+            if let (Some(id), Some(device_id)) =
+                (value_str(&port_v, "id"), value_str(&port_v, "device_id"))
+            {
+                port_devices.insert(id.to_string(), device_id.to_string());
+            }
             let owner = value_str(&port_v, "device_owner");
             if is_router_interface_owner(owner) {
                 let mut iface = port_v;
@@ -423,6 +466,36 @@ impl CleanupProvider for NetworkCleanupProvider {
                 // endpoint.
                 nodes.push(to_planned(PORT, port_v));
             }
+        }
+
+        // Trunks are a Neutron extension: a cloud without it 404s on
+        // `trunks`, which means "none", not a failed run.
+        match paged(
+            trunk::list::Request::builder().build().map_err(|e| {
+                CleanupError::Engine(format!("failed to build trunk list request: {e}"))
+            })?,
+            Pagination::All,
+        )
+        .query_async(ctx.client)
+        .await
+        {
+            Ok(items) => {
+                let items: Vec<Value> = items;
+                for mut v in items {
+                    // Neutron does not report the owner of the parent port
+                    // on the trunk; record it as `parent_device_id` so a
+                    // provider can order the trunk before that device.
+                    let device_id = value_str(&v, "port_id")
+                        .and_then(|p| port_devices.get(p))
+                        .cloned();
+                    if let (Some(device_id), Value::Object(map)) = (device_id, &mut v) {
+                        map.insert("parent_device_id".into(), Value::String(device_id));
+                    }
+                    nodes.push(to_planned(TRUNK, v));
+                }
+            }
+            Err(e) if e.is_not_found() => {}
+            Err(e) => return Err(list_err(TRUNK)(e.into())),
         }
 
         let floatingips: Vec<Value> = paged(
@@ -735,6 +808,42 @@ impl CleanupProvider for NetworkCleanupProvider {
                 .build()
                 .map_err(|e| {
                     CleanupError::Engine(format!("failed to build port delete request: {e}"))
+                })?;
+            raw(req)
+                .query_async(ctx.client)
+                .await
+                .map_err(|e| err(e.into()))?;
+        } else if resource.kind == TRUNK {
+            // Detach the subports first so they are plain ports again.
+            // Best effort: if detaching fails, still try to delete the
+            // trunk (Neutron releases its subports on trunk delete).
+            let subports = trunk_subport_ids(&resource.raw);
+            if !subports.is_empty() {
+                let body: Vec<Value> = subports
+                    .iter()
+                    .map(|id| serde_json::json!({"port_id": id}))
+                    .collect();
+                let detach = trunk::remove_subports::Request::builder()
+                    .id(resource.id.clone())
+                    .properties([("sub_ports", Value::Array(body))].into_iter())
+                    .build()
+                    .map_err(|e| {
+                        CleanupError::Engine(format!(
+                            "failed to build trunk remove_subports request: {e}"
+                        ))
+                    })?;
+                if let Err(e) = raw(detach).query_async(ctx.client).await {
+                    tracing::warn!(
+                        trunk = %resource.id,
+                        "cannot detach subports from trunk, deleting trunk anyway: {e}"
+                    );
+                }
+            }
+            let req = trunk::delete::Request::builder()
+                .id(resource.id.clone())
+                .build()
+                .map_err(|e| {
+                    CleanupError::Engine(format!("failed to build trunk delete request: {e}"))
                 })?;
             raw(req)
                 .query_async(ctx.client)
@@ -1779,5 +1888,135 @@ mod tests {
             pos("conn-1") < pos("epg-peer"),
             "connection must delete before its peer endpoint group"
         );
+    }
+
+    #[tokio::test]
+    async fn trunk_deleted_before_parent_and_subports_with_detach() {
+        let server = MockServer::start_async().await;
+        let client = mock_client(&server).await;
+
+        for (path, key) in [
+            ("/v2.0/networks", "networks"),
+            ("/v2.0/subnets", "subnets"),
+            ("/v2.0/routers", "routers"),
+            ("/v2.0/floatingips", "floatingips"),
+            ("/v2.0/security-groups", "security_groups"),
+            ("/v2.0/security-group-rules", "security_group_rules"),
+        ] {
+            server.mock(|when, then| {
+                when.method(httpmock::Method::GET).path(path);
+                then.status(200).json_body(serde_json::json!({key: []}));
+            });
+        }
+        server.mock(|when, then| {
+            when.method(httpmock::Method::GET).path("/v2.0/ports");
+            then.status(200).json_body(serde_json::json!({"ports": [
+                {"id": "port-parent", "network_id": "net-1", "device_owner": "compute:nova"},
+                {"id": "port-sub", "network_id": "net-1"}
+            ]}));
+        });
+        server.mock(|when, then| {
+            when.method(httpmock::Method::GET).path("/v2.0/trunks");
+            then.status(200).json_body(serde_json::json!({"trunks": [
+                {"id": "trunk-1", "name": "t", "port_id": "port-parent",
+                 "sub_ports": [{"port_id": "port-sub"}]}
+            ]}));
+        });
+
+        let cleanup = ProjectCleanupBuilder::new(&client)
+            .with_provider(NetworkCleanupProvider)
+            .build();
+        let plan = cleanup
+            .discover(HashMap::new(), None)
+            .await
+            .expect("discover failed");
+        assert!(plan.nodes.iter().any(|n| n.id == "trunk-1" && n.selected));
+
+        let detach = server.mock(|when, then| {
+            when.method(httpmock::Method::PUT)
+                .path("/v2.0/trunks/trunk-1/remove_subports")
+                .json_body(serde_json::json!({"sub_ports": [{"port_id": "port-sub"}]}));
+            then.status(200).json_body(serde_json::json!({}));
+        });
+        server.mock(|when, then| {
+            when.method(httpmock::Method::DELETE)
+                .path("/v2.0/trunks/trunk-1");
+            then.status(204);
+        });
+        for id in ["port-parent", "port-sub"] {
+            server.mock(move |when, then| {
+                when.method(httpmock::Method::DELETE)
+                    .path(format!("/v2.0/ports/{id}"));
+                then.status(204);
+            });
+        }
+
+        let result = cleanup.apply(plan).await.expect("apply failed");
+        assert!(result.errors.is_empty(), "{:?}", result.errors);
+        detach.assert();
+        let pos = |id: &str| {
+            result
+                .deleted_ids
+                .iter()
+                .position(|d| d == id)
+                .unwrap_or_else(|| panic!("{id} missing from deleted_ids"))
+        };
+        assert!(pos("trunk-1") < pos("port-parent"));
+        assert!(pos("trunk-1") < pos("port-sub"));
+    }
+
+    #[tokio::test]
+    async fn trunk_deleted_even_if_subport_detach_fails() {
+        let server = MockServer::start_async().await;
+        let client = mock_client(&server).await;
+
+        mock_empty_core_endpoints(&server);
+        server.mock(|when, then| {
+            when.method(httpmock::Method::GET).path("/v2.0/trunks");
+            then.status(200).json_body(serde_json::json!({"trunks": [
+                {"id": "trunk-1", "port_id": "port-parent",
+                 "sub_ports": [{"port_id": "port-sub"}]}
+            ]}));
+        });
+        let cleanup = ProjectCleanupBuilder::new(&client)
+            .with_provider(NetworkCleanupProvider)
+            .build();
+        let plan = cleanup
+            .discover(HashMap::new(), None)
+            .await
+            .expect("discover failed");
+
+        server.mock(|when, then| {
+            when.method(httpmock::Method::PUT)
+                .path("/v2.0/trunks/trunk-1/remove_subports");
+            then.status(409);
+        });
+        let del = server.mock(|when, then| {
+            when.method(httpmock::Method::DELETE)
+                .path("/v2.0/trunks/trunk-1");
+            then.status(204);
+        });
+        let result = cleanup.apply(plan).await.expect("apply failed");
+        assert!(result.errors.is_empty(), "{:?}", result.errors);
+        del.assert();
+    }
+
+    #[tokio::test]
+    async fn discover_treats_trunk_extension_absent_as_empty() {
+        let server = MockServer::start_async().await;
+        let client = mock_client(&server).await;
+        mock_empty_core_endpoints(&server);
+        server.mock(|when, then| {
+            when.method(httpmock::Method::GET).path("/v2.0/trunks");
+            then.status(404);
+        });
+        let cleanup = ProjectCleanupBuilder::new(&client)
+            .with_provider(NetworkCleanupProvider)
+            .build();
+        let plan = cleanup
+            .discover(HashMap::new(), None)
+            .await
+            .expect("discover must not fail");
+        assert!(plan.nodes.iter().all(|n| n.kind != TRUNK));
     }
 }
