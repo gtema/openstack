@@ -21,7 +21,6 @@ use openstack_cli_core::{cli::CliArgs, error::OpenStackCliError};
 
 pub mod create;
 pub mod delete;
-pub mod delete_all;
 pub mod list;
 //pub mod set;
 pub mod show;
@@ -43,7 +42,6 @@ pub enum NodegroupCommands {
     //Create(Box<create::NodegroupCommand>),
     Delete(Box<delete::NodegroupCommand>),
     List(Box<list::NodegroupsCommand>),
-    Purge(Box<delete_all::NodegroupCommand>),
     Show(Box<show::NodegroupCommand>),
     //Set(set::NodegroupCommand),
 }
@@ -59,7 +57,6 @@ impl NodegroupCommand {
             //NodegroupCommands::Create(cmd) => cmd.take_action(parsed_args, session).await,
             NodegroupCommands::Delete(cmd) => cmd.take_action(parsed_args, session).await,
             NodegroupCommands::List(cmd) => cmd.take_action(parsed_args, session).await,
-            NodegroupCommands::Purge(cmd) => cmd.take_action(parsed_args, session).await,
             NodegroupCommands::Show(cmd) => cmd.take_action(parsed_args, session).await,
             //NodegroupCommands::Set(cmd) => cmd.take_action(parsed_args, session).await,
         }
