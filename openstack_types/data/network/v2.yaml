@@ -10941,6 +10941,8 @@ components:
       in: query
       name: mac_address
       schema:
+        pattern: 
+          ^(?:([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}|([0-9A-Fa-f]{4}\.){2}[0-9A-Fa-f]{4}|[0-9A-Fa-f]{12})$
         type: string
     ports_name:
       description: name query parameter for /v2.0/ports API
@@ -14287,6 +14289,8 @@ components:
                     `direct-physical` `vnic_type` then the value of this field 
                     is overwritten with the MAC address provided in the active 
                     binding:profile if any.
+                  pattern: 
+                    ^(?:([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}|([0-9A-Fa-f]{4}\.){2}[0-9A-Fa-f]{4}|[0-9A-Fa-f]{12})$
                   type: string
                 name:
                   description: Human-readable name of the resource.
@@ -14538,6 +14542,8 @@ components:
                     `direct-physical` `vnic_type` then the value of this field 
                     is overwritten with the MAC address provided in the active 
                     binding:profile if any.
+                  pattern: 
+                    ^(?:([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}|([0-9A-Fa-f]{4}\.){2}[0-9A-Fa-f]{4}|[0-9A-Fa-f]{12})$
                   type: string
                 name:
                   description: Human-readable name of the resource.
@@ -14935,6 +14941,8 @@ components:
                     `direct-physical` `vnic_type` then the value of this field 
                     is overwritten with the MAC address provided in the active 
                     binding:profile if any.
+                  pattern: 
+                    ^(?:([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}|([0-9A-Fa-f]{4}\.){2}[0-9A-Fa-f]{4}|[0-9A-Fa-f]{12})$
                   type: string
                 name:
                   description: Human-readable name of the resource.
@@ -15130,6 +15138,8 @@ components:
                       the `direct-physical` `vnic_type` then the value of this 
                       field is overwritten with the MAC address provided in the 
                       active binding:profile if any.
+                    pattern: 
+                      ^(?:([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}|([0-9A-Fa-f]{4}\.){2}[0-9A-Fa-f]{4}|[0-9A-Fa-f]{12})$
                     type: string
                   name:
                     description: Human-readable name of the resource.
@@ -19007,6 +19017,8 @@ components:
                 The MAC address of the port. If the port uses the `direct-physical`
                 `vnic_type` then the value of this field is overwritten with the MAC
                 address provided in the active binding:profile if any.
+              pattern: 
+                ^(?:([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}|([0-9A-Fa-f]{4}\.){2}[0-9A-Fa-f]{4}|[0-9A-Fa-f]{12})$
               type: string
             name:
               description: |-
@@ -19111,7 +19123,27 @@ components:
               maxLength: 255
               type: string
             trunk_details:
-              type: string
+              properties:
+                sub_ports:
+                  items:
+                    properties:
+                      mac_address:
+                        pattern: 
+                          ^(?:([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}|([0-9A-Fa-f]{4}\.){2}[0-9A-Fa-f]{4}|[0-9A-Fa-f]{12})$
+                        type: string
+                      port_id:
+                        format: uuid
+                        type: string
+                      segmentation_id:
+                        type: integer
+                      segmentation_type:
+                        type: string
+                    type: object
+                  type: array
+                trunk_id:
+                  format: uuid
+                  type: string
+              type: object
             updated_at:
               description: |-
                 Time at which the resource has been updated (in UTC ISO8601 format).
@@ -19295,6 +19327,8 @@ components:
                 The MAC address of the port.
                 By default, only administrative users and users with advsvc role
                 can change this value.
+              pattern: 
+                ^(?:([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}|([0-9A-Fa-f]{4}\.){2}[0-9A-Fa-f]{4}|[0-9A-Fa-f]{12})$
               type: string
             name:
               description: |-
@@ -19548,6 +19582,8 @@ components:
                 The MAC address of the port. If the port uses the `direct-physical`
                 `vnic_type` then the value of this field is overwritten with the MAC
                 address provided in the active binding:profile if any.
+              pattern: 
+                ^(?:([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}|([0-9A-Fa-f]{4}\.){2}[0-9A-Fa-f]{4}|[0-9A-Fa-f]{12})$
               type: string
             name:
               description: |-
@@ -19652,7 +19688,27 @@ components:
               maxLength: 255
               type: string
             trunk_details:
-              type: string
+              properties:
+                sub_ports:
+                  items:
+                    properties:
+                      mac_address:
+                        pattern: 
+                          ^(?:([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}|([0-9A-Fa-f]{4}\.){2}[0-9A-Fa-f]{4}|[0-9A-Fa-f]{12})$
+                        type: string
+                      port_id:
+                        format: uuid
+                        type: string
+                      segmentation_id:
+                        type: integer
+                      segmentation_type:
+                        type: string
+                    type: object
+                  type: array
+                trunk_id:
+                  format: uuid
+                  type: string
+              type: object
             updated_at:
               description: |-
                 Time at which the resource has been updated (in UTC ISO8601 format).
@@ -20127,6 +20183,8 @@ components:
               description: |-
                 The MAC address of the port.
                 If unspecified, a MAC address is automatically generated.
+              pattern: 
+                ^(?:([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}|([0-9A-Fa-f]{4}\.){2}[0-9A-Fa-f]{4}|[0-9A-Fa-f]{12})$
               type: string
             name:
               description: |-
@@ -20405,6 +20463,8 @@ components:
                 The MAC address of the port. If the port uses the `direct-physical`
                 `vnic_type` then the value of this field is overwritten with the MAC
                 address provided in the active binding:profile if any.
+              pattern: 
+                ^(?:([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}|([0-9A-Fa-f]{4}\.){2}[0-9A-Fa-f]{4}|[0-9A-Fa-f]{12})$
               type: string
             name:
               description: |-
@@ -20507,8 +20567,6 @@ components:
               description: |-
                 The ID of the project.
               maxLength: 255
-              type: string
-            trunk_details:
               type: string
             updated_at:
               description: |-
@@ -20725,6 +20783,8 @@ components:
                   The MAC address of the port. If the port uses the `direct-physical`
                   `vnic_type` then the value of this field is overwritten with the MAC
                   address provided in the active binding:profile if any.
+                pattern: 
+                  ^(?:([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}|([0-9A-Fa-f]{4}\.){2}[0-9A-Fa-f]{4}|[0-9A-Fa-f]{12})$
                 type: string
               name:
                 description: |-
@@ -20829,7 +20889,27 @@ components:
                 maxLength: 255
                 type: string
               trunk_details:
-                type: string
+                properties:
+                  sub_ports:
+                    items:
+                      properties:
+                        mac_address:
+                          pattern: 
+                            ^(?:([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}|([0-9A-Fa-f]{4}\.){2}[0-9A-Fa-f]{4}|[0-9A-Fa-f]{12})$
+                          type: string
+                        port_id:
+                          format: uuid
+                          type: string
+                        segmentation_id:
+                          type: integer
+                        segmentation_type:
+                          type: string
+                      type: object
+                    type: array
+                  trunk_id:
+                    format: uuid
+                    type: string
+                type: object
               updated_at:
                 description: |-
                   Time at which the resource has been updated (in UTC ISO8601 format).
