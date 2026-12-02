@@ -146,6 +146,18 @@ impl CleanupProvider for ComputeCleanupProvider {
             effect: RelationEffect::Blocks,
         });
 
+        // A trunk on a server's port must go before the server: Nova's
+        // port teardown fails while the trunk exists.
+        #[cfg(feature = "network")]
+        rules.push(RelationRule {
+            parent_kind: SERVER,
+            child_kind: crate::cleanup::providers::network::TRUNK,
+            matches: |child, parent| {
+                value_str(&child.raw, "parent_device_id") == Some(parent.id.as_str())
+            },
+            effect: RelationEffect::Blocks,
+        });
+
         rules
     }
 
@@ -728,6 +740,52 @@ mod tests {
         assert!(
             !edges.iter().any(|e| e.parent == port2_idx),
             "port with a different device_id must not gain a server-blocking edge"
+        );
+    }
+
+    #[cfg(feature = "network")]
+    #[test]
+    fn trunk_on_server_port_is_blocked_by_that_server() {
+        use crate::cleanup::providers::network::TRUNK;
+
+        let node = |kind: ResourceKind, id: &str, raw: serde_json::Value| PlannedResource {
+            kind,
+            id: id.into(),
+            name: None,
+            raw,
+            selected: false,
+            reason: None,
+        };
+        let nodes = vec![
+            node(SERVER, "server-1", serde_json::json!({"id": "server-1"})),
+            node(
+                TRUNK,
+                "trunk-1",
+                serde_json::json!({"id": "trunk-1", "parent_device_id": "server-1"}),
+            ),
+            node(
+                TRUNK,
+                "trunk-2",
+                serde_json::json!({"id": "trunk-2", "parent_device_id": "other"}),
+            ),
+        ];
+
+        let edges = evaluate_edges(&nodes, &ComputeCleanupProvider.relations());
+        let server_idx = 0;
+        let trunk1_idx = 1;
+
+        // The trunk is the child: it is deleted before the server.
+        assert!(
+            edges
+                .iter()
+                .any(|e| matches!(e.effect, RelationEffect::Blocks)
+                    && e.parent == server_idx
+                    && e.child == trunk1_idx),
+            "trunk must be deleted before the server owning its parent port"
+        );
+        assert!(
+            !edges.iter().any(|e| e.child == 2),
+            "trunk of another device must not gain an edge to this server"
         );
     }
 }

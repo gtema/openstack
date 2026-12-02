@@ -24,7 +24,7 @@ use openstack_sdk::api::block_storage::v3::{backup, snapshot, volume};
 use openstack_sdk::api::compute::v2::{keypair, server};
 use openstack_sdk::api::image::v2::image;
 use openstack_sdk::api::network::v2::{
-    floatingip, network, port, router, security_group, security_group_rule, subnet,
+    floatingip, network, port, router, security_group, security_group_rule, subnet, trunk,
 };
 use openstack_sdk::api::{Pagination, QueryAsync, paged, raw};
 
@@ -125,6 +125,14 @@ async fn run_best_effort_cleanup(client: &AsyncOpenStack, created: Vec<(&'static
                 }
             }
             "network" => match network::delete::Request::builder().id(id).build() {
+                Ok(req) => raw(req).query_async(client).await.map(|_| ()),
+                Err(_) => Ok(()),
+            },
+            "network-trunk" => match trunk::delete::Request::builder().id(id).build() {
+                Ok(req) => raw(req).query_async(client).await.map(|_| ()),
+                Err(_) => Ok(()),
+            },
+            "network-port" => match port::delete::Request::builder().id(id).build() {
                 Ok(req) => raw(req).query_async(client).await.map(|_| ()),
                 Err(_) => Ok(()),
             },
@@ -578,6 +586,57 @@ pub async fn create_floating_ip(
     Ok(resp["id"]
         .as_str()
         .ok_or("floating IP create response must carry an id")?
+        .to_string())
+}
+
+/// Plain (unbound) port on `network_id`, used as a trunk subport.
+pub async fn create_port(
+    client: &AsyncOpenStack,
+    name: &str,
+    network_id: &str,
+) -> Result<String, Box<dyn std::error::Error>> {
+    let req = port::create::Request::builder()
+        .port(
+            port::create::PortBuilder::default()
+                .name(name.to_string())
+                .network_id(network_id.to_string())
+                .build()?,
+        )
+        .build()?;
+    let resp: serde_json::Value = req.query_async(client).await?;
+    Ok(resp["id"]
+        .as_str()
+        .ok_or("port create response must carry an id")?
+        .to_string())
+}
+
+/// Trunk on `parent_port_id` carrying `subport_id` as a VLAN subport.
+/// Requires Neutron's `trunk` service plugin (devstack: `q-trunk`).
+pub async fn create_trunk(
+    client: &AsyncOpenStack,
+    name: &str,
+    parent_port_id: &str,
+    subport_id: &str,
+) -> Result<String, Box<dyn std::error::Error>> {
+    let req = trunk::create::Request::builder()
+        .trunk(
+            trunk::create::TrunkBuilder::default()
+                .name(name.to_string())
+                .port_id(parent_port_id.to_string())
+                .sub_ports(vec![
+                    trunk::create::SubPortsBuilder::default()
+                        .port_id(subport_id.to_string())
+                        .segmentation_type("vlan".to_string())
+                        .segmentation_id(100)
+                        .build()?,
+                ])
+                .build()?,
+        )
+        .build()?;
+    let resp: serde_json::Value = req.query_async(client).await?;
+    Ok(resp["id"]
+        .as_str()
+        .ok_or("trunk create response must carry an id")?
         .to_string())
 }
 

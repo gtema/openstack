@@ -124,7 +124,9 @@ jobs:
           # them and eventually hit a Cinder bug that leaves the source
           # volume's `status` as `None`, breaking any later attach/boot of
           # that volume. The functional test exercises volume backups.
-          enabled_services: swift,c-bak
+          enabled_services: swift,c-bak,q-trunk
+          # `q-trunk` enables Neutron's trunk service plugin, needed by the
+          # project-cleanup functional test (trunk + subports).
           # Barbican (key-manager) is not part of devstack core and is
           # installed as a plugin. The plugin enables its own services
           # (barbican-svc, barbican-retry, barbican-keystone-listener).

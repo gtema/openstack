@@ -33,9 +33,9 @@ use openstack_sdk::types::ServiceType;
 use openstack_sdk::{AsyncOpenStack, config::ConfigFile};
 
 use super::helpers::{
-    CreatedResources, create_floating_ip, create_keypair, create_network,
+    CreatedResources, create_floating_ip, create_keypair, create_network, create_port,
     create_router_with_interface, create_security_group, create_security_group_rule,
-    create_server_from_volume, create_snapshot, create_subnet, create_volume_backup,
+    create_server_from_volume, create_snapshot, create_subnet, create_trunk, create_volume_backup,
     create_volume_from_image, find_external_network_id, first_flavor_id, first_port_id_for_server,
     resolve_test_image_id, wait_for_backup_available, wait_for_server_active,
     wait_for_snapshot_available, wait_for_volume_available,
@@ -152,6 +152,17 @@ async fn cleanup_engine_removes_related_resources_across_all_services()
     .await?;
     created.track("network-floatingip", floating_ip_id.clone());
 
+    // 5b. Trunk on the server's own port with a second port as subport.
+    //     Neutron refuses to delete the parent port or the subport while
+    //     the trunk exists, and Nova's port teardown on server delete
+    //     fails the same way - so the engine must delete the trunk
+    //     first. The trunk's name carries the marker; the subport is
+    //     selected through its network's cascade group.
+    let subport_id = create_port(&client, &format!("{marker}-subport"), &network_id).await?;
+    created.track("network-port", subport_id.clone());
+    let trunk_id = create_trunk(&client, &format!("{marker}-trunk"), &port_id, &subport_id).await?;
+    created.track("network-trunk", trunk_id.clone());
+
     // 6. A second, non-default security group with one custom rule (on
     //    top of the two egress rules Neutron auto-creates for every new
     //    group) - standalone, not attached to anything, so its only
@@ -221,6 +232,8 @@ async fn cleanup_engine_removes_related_resources_across_all_services()
         &security_group_rule_id,
         &keypair_name,
         &backup_id,
+        &trunk_id,
+        &subport_id,
     ] {
         assert!(
             result.deleted_ids.contains(id),
@@ -263,6 +276,14 @@ async fn cleanup_engine_removes_related_resources_across_all_services()
     assert!(
         pos(&backup_id) < pos(&snapshot_id),
         "backup must delete before the snapshot it was taken from"
+    );
+    assert!(
+        pos(&trunk_id) < pos(&server_id),
+        "trunk must delete before the server whose port is its parent"
+    );
+    assert!(
+        pos(&trunk_id) < pos(&subport_id),
+        "trunk must delete before its subport"
     );
     assert!(
         pos(&security_group_rule_id) < pos(&security_group_id),
