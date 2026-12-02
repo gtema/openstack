@@ -42,7 +42,7 @@ pub struct SecretCommand {
     #[command(flatten)]
     path: PathParameters,
 
-    /// Container name
+    /// Human readable name for identifying your secret within the container.
     #[arg(help_heading = "Body parameters", long)]
     name: Option<String>,
 

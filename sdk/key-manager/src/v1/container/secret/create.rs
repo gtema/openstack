@@ -25,7 +25,7 @@ use std::borrow::Cow;
 #[derive(Builder, Debug, Clone)]
 #[builder(setter(strip_option))]
 pub struct Request<'a> {
-    /// Container name
+    /// Human readable name for identifying your secret within the container.
     #[builder(default, setter(into))]
     pub(crate) name: Option<Cow<'a, str>>,
 
@@ -126,7 +126,7 @@ impl RestEndpoint for Request<'_> {
 /// any codegen-side simplification -- keeps `required`, `oneOf`/mutex
 /// constraints, `enum`, ranges and descriptions that the generated struct's
 /// `Option<T>` fields alone do not express).
-pub const BODY_SCHEMA: &str = "{\"additionalProperties\": false, \"properties\": {\"name\": {\"description\": \"Container name\", \"type\": \"string\"}, \"secret_ref\": {\"description\": \"Reference of the secret\", \"type\": \"string\"}}, \"required\": [\"secret_ref\"], \"type\": \"object\"}";
+pub const BODY_SCHEMA: &str = "{\"additionalProperties\": false, \"properties\": {\"name\": {\"description\": \"Human readable name for identifying your secret within the container.\", \"type\": \"string\"}, \"secret_ref\": {\"description\": \"Reference of the secret\", \"type\": \"string\"}}, \"required\": [\"secret_ref\"], \"type\": \"object\"}";
 
 #[cfg(test)]
 mod tests {

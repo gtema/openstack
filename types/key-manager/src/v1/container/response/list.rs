@@ -36,6 +36,11 @@ pub struct ContainerResponse {
     #[structable(optional)]
     pub created: Option<String>,
 
+    /// Keystone Id of the user who created the container
+    #[serde(default)]
+    #[structable(optional)]
+    pub creator_id: Option<String>,
+
     /// Container name
     #[structable()]
     pub name: String,
