@@ -2025,11 +2025,6 @@ components:
       required:
         - quotas
       type: object
-    SecretCreateRequest:
-      description: Request of the secrets/secret_id:put operation
-      type: object
-      x-openstack:
-        action-name: create
     SecretGetResponse:
       additionalProperties: false
       properties:
