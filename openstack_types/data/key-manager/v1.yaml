@@ -5,6 +5,16 @@ info:
   title: OpenStack key-manager API
   version: '1.3'
 paths:
+  /:
+    get:
+      description: |-
+        The list of versions is dependent on the context.
+      operationId: versions:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - version
   /v1:
     get:
       operationId: :get
@@ -2844,3 +2854,4 @@ tags:
   - name: secrets
   - name: transport_keys
   - name: v1
+  - name: version
