@@ -19,9 +19,13 @@ use clap::{Parser, Subcommand};
 use openstack_cli_core::{cli::CliArgs, error::OpenStackCliError};
 use openstack_sdk::{AsyncOpenStack, types::ServiceType};
 
+pub mod cache;
 pub mod image;
+pub mod info;
 pub mod metadef;
 pub mod schema;
+pub mod store;
+pub mod task;
 
 /// Image service operations
 #[derive(Parser)]
@@ -35,12 +39,20 @@ pub struct ImageCommand {
 #[allow(missing_docs)]
 #[derive(Subcommand)]
 pub enum ImageCommands {
+    /// Cache commands
+    Cache(Box<cache::CacheCommand>),
     /// Image commands
     Image(Box<image::ImageCommand>),
+    /// Service information commands
+    Info(Box<info::InfoCommand>),
     /// Metadef commands
     Metadef(Box<metadef::MetadefCommand>),
     /// Schema commands
     Schema(Box<schema::SchemaCommand>),
+    /// Store commands
+    Store(Box<store::StoreCommand>),
+    /// Task commands
+    Task(Box<task::TaskCommand>),
 }
 
 impl ImageCommand {
@@ -55,9 +67,13 @@ impl ImageCommand {
             .await?;
 
         match &self.command {
+            ImageCommands::Cache(cmd) => cmd.take_action(parsed_args, session).await,
             ImageCommands::Image(cmd) => cmd.take_action(parsed_args, session).await,
+            ImageCommands::Info(cmd) => cmd.take_action(parsed_args, session).await,
             ImageCommands::Metadef(cmd) => cmd.take_action(parsed_args, session).await,
             ImageCommands::Schema(cmd) => cmd.take_action(parsed_args, session).await,
+            ImageCommands::Store(cmd) => cmd.take_action(parsed_args, session).await,
+            ImageCommands::Task(cmd) => cmd.take_action(parsed_args, session).await,
         }
     }
 }

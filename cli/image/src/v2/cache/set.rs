@@ -20,7 +20,6 @@
 //! Wraps invoking of the `v2/cache/{image_id}` with `PUT` method
 
 use clap::Args;
-use eyre::{OptionExt, WrapErr};
 use tracing::info;
 
 use openstack_cli_core::cli::CliArgs;

@@ -45,7 +45,9 @@ pub enum TagCommands {
     Delete(Box<delete::TagCommand>),
     List(Box<list::TagsCommand>),
     Purge(Box<delete_all::TagCommand>),
+    #[command(visible_alias = "add")]
     Set(Box<set::TagCommand>),
+    #[command(visible_alias = "check")]
     Show(Box<show::TagCommand>),
 }
 

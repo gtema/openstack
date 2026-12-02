@@ -17,8 +17,8 @@ mod images;
 mod member;
 mod members;
 mod metadef;
-// mod task;
-// mod tasks;
+mod task;
+mod tasks;
 
 use assert_cmd::prelude::*;
 use std::process::Command;
