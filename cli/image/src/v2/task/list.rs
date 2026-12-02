@@ -30,6 +30,7 @@ use openstack_sdk::AsyncOpenStack;
 
 use openstack_sdk::api::QueryAsync;
 use openstack_sdk::api::image::v2::task::list;
+use openstack_sdk::api::{Pagination, paged};
 use openstack_types::image::v2::task::response;
 
 /// Lists tasks.
@@ -47,11 +48,54 @@ pub struct TasksCommand {
     /// Path parameters
     #[command(flatten)]
     path: PathParameters,
+
+    /// Total limit of entities count to return. Use this when there are too many entries.
+    #[arg(long, default_value_t = 10000)]
+    max_items: usize,
 }
 
 /// Query parameters
 #[derive(Args)]
-struct QueryParameters {}
+struct QueryParameters {
+    /// Filters the response by a task type.
+    #[arg(help_heading = "Query parameters", long, value_parser = ["import"])]
+    _type: Option<String>,
+
+    /// Requests a page size of items. Returns a number of items up to a limit
+    /// value. Use the limit parameter to make an initial limited request and
+    /// use the ID of the last-seen item from the response as the marker
+    /// parameter value in a subsequent limited request.
+    #[arg(
+        help_heading = "Query parameters",
+        long("page-size"),
+        visible_alias("limit")
+    )]
+    limit: Option<i32>,
+
+    /// The ID of the last-seen item. Use the limit parameter to make an
+    /// initial limited request and use the ID of the last-seen item from the
+    /// response as the marker parameter value in a subsequent limited request.
+    #[arg(help_heading = "Query parameters", long)]
+    marker: Option<String>,
+
+    /// Sorts the response by a set of one or more sort direction and attribute
+    /// (sort_key) combinations. A valid value for the sort direction is asc
+    /// (ascending) or desc (descending). If you omit the sort direction in a
+    /// set, the default is desc.
+    #[arg(help_heading = "Query parameters", long, value_parser = ["asc","desc"])]
+    sort_dir: Option<String>,
+
+    /// Sorts the response by an attribute, such as name, id, or updated_at.
+    /// Default is created_at. The API uses the natural sorting direction of
+    /// the sort_key image attribute.
+    #[arg(help_heading = "Query parameters", long)]
+    sort_key: Option<String>,
+
+    /// Filters the response by a task status. A valid value is pending,
+    /// processing, success or failure.
+    #[arg(help_heading = "Query parameters", long, value_parser = ["failure","pending","processing","success"])]
+    status: Option<String>,
+}
 
 /// Path parameters
 #[derive(Args)]
@@ -69,13 +113,35 @@ impl TasksCommand {
         let op = OutputProcessor::from_args(parsed_args, Some("image.task"), Some("list"));
         op.validate_args(parsed_args)?;
 
-        let ep_builder = list::Request::builder();
+        let mut ep_builder = list::Request::builder();
+
+        // Set query parameters
+        if let Some(val) = &self.query.limit {
+            ep_builder.limit(*val);
+        }
+        if let Some(val) = &self.query.marker {
+            ep_builder.marker(val);
+        }
+        if let Some(val) = &self.query.sort_dir {
+            ep_builder.sort_dir(val);
+        }
+        if let Some(val) = &self.query.sort_key {
+            ep_builder.sort_key(val);
+        }
+        if let Some(val) = &self.query.status {
+            ep_builder.status(val);
+        }
+        if let Some(val) = &self.query._type {
+            ep_builder._type(val);
+        }
 
         let ep = ep_builder
             .build()
             .map_err(|x| OpenStackCliError::EndpointBuild(x.to_string()))?;
 
-        let data: Vec<serde_json::Value> = ep.query_async(client).await?;
+        let data: Vec<serde_json::Value> = paged(ep, Pagination::Limit(self.max_items))
+            .query_async(client)
+            .await?;
 
         op.output_list::<response::list::TaskResponse>(data.clone())?;
         // Show command specific hints

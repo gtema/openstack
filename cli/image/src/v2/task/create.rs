@@ -70,7 +70,7 @@ pub struct TaskCommand {
     /// A JSON object specifying the input parameters to the task. Consult your
     /// cloud provider’s documentation for details.
     #[arg(help_heading = "Body parameters", long, value_name="key=value", value_parser=parse_key_val::<String, Value>)]
-    input: Option<Vec<(String, Value)>>,
+    input: Vec<(String, Value)>,
 
     /// Human-readable informative message only included when appropriate
     /// (usually on failure)
@@ -95,7 +95,7 @@ pub struct TaskCommand {
 
     /// The type of task represented by this content.
     #[arg(help_heading = "Body parameters", long)]
-    _type: Option<Type>,
+    _type: Type,
 
     /// Datetime when this resource was updated
     #[arg(help_heading = "Body parameters", long)]
@@ -165,9 +165,8 @@ impl TaskCommand {
         }
 
         // Set Request.input data
-        if let Some(arg) = &self.input {
-            ep_builder.input(arg.iter().cloned());
-        }
+
+        ep_builder.input(self.input.iter().cloned());
 
         // Set Request.message data
         if let Some(arg) = &self.message {
@@ -201,14 +200,12 @@ impl TaskCommand {
         }
 
         // Set Request._type data
-        if let Some(arg) = &self._type {
-            let tmp = match arg {
-                Type::ApiImageImport => create::Type::ApiImageImport,
-                Type::Import => create::Type::Import,
-                Type::LocationImport => create::Type::LocationImport,
-            };
-            ep_builder._type(tmp);
-        }
+        let tmp = match &self._type {
+            Type::ApiImageImport => create::Type::ApiImageImport,
+            Type::Import => create::Type::Import,
+            Type::LocationImport => create::Type::LocationImport,
+        };
+        ep_builder._type(tmp);
 
         // Set Request.updated_at data
         if let Some(arg) = &self.updated_at {

@@ -31,8 +31,12 @@ use openstack_sdk::AsyncOpenStack;
 use openstack_sdk::api::QueryAsync;
 use openstack_sdk::api::image::v2::task::delete;
 
-/// Command without description in OpenAPI
+/// Deletes a task. The operation is not permitted: tasks are removed
+/// automatically after `expires_at`.
+///
+/// Error response codes: 405
 #[derive(Args)]
+#[command(about = "Delete task")]
 pub struct TaskCommand {
     /// Request Query parameters
     #[command(flatten)]

@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   description: Network API provided by Neutron service
   title: OpenStack Network API
-  version: '2.29'
+  version: '2.30'
 paths:
   /v2.0/address-groups:
     get:

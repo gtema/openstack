@@ -26,20 +26,58 @@ use http::{HeaderMap, HeaderName, HeaderValue};
 
 use openstack_sdk_core::api::rest_endpoint_prelude::*;
 
+use std::borrow::Cow;
+
+use openstack_sdk_core::api::Pageable;
 #[derive(Builder, Debug, Clone)]
 #[builder(setter(strip_option))]
-pub struct Request {
+pub struct Request<'a> {
+    /// Filters the response by a task type.
+    #[builder(default, setter(into))]
+    _type: Option<Cow<'a, str>>,
+
+    /// Requests a page size of items. Returns a number of items up to a limit
+    /// value. Use the limit parameter to make an initial limited request and
+    /// use the ID of the last-seen item from the response as the marker
+    /// parameter value in a subsequent limited request.
+    #[builder(default)]
+    limit: Option<i32>,
+
+    /// The ID of the last-seen item. Use the limit parameter to make an
+    /// initial limited request and use the ID of the last-seen item from the
+    /// response as the marker parameter value in a subsequent limited request.
+    #[builder(default, setter(into))]
+    marker: Option<Cow<'a, str>>,
+
+    /// Sorts the response by a set of one or more sort direction and attribute
+    /// (sort_key) combinations. A valid value for the sort direction is asc
+    /// (ascending) or desc (descending). If you omit the sort direction in a
+    /// set, the default is desc.
+    #[builder(default, setter(into))]
+    sort_dir: Option<Cow<'a, str>>,
+
+    /// Sorts the response by an attribute, such as name, id, or updated_at.
+    /// Default is created_at. The API uses the natural sorting direction of
+    /// the sort_key image attribute.
+    #[builder(default, setter(into))]
+    sort_key: Option<Cow<'a, str>>,
+
+    /// Filters the response by a task status. A valid value is pending,
+    /// processing, success or failure.
+    #[builder(default, setter(into))]
+    status: Option<Cow<'a, str>>,
+
     #[builder(setter(name = "_headers"), default, private)]
     _headers: Option<HeaderMap>,
 }
-impl Request {
+impl<'a> Request<'a> {
     /// Create a builder for the endpoint.
-    pub fn builder() -> RequestBuilder {
+    pub fn builder() -> RequestBuilder<'a> {
         RequestBuilder::default()
     }
 }
 
-impl RequestBuilder {
+impl<'a> RequestBuilder<'a> {
     /// Add a single header to the Task.
     pub fn header<K, V>(&mut self, header_name: K, header_value: V) -> &mut Self
     where
@@ -67,7 +105,7 @@ impl RequestBuilder {
     }
 }
 
-impl RestEndpoint for Request {
+impl RestEndpoint for Request<'_> {
     fn method(&self) -> http::Method {
         http::Method::GET
     }
@@ -77,7 +115,15 @@ impl RestEndpoint for Request {
     }
 
     fn parameters(&self) -> QueryParams<'_> {
-        QueryParams::default()
+        let mut params = QueryParams::default();
+        params.push_opt("limit", self.limit);
+        params.push_opt("marker", self.marker.as_ref());
+        params.push_opt("sort_dir", self.sort_dir.as_ref());
+        params.push_opt("sort_key", self.sort_key.as_ref());
+        params.push_opt("status", self.status.as_ref());
+        params.push_opt("type", self._type.as_ref());
+
+        params
     }
 
     fn service_type(&self) -> ServiceType {
@@ -97,6 +143,11 @@ impl RestEndpoint for Request {
     fn min_version(&self) -> Option<ApiVersion> {
         Some(ApiVersion::new(2, 0))
     }
+
+    /// Returns maximum API version this variant supports
+    fn max_version(&self) -> Option<ApiVersion> {
+        Some(ApiVersion::new(2, 17))
+    }
 }
 
 /// (min_version_inclusive, max_version_exclusive, json_pointer)
@@ -110,11 +161,12 @@ pub const STATUS_POINTER: &[(
     "/tasks/status",
 )];
 
-impl openstack_sdk_core::api::HasStatusPointer for Request {
+impl openstack_sdk_core::api::HasStatusPointer for Request<'_> {
     fn status_pointer(_negotiated: Option<openstack_sdk_core::types::ApiVersion>) -> &'static str {
         STATUS_POINTER[0].2
     }
 }
+impl Pageable for Request<'_> {}
 
 #[cfg(test)]
 mod tests {

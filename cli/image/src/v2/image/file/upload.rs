@@ -99,11 +99,19 @@ struct HeaderParameters {
 
     /// A store identifier to upload or import image data. Should only be
     /// included when making a request to a cloud that supports multiple
-    /// backing stores. Use the Store Discovery call to determine an
-    /// appropriate store identifier. Simply omit this header to use the
-    /// default store.
+    /// backing stores. Use the [Store Discovery](#store-discovery-call) call
+    /// to determine an appropriate store identifier. Simply omit this header
+    /// to use the default store. *(Since Image API v2.8)*
     #[arg(long)]
     x_image_meta_store: Option<String>,
+
+    /// The expected size of the image data in bytes. When present, the server
+    /// will validate that the uploaded data size matches this value. If the
+    /// actual size does not match the expected size, a 400 (Bad Request)
+    /// response is returned. When not present, the server will calculate the
+    /// image size based on the actual request body size.
+    #[arg(long)]
+    x_openstack_image_size: Option<i64>,
 }
 
 /// Path parameters
@@ -145,6 +153,12 @@ impl FileCommand {
             ep_builder.header(
                 http::header::HeaderName::from_static("x-image-meta-store"),
                 http::header::HeaderValue::from_str(val)?,
+            );
+        }
+        if let Some(val) = &self.headers.x_openstack_image_size {
+            ep_builder.header(
+                http::header::HeaderName::from_static("x-openstack-image-size"),
+                *val,
             );
         }
 

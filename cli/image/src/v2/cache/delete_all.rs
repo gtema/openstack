@@ -43,6 +43,10 @@ pub struct CacheCommand {
     #[command(flatten)]
     query: QueryParameters,
 
+    /// Request Headers parameters
+    #[command(flatten)]
+    headers: HeaderParameters,
+
     /// Path parameters
     #[command(flatten)]
     path: PathParameters,
@@ -51,6 +55,14 @@ pub struct CacheCommand {
 /// Query parameters
 #[derive(Args)]
 struct QueryParameters {}
+
+/// Header parameters
+#[derive(Args)]
+struct HeaderParameters {
+    /// What to remove: `cache`, `queue` or an empty string for both.
+    #[arg(long, value_parser = ["","cache","queue"])]
+    x_image_cache_clear_target: Option<String>,
+}
 
 /// Path parameters
 #[derive(Args)]
@@ -68,7 +80,16 @@ impl CacheCommand {
         let op = OutputProcessor::from_args(parsed_args, Some("image.cache"), Some("delete_all"));
         op.validate_args(parsed_args)?;
 
-        let ep_builder = delete_all::Request::builder();
+        let mut ep_builder = delete_all::Request::builder();
+        // Set path parameters
+
+        // Set header parameters
+        if let Some(val) = &self.headers.x_image_cache_clear_target {
+            ep_builder.header(
+                http::header::HeaderName::from_static("x-image-cache-clear-target"),
+                http::header::HeaderValue::from_str(val)?,
+            );
+        }
 
         let ep = ep_builder
             .build()
