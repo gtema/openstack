@@ -25,6 +25,14 @@ use std::borrow::Cow;
 #[derive(Builder, Debug, Clone)]
 #[builder(setter(strip_option))]
 pub struct Request<'a> {
+    /// Human readable name for identifying your secret within the container.
+    #[builder(default, setter(into))]
+    pub(crate) name: Option<Cow<'a, str>>,
+
+    /// Reference of the secret
+    #[builder(setter(into))]
+    pub(crate) secret_ref: Cow<'a, str>,
+
     /// container_id parameter for /v1/containers/{container_id}/secrets API
     #[builder(default, setter(into))]
     container_id: Cow<'a, str>,
@@ -84,6 +92,17 @@ impl RestEndpoint for Request<'_> {
         QueryParams::default()
     }
 
+    fn body(&self) -> Result<Option<(&'static str, Vec<u8>)>, BodyError> {
+        let mut params = JsonBodyParams::default();
+
+        if let Some(val) = &self.name {
+            params.push("name", serde_json::to_value(val)?);
+        }
+        params.push("secret_ref", serde_json::to_value(&self.secret_ref)?);
+
+        params.into_body()
+    }
+
     fn service_type(&self) -> ServiceType {
         ServiceType::KeyManager
     }
@@ -103,6 +122,12 @@ impl RestEndpoint for Request<'_> {
     }
 }
 
+/// JSON Schema of the request body (verbatim from the OpenAPI spec, before
+/// any codegen-side simplification -- keeps `required`, `oneOf`/mutex
+/// constraints, `enum`, ranges and descriptions that the generated struct's
+/// `Option<T>` fields alone do not express).
+pub const BODY_SCHEMA: &str = "{\"additionalProperties\": false, \"properties\": {\"name\": {\"description\": \"Human readable name for identifying your secret within the container.\", \"type\": \"string\"}, \"secret_ref\": {\"description\": \"Reference of the secret\", \"type\": \"string\"}}, \"required\": [\"secret_ref\"], \"type\": \"object\"}";
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -117,14 +142,25 @@ mod tests {
     #[test]
     fn test_service_type() {
         assert_eq!(
-            Request::builder().build().unwrap().service_type(),
+            Request::builder()
+                .secret_ref("foo")
+                .build()
+                .unwrap()
+                .service_type(),
             ServiceType::KeyManager
         );
     }
 
     #[test]
     fn test_response_key() {
-        assert!(Request::builder().build().unwrap().response_key().is_none())
+        assert!(
+            Request::builder()
+                .secret_ref("foo")
+                .build()
+                .unwrap()
+                .response_key()
+                .is_none()
+        )
     }
 
     #[cfg(feature = "sync")]
@@ -145,6 +181,7 @@ mod tests {
 
         let endpoint = Request::builder()
             .container_id("container_id")
+            .secret_ref("foo")
             .build()
             .unwrap();
         let _: serde_json::Value = endpoint.query(&client).unwrap();
@@ -171,6 +208,7 @@ mod tests {
 
         let endpoint = Request::builder()
             .container_id("container_id")
+            .secret_ref("foo")
             .headers(
                 [(
                     Some(HeaderName::from_static("foo")),

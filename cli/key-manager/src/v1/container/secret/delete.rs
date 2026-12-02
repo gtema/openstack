@@ -40,6 +40,14 @@ pub struct SecretCommand {
     /// Path parameters
     #[command(flatten)]
     path: PathParameters,
+
+    /// Human readable name for identifying your secret within the container.
+    #[arg(help_heading = "Body parameters", long)]
+    name: Option<String>,
+
+    /// Reference of the secret
+    #[arg(help_heading = "Body parameters", long)]
+    secret_ref: String,
 }
 
 /// Query parameters
@@ -77,6 +85,15 @@ impl SecretCommand {
         let mut ep_builder = delete::Request::builder();
 
         ep_builder.container_id(&self.path.container_id);
+
+        // Set body parameters
+        // Set Request.name data
+        if let Some(arg) = &self.name {
+            ep_builder.name(arg);
+        }
+
+        // Set Request.secret_ref data
+        ep_builder.secret_ref(&self.secret_ref);
 
         let ep = ep_builder
             .build()

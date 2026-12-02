@@ -168,6 +168,12 @@ paths:
                     description: Date and time container was created
                     format: date-time
                     type: string
+                  creator_id:
+                    description: Keystone Id of the user who created the 
+                      container
+                    type:
+                      - 'null'
+                      - string
                   name:
                     description: Container name
                     type: string
@@ -258,6 +264,22 @@ paths:
   /v1/containers/{container_id}/secrets:
     delete:
       operationId: containers/container_id/secrets:delete
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                name:
+                  description: Human readable name for identifying your secret 
+                    within the container.
+                  type: string
+                secret_ref:
+                  description: Reference of the secret
+                  type: string
+              required:
+                - secret_ref
+              type: object
       responses:
         '204':
           description: Ok
@@ -666,7 +688,7 @@ paths:
                         - service
                       type: object
                     type: array
-                  content-types:
+                  content_types:
                     additionalProperties:
                       type: string
                     type: object
@@ -1258,6 +1280,11 @@ components:
           description: Date and time container was created
           format: date-time
           type: string
+        creator_id:
+          description: Keystone Id of the user who created the container
+          type:
+            - 'null'
+            - string
         name:
           description: Container name
           type: string
@@ -1472,6 +1499,11 @@ components:
           description: Date and time container was created
           format: date-time
           type: string
+        creator_id:
+          description: Keystone Id of the user who created the container
+          type:
+            - 'null'
+            - string
         name:
           description: Container name
           type: string
@@ -1581,6 +1613,11 @@ components:
                 description: Date and time container was created
                 format: date-time
                 type: string
+              creator_id:
+                description: Keystone Id of the user who created the container
+                type:
+                  - 'null'
+                  - string
               name:
                 description: Container name
                 type: string
@@ -1640,7 +1677,8 @@ components:
       additionalProperties: false
       properties:
         name:
-          description: Container name
+          description: Human readable name for identifying your secret within 
+            the container.
           type: string
         secret_ref:
           description: Reference of the secret
@@ -2016,7 +2054,7 @@ components:
               - service
             type: object
           type: array
-        content-types:
+        content_types:
           additionalProperties:
             type: string
           type: object
@@ -2365,7 +2403,7 @@ components:
               - service
             type: object
           type: array
-        content-types:
+        content_types:
           additionalProperties:
             type: string
           type: object
@@ -2575,7 +2613,7 @@ components:
                     - service
                   type: object
                 type: array
-              content-types:
+              content_types:
                 additionalProperties:
                   type: string
                 type: object

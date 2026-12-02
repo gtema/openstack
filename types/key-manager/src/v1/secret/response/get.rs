@@ -38,8 +38,8 @@ pub struct SecretResponse {
     #[structable(optional, serialize)]
     pub consumers: Option<Vec<Consumers>>,
 
-    #[serde(default, rename = "content-types")]
-    #[structable(optional, serialize, title = "content-types")]
+    #[serde(default)]
+    #[structable(optional, serialize)]
     pub content_types: Option<BTreeMap<String, String>>,
 
     #[serde(default)]
