@@ -16,7 +16,7 @@ mod create_autogen;
 mod deactivate_autogen;
 mod delete_autogen;
 mod file;
-mod import;
+//mod import;
 mod list;
 mod list_autogen;
 mod location;
@@ -24,7 +24,7 @@ mod member;
 mod patch_autogen;
 mod reactivate_autogen;
 mod show_autogen;
-mod stage;
+//mod stage;
 mod tag;
 mod task;
 
