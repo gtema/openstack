@@ -15,6 +15,8 @@ paths:
 
         Error response codes: 400, 401, 403
       operationId: cache:delete
+      parameters:
+        - $ref: '#/components/parameters/x-image-cache-clear-target'
       responses:
         '204':
           description: Ok
@@ -52,7 +54,7 @@ paths:
             schema:
               $ref: '#/components/schemas/CacheCleanClean_CacheRequest'
       responses:
-        '201':
+        '200':
           description: Ok
       summary: Clean invalid cached images
       tags:
@@ -101,7 +103,7 @@ paths:
             schema:
               $ref: '#/components/schemas/CachePrunePrune_CacheRequest'
       responses:
-        '201':
+        '200':
           description: Ok
       summary: Prune image cache directory
       tags:
@@ -139,7 +141,7 @@ paths:
             schema:
               $ref: '#/components/schemas/CacheQueue_Image_From_ApiRequest'
       responses:
-        '200':
+        '202':
           description: Ok
       summary: Queue image
       tags:
@@ -308,6 +310,10 @@ paths:
                 $ref: '#/components/schemas/ImagesCreateResponse'
           description: Ok
           headers:
+            location:
+              $ref: '#/components/headers/location'
+            openstack-image-import-methods:
+              $ref: '#/components/headers/openstack-image-import-methods'
             openstack-image-store-ids:
               $ref: '#/components/headers/openstack-image-store-ids'
       summary: Create image
@@ -435,7 +441,7 @@ paths:
             schema:
               $ref: '#/components/schemas/ImagesActionsDeactivateDeactivateRequest'
       responses:
-        '201':
+        '204':
           description: Ok
       summary: Deactivate image
       tags:
@@ -465,7 +471,7 @@ paths:
             schema:
               $ref: '#/components/schemas/ImagesActionsReactivateReactivateRequest'
       responses:
-        '201':
+        '204':
           description: Ok
       summary: Reactivate image
       tags:
@@ -589,6 +595,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/content-type'
         - $ref: '#/components/parameters/x-image-meta-store'
+        - $ref: '#/components/parameters/x-openstack-image-size'
       requestBody:
         content:
           application/octet-stream:
@@ -675,21 +682,21 @@ paths:
         If the image import process is not enabled in your cloud, this request
         will result in a 404 response code with an appropriate message.
       operationId: images/image_id/import:post
+      parameters:
+        - $ref: '#/components/parameters/x-image-meta-store'
       requestBody:
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/ImagesImportImport_ImageRequest'
       responses:
-        '201':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ImagesImportImport_ImageResponse'
+        '202':
           description: Ok
       summary: Import an image
       tags:
         - images
+      x-openstack:
+        min-ver: '2.6'
   /v2/images/{image_id}/locations:
     get:
       description: |-
@@ -738,7 +745,7 @@ paths:
             schema:
               $ref: '#/components/schemas/ImagesLocationsAdd_LocationRequest'
       responses:
-        '201':
+        '202':
           content:
             application/json:
               schema:
@@ -931,17 +938,22 @@ paths:
         If the image import process is not enabled in your cloud, this request
         will result in a 404 response code with an appropriate message.
       operationId: images/image_id/stage:put
+      parameters:
+        - $ref: '#/components/parameters/content-type'
+        - $ref: '#/components/parameters/x-openstack-image-size'
       requestBody:
         content:
-          application/json:
+          application/octet-stream:
             schema:
               $ref: '#/components/schemas/ImagesStageStageRequest'
       responses:
-        '200':
+        '204':
           description: Ok
       summary: Stage binary image data
       tags:
         - images
+      x-openstack:
+        min-ver: '2.6'
   /v2/images/{image_id}/tags/{tag_value}:
     delete:
       operationId: images/image_id/tags/tag_value:delete
@@ -961,7 +973,7 @@ paths:
             schema:
               $ref: '#/components/schemas/ImagesTagUpdateRequest'
       responses:
-        '200':
+        '204':
           description: Ok
       tags:
         - images
@@ -1126,6 +1138,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/MetadefsNamespacesCreateResponse'
           description: Ok
+          headers:
+            location:
+              $ref: '#/components/headers/location'
       tags:
         - metadata-definition-namespaces
   /v2/metadefs/namespaces/{namespace_name}:
@@ -1383,6 +1398,8 @@ paths:
       - $ref: '#/components/parameters/metadefs_namespaces_tags_namespace_name'
     post:
       operationId: metadefs/namespaces/namespace_name/tags:post
+      parameters:
+        - $ref: '#/components/parameters/x-openstack-append'
       requestBody:
         content:
           application/json:
@@ -1685,6 +1702,7 @@ paths:
         - schemas
   /v2/schemas/task:
     get:
+      deprecated: true
       description: |-
         *(Since Images v2.2)*
 
@@ -1707,8 +1725,11 @@ paths:
       summary: Show task schema
       tags:
         - schemas
+      x-openstack:
+        max-ver: '2.17'
   /v2/schemas/tasks:
     get:
+      deprecated: true
       description: |-
         *(Since Images v2.2)*
 
@@ -1734,6 +1755,8 @@ paths:
       summary: Show tasks schema
       tags:
         - schemas
+      x-openstack:
+        max-ver: '2.17'
   /v2/stores/{store_id}/{image_id}:
     delete:
       description: |-
@@ -1755,6 +1778,7 @@ paths:
       - $ref: '#/components/parameters/stores_store_id'
   /v2/tasks:
     get:
+      deprecated: true
       description: |-
         Lists tasks.
 
@@ -1762,6 +1786,13 @@ paths:
 
         Error response codes: 403, 404, 413
       operationId: tasks:get
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/marker'
+        - $ref: '#/components/parameters/sort_dir'
+        - $ref: '#/components/parameters/sort_key'
+        - $ref: '#/components/parameters/task_status'
+        - $ref: '#/components/parameters/task_type'
       responses:
         '200':
           content:
@@ -1772,7 +1803,10 @@ paths:
       summary: List tasks
       tags:
         - tasks
+      x-openstack:
+        max-ver: '2.17'
     post:
+      deprecated: true
       description: |-
         Creates a task.
 
@@ -1795,15 +1829,26 @@ paths:
       summary: Create task
       tags:
         - tasks
+      x-openstack:
+        max-ver: '2.17'
   /v2/tasks/{task_id}:
     delete:
+      deprecated: true
+      description: |-
+        Deletes a task. The operation is not permitted: tasks are removed automatically after `expires_at`.
+
+        Error response codes: 405
       operationId: tasks/task_id:delete
       responses:
         '204':
           description: Ok
+      summary: Delete task
       tags:
         - tasks
+      x-openstack:
+        max-ver: '2.17'
     get:
+      deprecated: true
       description: |-
         Shows details for a task.
 
@@ -1821,6 +1866,8 @@ paths:
       summary: Show task details
       tags:
         - tasks
+      x-openstack:
+        max-ver: '2.17'
     parameters:
       - $ref: '#/components/parameters/tasks_task_id'
 components:
@@ -1840,6 +1887,14 @@ components:
     content-type:
       description: The media type descriptor of the body, namely 
         application/octet-stream
+      schema:
+        type: string
+    location:
+      description: The URI of the created resource
+      schema:
+        type: string
+    openstack-image-import-methods:
+      description: Comma separated list of the enabled image import methods
       schema:
         type: string
     openstack-image-store-ids:
@@ -2190,6 +2245,26 @@ components:
           type: string
         type: array
       style: form
+    task_status:
+      description: Filters the response by a task status. A valid value is 
+        pending, processing, success or failure.
+      in: query
+      name: status
+      schema:
+        enum:
+          - failure
+          - pending
+          - processing
+          - success
+        type: string
+    task_type:
+      description: Filters the response by a task type.
+      in: query
+      name: type
+      schema:
+        enum:
+          - import
+        type: string
     tasks_task_id:
       description: task_id parameter for /v2/tasks/{task_id} API
       in: path
@@ -2223,15 +2298,46 @@ components:
           - public
           - shared
         type: string
+    x-image-cache-clear-target:
+      description: 'What to remove: `cache`, `queue` or an empty string for both.'
+      in: header
+      name: x-image-cache-clear-target
+      schema:
+        enum:
+          - ''
+          - cache
+          - queue
+        type: string
     x-image-meta-store:
-      description: A store identifier to upload or import image data. Should 
-        only be included when making a request to a cloud that supports multiple
-        backing stores. Use the Store Discovery call to determine an appropriate
-        store identifier. Simply omit this header to use the default store.
+      description: |-
+        A store identifier to upload or import image data. Should only be included
+        when making a request to a cloud that supports multiple backing stores. Use
+        the [Store Discovery](#store-discovery-call) call to determine an
+        appropriate store identifier. Simply omit this header to use the default
+        store. *(Since Image API v2.8)*
       in: header
       name: X-Image-Meta-Store
       schema:
         type: string
+    x-openstack-append:
+      description: When true the tags are appended to the already existing ones.
+        Otherwise the existing tags of the namespace are replaced.
+      in: header
+      name: X-Openstack-Append
+      schema:
+        default: false
+        type: boolean
+    x-openstack-image-size:
+      description: The expected size of the image data in bytes. When present, 
+        the server will validate that the uploaded data size matches this value.
+        If the actual size does not match the expected size, a 400 (Bad Request)
+        response is returned. When not present, the server will calculate the 
+        image size based on the actual request body size.
+      in: header
+      name: x-openstack-image-size
+      schema:
+        format: int64
+        type: integer
   schemas:
     CacheCleanClean_CacheRequest:
       description: Request of the cache/clean:post operation
@@ -3498,6 +3604,7 @@ components:
     ImagesImportImport_ImageRequest:
       properties:
         all_stores:
+          default: false
           description: |-
             When set to True the data will be imported to the set of stores you may
             consume from this particular deployment of Glance (ie: the same set of
@@ -3505,7 +3612,18 @@ components:
             hits).
             This can’t be used simultaneously with the `stores` parameter.
           type: boolean
-        all_stores_must_success:
+        all_stores_must_succeed:
+          default: true
+          description: |-
+            A boolean parameter indicating the behavior of the import workflow when an
+            error occurs.
+            When set to True (default), if an error occurs during the upload in at least one
+            store, the workflow fails, the data is deleted from stores where copying
+            is done (not staging), and the state of the image is unchanged.
+            When set to False, the workflow will fail (data deleted from stores, …)
+            only if the import fails on all stores specified by the user. In case of a
+            partial success, the locations added to the image will be the stores where
+            the data has been correctly uploaded. Default is True.
           type: boolean
         method:
           description: |-
@@ -3515,15 +3633,28 @@ components:
             method.
           properties:
             glance_image_id:
+              description: Remote image id for the glance-download method
+              format: uuid
               type: string
             glance_region:
+              description: Remote region name for the glance-download method
               type: string
             glance_service_interface:
+              description: Remote service interface for the glance-download 
+                method. Default is public
               type: string
             name:
+              enum:
+                - copy-image
+                - glance-direct
+                - glance-download
+                - web-download
               type: string
             uri:
+              description: URL of the data for the web-download method
               type: string
+          required:
+            - name
           type: object
         stores:
           description: |-
@@ -3532,8 +3663,11 @@ components:
           items:
             type: string
           type: array
+          x-openstack:
+            min-ver: '2.8'
+      required:
+        - method
       type: object
-    ImagesImportImport_ImageResponse: {}
     ImagesListResponse:
       properties:
         first:
@@ -4104,8 +4238,8 @@ components:
           type: string
       type: object
     ImagesStageStageRequest:
-      description: Request of the images/image_id/stage:put operation
-      type: object
+      format: binary
+      type: string
     ImagesTagUpdateRequest:
       description: Request of the images/image_id/tags/tag_value:put operation
       type: object
@@ -4115,36 +4249,40 @@ components:
         and last supported in API microversion 2.17. Use the interoperable image
         import API instead
       properties:
-        first:
-          type: string
-        next:
-          type: string
-        schema:
-          type: string
         tasks:
           description: |-
             A list of *task* objects, associated with the given image.
           items:
-            additionalProperties: false
-            name: task
             properties:
               created_at:
                 description: Datetime when this resource was created
+                format: date-time
                 type: string
+              deleted:
+                description: Whether the task is soft-deleted
+                type: boolean
+              deleted_at:
+                description: Datetime when this resource was deleted
+                format: date-time
+                type:
+                  - 'null'
+                  - string
               expires_at:
                 description: Datetime when this resource would be subject to 
                   removal
+                format: date-time
                 type:
                   - 'null'
                   - string
               id:
                 description: An identifier for the task
-                pattern: 
-                  ^([0-9a-fA-F]){8}-([0-9a-fA-F]){4}-([0-9a-fA-F]){4}-([0-9a-fA-F]){4}-([0-9a-fA-F]){12}$
+                format: uuid
                 type: string
               image_id:
                 description: Image associated with the task
-                type: string
+                type:
+                  - 'null'
+                  - string
               input:
                 description: The parameters required by task, JSON blob
                 type:
@@ -4153,24 +4291,24 @@ components:
               message:
                 description: Human-readable informative message only included 
                   when appropriate (usually on failure)
-                type: string
+                type:
+                  - 'null'
+                  - string
               owner:
                 description: An identifier for the owner of this task
-                type: string
+                type:
+                  - 'null'
+                  - string
               request_id:
                 description: Human-readable informative request-id
-                type: string
+                type:
+                  - 'null'
+                  - string
               result:
                 description: The result of current task, JSON blob
                 type:
                   - 'null'
                   - object
-              schema:
-                readOnly: true
-                type: string
-              self:
-                readOnly: true
-                type: string
               status:
                 description: The current status of this task
                 enum:
@@ -4188,10 +4326,14 @@ components:
                 type: string
               updated_at:
                 description: Datetime when this resource was updated
+                format: date-time
                 type: string
               user_id:
                 description: User associated with the task
-                type: string
+                type:
+                  - 'null'
+                  - string
+            type: object
           type: array
       type: object
       x-openstack:
@@ -9608,140 +9750,6 @@ components:
     SchemasTasksResponse:
       description: Schema data as string
       type: string
-    TaskDeleteRequest:
-      additionalProperties: false
-      properties:
-        created_at:
-          description: Datetime when this resource was created
-          type: string
-        expires_at:
-          description: Datetime when this resource would be subject to removal
-          type:
-            - 'null'
-            - string
-        id:
-          description: An identifier for the task
-          pattern: 
-            ^([0-9a-fA-F]){8}-([0-9a-fA-F]){4}-([0-9a-fA-F]){4}-([0-9a-fA-F]){4}-([0-9a-fA-F]){12}$
-          type: string
-        image_id:
-          description: Image associated with the task
-          type: string
-        input:
-          description: The parameters required by task, JSON blob
-          type:
-            - 'null'
-            - object
-        message:
-          description: Human-readable informative message only included when 
-            appropriate (usually on failure)
-          type: string
-        owner:
-          description: An identifier for the owner of this task
-          type: string
-        request_id:
-          description: Human-readable informative request-id
-          type: string
-        result:
-          description: The result of current task, JSON blob
-          type:
-            - 'null'
-            - object
-        schema:
-          readOnly: true
-          type: string
-        self:
-          readOnly: true
-          type: string
-        status:
-          description: The current status of this task
-          enum:
-            - failure
-            - pending
-            - processing
-            - success
-          type: string
-        type:
-          description: The type of task represented by this content
-          enum:
-            - api_image_import
-            - import
-            - location_import
-          type: string
-        updated_at:
-          description: Datetime when this resource was updated
-          type: string
-        user_id:
-          description: User associated with the task
-          type: string
-      type: object
-    TaskGetRequest:
-      additionalProperties: false
-      properties:
-        created_at:
-          description: Datetime when this resource was created
-          type: string
-        expires_at:
-          description: Datetime when this resource would be subject to removal
-          type:
-            - 'null'
-            - string
-        id:
-          description: An identifier for the task
-          pattern: 
-            ^([0-9a-fA-F]){8}-([0-9a-fA-F]){4}-([0-9a-fA-F]){4}-([0-9a-fA-F]){4}-([0-9a-fA-F]){12}$
-          type: string
-        image_id:
-          description: Image associated with the task
-          type: string
-        input:
-          description: The parameters required by task, JSON blob
-          type:
-            - 'null'
-            - object
-        message:
-          description: Human-readable informative message only included when 
-            appropriate (usually on failure)
-          type: string
-        owner:
-          description: An identifier for the owner of this task
-          type: string
-        request_id:
-          description: Human-readable informative request-id
-          type: string
-        result:
-          description: The result of current task, JSON blob
-          type:
-            - 'null'
-            - object
-        schema:
-          readOnly: true
-          type: string
-        self:
-          readOnly: true
-          type: string
-        status:
-          description: The current status of this task
-          enum:
-            - failure
-            - pending
-            - processing
-            - success
-          type: string
-        type:
-          description: The type of task represented by this content
-          enum:
-            - api_image_import
-            - import
-            - location_import
-          type: string
-        updated_at:
-          description: Datetime when this resource was updated
-          type: string
-        user_id:
-          description: User associated with the task
-          type: string
-      type: object
     TaskGetResponse:
       additionalProperties: false
       properties:
@@ -9891,6 +9899,9 @@ components:
         user_id:
           description: User associated with the task
           type: string
+      required:
+        - input
+        - type
       type: object
     TasksCreateResponse:
       additionalProperties: false
@@ -9968,76 +9979,15 @@ components:
           description: User associated with the task
           type: string
       type: object
-    TasksIndexRequest:
-      additionalProperties: false
-      properties:
-        created_at:
-          description: Datetime when this resource was created
-          type: string
-        expires_at:
-          description: Datetime when this resource would be subject to removal
-          type:
-            - 'null'
-            - string
-        id:
-          description: An identifier for the task
-          pattern: 
-            ^([0-9a-fA-F]){8}-([0-9a-fA-F]){4}-([0-9a-fA-F]){4}-([0-9a-fA-F]){4}-([0-9a-fA-F]){12}$
-          type: string
-        image_id:
-          description: Image associated with the task
-          type: string
-        input:
-          description: The parameters required by task, JSON blob
-          type:
-            - 'null'
-            - object
-        message:
-          description: Human-readable informative message only included when 
-            appropriate (usually on failure)
-          type: string
-        owner:
-          description: An identifier for the owner of this task
-          type: string
-        request_id:
-          description: Human-readable informative request-id
-          type: string
-        result:
-          description: The result of current task, JSON blob
-          type:
-            - 'null'
-            - object
-        schema:
-          readOnly: true
-          type: string
-        self:
-          readOnly: true
-          type: string
-        status:
-          description: The current status of this task
-          enum:
-            - failure
-            - pending
-            - processing
-            - success
-          type: string
-        type:
-          description: The type of task represented by this content
-          enum:
-            - api_image_import
-            - import
-            - location_import
-          type: string
-        updated_at:
-          description: Datetime when this resource was updated
-          type: string
-        user_id:
-          description: User associated with the task
-          type: string
-      type: object
     TasksListResponse:
-      name: tasks
       properties:
+        first:
+          description: The URI for the first page of response.
+          type: string
+        next:
+          description: The URI for the next page of response. Absent on the last
+            page.
+          type: string
         schema:
           description: The URI for the schema describing an image task list.
           type: string
@@ -10064,26 +10014,12 @@ components:
               image_id:
                 description: Image associated with the task
                 type: string
-              input:
-                description: The parameters required by task, JSON blob
-                type:
-                  - 'null'
-                  - object
-              message:
-                description: Human-readable informative message only included 
-                  when appropriate (usually on failure)
-                type: string
               owner:
                 description: An identifier for the owner of this task
                 type: string
               request_id:
                 description: Human-readable informative request-id
                 type: string
-              result:
-                description: The result of current task, JSON blob
-                type:
-                  - 'null'
-                  - object
               schema:
                 readOnly: true
                 type: string

@@ -17,8 +17,6 @@
 //! Response type for the GET `tasks` operation
 
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
-use std::collections::BTreeMap;
 use structable::{StructTable, StructTableOptions};
 
 /// Task response representation
@@ -44,17 +42,6 @@ pub struct TaskResponse {
     #[structable(optional, wide)]
     pub image_id: Option<String>,
 
-    /// The parameters required by task, JSON blob
-    #[serde(default)]
-    #[structable(optional, serialize, wide)]
-    pub input: Option<BTreeMap<String, Value>>,
-
-    /// Human-readable informative message only included when appropriate
-    /// (usually on failure)
-    #[serde(default)]
-    #[structable(optional, wide)]
-    pub message: Option<String>,
-
     /// An identifier for the owner of this task
     #[serde(default)]
     #[structable(optional, wide)]
@@ -64,11 +51,6 @@ pub struct TaskResponse {
     #[serde(default)]
     #[structable(optional, wide)]
     pub request_id: Option<String>,
-
-    /// The result of current task, JSON blob
-    #[serde(default)]
-    #[structable(optional, serialize, wide)]
-    pub result: Option<BTreeMap<String, Value>>,
 
     #[serde(default)]
     #[structable(optional, wide)]

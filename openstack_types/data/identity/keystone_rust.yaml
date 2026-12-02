@@ -15,7 +15,7 @@ paths:
       description: Version discovery
       operationId: version
       responses:
-        '200':
+        '300':
           description: Versions
           content:
             application/json:
@@ -627,6 +627,22 @@ paths:
           description: Trust deleted
         '404':
           description: Trust not found
+  /v3/auth/domains:
+    get:
+      tags:
+      - auth
+      summary: Get available domain scopes.
+      description: |-
+        This call returns the list of domains that are available to be scoped to
+        based on the X-Auth-Token provided in the request.
+      operationId: list
+      responses:
+        '200':
+          description: Domain list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DomainShortList'
   /v3/auth/projects:
     get:
       tags:
@@ -3536,7 +3552,7 @@ paths:
         in: query
         description: |-
           Returns the effective assignments, including any assignments gained by
-          virtue of group membership.
+          virtue of group membership. A bare `?effective` means `true`.
         required: false
         schema:
           type:
@@ -8636,7 +8652,7 @@ paths:
         in: query
         description: |-
           Returns the effective assignments, including any assignments gained by
-          virtue of group membership.
+          virtue of group membership. A bare `?effective` means `true`.
         required: false
         schema:
           type:
@@ -11636,6 +11652,41 @@ components:
         domain:
           $ref: '#/components/schemas/Domain'
           description: Domain object.
+    DomainShort:
+      type: object
+      description: Short domain representation.
+      required:
+      - enabled
+      - id
+      - name
+      properties:
+        enabled:
+          type: boolean
+          description: If set to true, domain is enabled. If set to false, domain is disabled.
+        id:
+          type: string
+          description: The domain ID.
+        name:
+          type: string
+          description: The domain name.
+    DomainShortList:
+      type: object
+      description: List of domains available to scope to.
+      required:
+      - domains
+      properties:
+        domains:
+          type: array
+          items:
+            $ref: '#/components/schemas/DomainShort'
+          description: Collection of domain objects.
+        links:
+          type:
+          - array
+          - 'null'
+          items:
+            $ref: '#/components/schemas/Link'
+          description: Pagination links.
     DomainUpdate:
       type: object
       description: Update domain data.
@@ -15600,6 +15651,11 @@ components:
         id:
           type: string
           description: Role ID.
+        links:
+          oneOf:
+          - $ref: '#/components/schemas/ResourceLinks'
+            description: Links of the resource (only present in role inference responses).
+          - type: 'null'
         name:
           type: string
           description: Role name.
@@ -17281,7 +17337,7 @@ components:
           items:
             $ref: '#/components/schemas/Link'
           description: Links to the API version.
-        media_types:
+        media-types:
           type:
           - array
           - 'null'

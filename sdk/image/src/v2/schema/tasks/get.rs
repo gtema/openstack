@@ -105,6 +105,11 @@ impl RestEndpoint for Request {
     fn min_version(&self) -> Option<ApiVersion> {
         Some(ApiVersion::new(2, 0))
     }
+
+    /// Returns maximum API version this variant supports
+    fn max_version(&self) -> Option<ApiVersion> {
+        Some(ApiVersion::new(2, 17))
+    }
 }
 
 #[cfg(test)]

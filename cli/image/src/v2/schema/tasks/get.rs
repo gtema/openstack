@@ -20,7 +20,6 @@
 //! Wraps invoking of the `v2/schemas/tasks` with `GET` method
 
 use clap::Args;
-use eyre::{OptionExt, WrapErr};
 use tracing::info;
 
 use openstack_cli_core::cli::CliArgs;
@@ -30,7 +29,6 @@ use openstack_sdk::AsyncOpenStack;
 
 use openstack_sdk::api::QueryAsync;
 use openstack_sdk::api::image::v2::schema::tasks::get;
-use openstack_types::image::v2::schema::tasks::response;
 
 /// *(Since Images v2.2)*
 ///

@@ -12,4 +12,4 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-mod stage_autogen;
+mod stage_26_autogen;

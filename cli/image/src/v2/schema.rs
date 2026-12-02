@@ -25,6 +25,8 @@ pub mod images;
 pub mod member;
 pub mod members;
 pub mod metadef;
+pub mod task;
+pub mod tasks;
 
 /// Schemas
 #[derive(Parser)]
@@ -43,6 +45,8 @@ pub enum SchemaCommands {
     Member(Box<member::MemberCommand>),
     Members(Box<members::MembersCommand>),
     Metadef(Box<metadef::MetadefCommand>),
+    Task(Box<task::TaskCommand>),
+    Tasks(Box<tasks::TasksCommand>),
 }
 
 impl SchemaCommand {
@@ -58,6 +62,8 @@ impl SchemaCommand {
             SchemaCommands::Member(cmd) => cmd.take_action(parsed_args, session).await,
             SchemaCommands::Members(cmd) => cmd.take_action(parsed_args, session).await,
             SchemaCommands::Metadef(cmd) => cmd.take_action(parsed_args, session).await,
+            SchemaCommands::Task(cmd) => cmd.take_action(parsed_args, session).await,
+            SchemaCommands::Tasks(cmd) => cmd.take_action(parsed_args, session).await,
         }
     }
 }

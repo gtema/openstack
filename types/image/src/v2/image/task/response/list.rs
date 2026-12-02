@@ -29,6 +29,16 @@ pub struct TaskResponse {
     #[structable(optional)]
     pub created_at: Option<String>,
 
+    /// Whether the task is soft-deleted
+    #[serde(default)]
+    #[structable(optional, wide)]
+    pub deleted: Option<bool>,
+
+    /// Datetime when this resource was deleted
+    #[serde(default)]
+    #[structable(optional, wide)]
+    pub deleted_at: Option<String>,
+
     /// Datetime when this resource would be subject to removal
     #[serde(default)]
     #[structable(optional, wide)]
@@ -69,14 +79,6 @@ pub struct TaskResponse {
     #[serde(default)]
     #[structable(optional, serialize, wide)]
     pub result: Option<BTreeMap<String, Value>>,
-
-    #[serde(default)]
-    #[structable(optional, wide)]
-    pub schema: Option<String>,
-
-    #[serde(default, rename = "self")]
-    #[structable(optional, title = "self", wide)]
-    pub _self: Option<String>,
 
     /// The current status of this task
     #[serde(default)]

@@ -12,9 +12,13 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+mod cache;
 mod image;
+mod info;
 mod metadef;
 mod schema;
+mod store;
+mod task;
 
 use assert_cmd::prelude::*;
 use std::process::Command;

@@ -76,7 +76,7 @@ pub struct Request<'a> {
     /// A JSON object specifying the input parameters to the task. Consult your
     /// cloud provider’s documentation for details.
     #[builder(default, private, setter(into, name = "_input"))]
-    pub(crate) input: Option<Option<BTreeMap<Cow<'a, str>, Value>>>,
+    pub(crate) input: Option<BTreeMap<Cow<'a, str>, Value>>,
 
     /// Human-readable informative message only included when appropriate
     /// (usually on failure)
@@ -100,8 +100,8 @@ pub struct Request<'a> {
     pub(crate) status: Option<Status>,
 
     /// The type of task represented by this content.
-    #[builder(default)]
-    pub(crate) _type: Option<Type>,
+    #[builder()]
+    pub(crate) _type: Type,
 
     /// Datetime when this resource was updated
     #[builder(default, setter(into))]
@@ -131,7 +131,6 @@ impl<'a> RequestBuilder<'a> {
         V: Into<Value>,
     {
         self.input
-            .get_or_insert(None)
             .get_or_insert(None)
             .get_or_insert_with(BTreeMap::new)
             .extend(iter.map(|(k, v)| (k.into(), v.into())));
@@ -208,9 +207,7 @@ impl RestEndpoint for Request<'_> {
         if let Some(val) = &self.image_id {
             params.push("image_id", serde_json::to_value(val)?);
         }
-        if let Some(val) = &self.input {
-            params.push("input", serde_json::to_value(val)?);
-        }
+        params.push("input", serde_json::to_value(&self.input)?);
         if let Some(val) = &self.message {
             params.push("message", serde_json::to_value(val)?);
         }
@@ -226,9 +223,7 @@ impl RestEndpoint for Request<'_> {
         if let Some(val) = &self.status {
             params.push("status", serde_json::to_value(val)?);
         }
-        if let Some(val) = &self._type {
-            params.push("type", serde_json::to_value(val)?);
-        }
+        params.push("type", serde_json::to_value(&self._type)?);
         if let Some(val) = &self.updated_at {
             params.push("updated_at", serde_json::to_value(val)?);
         }
@@ -256,13 +251,18 @@ impl RestEndpoint for Request<'_> {
     fn min_version(&self) -> Option<ApiVersion> {
         Some(ApiVersion::new(2, 0))
     }
+
+    /// Returns maximum API version this variant supports
+    fn max_version(&self) -> Option<ApiVersion> {
+        Some(ApiVersion::new(2, 17))
+    }
 }
 
 /// JSON Schema of the request body (verbatim from the OpenAPI spec, before
 /// any codegen-side simplification -- keeps `required`, `oneOf`/mutex
 /// constraints, `enum`, ranges and descriptions that the generated struct's
 /// `Option<T>` fields alone do not express).
-pub const BODY_SCHEMA: &str = "{\"additionalProperties\": false, \"properties\": {\"created_at\": {\"description\": \"Datetime when this resource was created\", \"type\": \"string\"}, \"expires_at\": {\"description\": \"Datetime when this resource would be subject to removal\", \"type\": [\"null\", \"string\"]}, \"id\": {\"description\": \"An identifier for the task\", \"pattern\": \"^([0-9a-fA-F]){8}-([0-9a-fA-F]){4}-([0-9a-fA-F]){4}-([0-9a-fA-F]){4}-([0-9a-fA-F]){12}$\", \"type\": \"string\"}, \"image_id\": {\"description\": \"Image associated with the task\", \"type\": \"string\"}, \"input\": {\"description\": \"A JSON object specifying the input parameters to the task. Consult your\\ncloud provider’s documentation for details.\", \"type\": [\"null\", \"object\"]}, \"message\": {\"description\": \"Human-readable informative message only included when appropriate (usually on failure)\", \"type\": \"string\"}, \"owner\": {\"description\": \"An identifier for the owner of this task\", \"type\": \"string\"}, \"request_id\": {\"description\": \"Human-readable informative request-id\", \"type\": \"string\"}, \"result\": {\"description\": \"The result of current task, JSON blob\", \"type\": [\"null\", \"object\"]}, \"schema\": {\"readOnly\": true, \"type\": \"string\"}, \"self\": {\"readOnly\": true, \"type\": \"string\"}, \"status\": {\"description\": \"The current status of this task\", \"enum\": [\"failure\", \"pending\", \"processing\", \"success\"], \"type\": \"string\"}, \"type\": {\"description\": \"The type of task represented by this content.\", \"enum\": [\"api_image_import\", \"import\", \"location_import\"], \"type\": \"string\"}, \"updated_at\": {\"description\": \"Datetime when this resource was updated\", \"type\": \"string\"}, \"user_id\": {\"description\": \"User associated with the task\", \"type\": \"string\"}}, \"type\": \"object\"}";
+pub const BODY_SCHEMA: &str = "{\"additionalProperties\": false, \"properties\": {\"created_at\": {\"description\": \"Datetime when this resource was created\", \"type\": \"string\"}, \"expires_at\": {\"description\": \"Datetime when this resource would be subject to removal\", \"type\": [\"null\", \"string\"]}, \"id\": {\"description\": \"An identifier for the task\", \"pattern\": \"^([0-9a-fA-F]){8}-([0-9a-fA-F]){4}-([0-9a-fA-F]){4}-([0-9a-fA-F]){4}-([0-9a-fA-F]){12}$\", \"type\": \"string\"}, \"image_id\": {\"description\": \"Image associated with the task\", \"type\": \"string\"}, \"input\": {\"description\": \"A JSON object specifying the input parameters to the task. Consult your\\ncloud provider’s documentation for details.\", \"type\": [\"null\", \"object\"]}, \"message\": {\"description\": \"Human-readable informative message only included when appropriate (usually on failure)\", \"type\": \"string\"}, \"owner\": {\"description\": \"An identifier for the owner of this task\", \"type\": \"string\"}, \"request_id\": {\"description\": \"Human-readable informative request-id\", \"type\": \"string\"}, \"result\": {\"description\": \"The result of current task, JSON blob\", \"type\": [\"null\", \"object\"]}, \"schema\": {\"readOnly\": true, \"type\": \"string\"}, \"self\": {\"readOnly\": true, \"type\": \"string\"}, \"status\": {\"description\": \"The current status of this task\", \"enum\": [\"failure\", \"pending\", \"processing\", \"success\"], \"type\": \"string\"}, \"type\": {\"description\": \"The type of task represented by this content.\", \"enum\": [\"api_image_import\", \"import\", \"location_import\"], \"type\": \"string\"}, \"updated_at\": {\"description\": \"Datetime when this resource was updated\", \"type\": \"string\"}, \"user_id\": {\"description\": \"User associated with the task\", \"type\": \"string\"}}, \"required\": [\"input\", \"type\"], \"type\": \"object\"}";
 
 /// (min_version_inclusive, max_version_exclusive, json_pointer)
 pub const STATUS_POINTER: &[(
@@ -295,14 +295,27 @@ mod tests {
     #[test]
     fn test_service_type() {
         assert_eq!(
-            Request::builder().build().unwrap().service_type(),
+            Request::builder()
+                .input(BTreeMap::<String, Value>::new().into_iter())
+                ._type(Type::ApiImageImport)
+                .build()
+                .unwrap()
+                .service_type(),
             ServiceType::Image
         );
     }
 
     #[test]
     fn test_response_key() {
-        assert!(Request::builder().build().unwrap().response_key().is_none())
+        assert!(
+            Request::builder()
+                .input(BTreeMap::<String, Value>::new().into_iter())
+                ._type(Type::ApiImageImport)
+                .build()
+                .unwrap()
+                .response_key()
+                .is_none()
+        )
     }
 
     #[cfg(feature = "sync")]
@@ -319,7 +332,11 @@ mod tests {
                 .json_body(json!({ "dummy": {} }));
         });
 
-        let endpoint = Request::builder().build().unwrap();
+        let endpoint = Request::builder()
+            .input(BTreeMap::<String, Value>::new().into_iter())
+            ._type(Type::ApiImageImport)
+            .build()
+            .unwrap();
         let _: serde_json::Value = endpoint.query(&client).unwrap();
         mock.assert();
     }
@@ -340,6 +357,8 @@ mod tests {
         });
 
         let endpoint = Request::builder()
+            .input(BTreeMap::<String, Value>::new().into_iter())
+            ._type(Type::ApiImageImport)
             .headers(
                 [(
                     Some(HeaderName::from_static("foo")),
