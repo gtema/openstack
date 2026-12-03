@@ -2767,26 +2767,37 @@ components:
     Transport_KeyGetResponse:
       additionalProperties: false
       properties:
-        created:
+        created_at:
           description: Date and time the transport key was created.
-          format: date-time
           type: string
-        plugin_name:
-          description: The name of the crypto plugin that manages the secret 
-            store this transport key is for.
-          type: string
-        status:
-          description: Status of the transport key.
-          type: string
-        transport_key_id:
-          description: ID of the transport key.
-          type: string
-        updated:
-          description: Date and time the transport key was last updated.
-          format: date-time
+        deleted:
+          description: Whether the transport key has been soft-deleted.
+          type: boolean
+        deleted_at:
+          description: Date and time the transport key was deleted.
           type:
             - 'null'
             - string
+        id:
+          description: The UUID of the transport key.
+          type: string
+        plugin_name:
+          description: The name of the plugin associated with the transport key.
+          type: string
+        status:
+          description: Current status of the transport key.
+          type: string
+        transport_key:
+          description: The transport key material (typically a certificate).
+          type: string
+        updated_at:
+          description: Date and time the transport key was last updated.
+          type: string
+      required:
+        - id
+        - plugin_name
+        - status
+        - transport_key
       type: object
     Transport_KeysCreateRequest:
       additionalProperties: false
