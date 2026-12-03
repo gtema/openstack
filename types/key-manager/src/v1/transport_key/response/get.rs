@@ -25,26 +25,36 @@ pub struct TransportKeyResponse {
     /// Date and time the transport key was created.
     #[serde(default)]
     #[structable(optional)]
-    pub created: Option<String>,
+    pub created_at: Option<String>,
 
-    /// The name of the crypto plugin that manages the secret store this
-    /// transport key is for.
+    /// Whether the transport key has been soft-deleted.
     #[serde(default)]
     #[structable(optional)]
-    pub plugin_name: Option<String>,
+    pub deleted: Option<bool>,
 
-    /// Status of the transport key.
+    /// Date and time the transport key was deleted.
     #[serde(default)]
     #[structable(optional)]
-    pub status: Option<String>,
+    pub deleted_at: Option<String>,
 
-    /// ID of the transport key.
-    #[serde(default)]
-    #[structable(optional)]
-    pub transport_key_id: Option<String>,
+    /// The UUID of the transport key.
+    #[structable()]
+    pub id: String,
+
+    /// The name of the plugin associated with the transport key.
+    #[structable()]
+    pub plugin_name: String,
+
+    /// Current status of the transport key.
+    #[structable()]
+    pub status: String,
+
+    /// The transport key material (typically a certificate).
+    #[structable()]
+    pub transport_key: String,
 
     /// Date and time the transport key was last updated.
     #[serde(default)]
     #[structable(optional)]
-    pub updated: Option<String>,
+    pub updated_at: Option<String>,
 }
