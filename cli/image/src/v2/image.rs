@@ -28,14 +28,14 @@ pub mod file {
     pub mod download;
     pub mod upload;
 }
-//pub mod import;
+pub mod import_26;
 pub mod list;
 pub mod location;
 pub mod member;
 pub mod patch;
 pub mod reactivate;
 pub mod show;
-//pub mod stage;
+pub mod stage_26;
 pub mod tag;
 pub mod task;
 
@@ -59,7 +59,8 @@ pub enum ImageCommands {
     Deactivate(Box<deactivate::ImageCommand>),
     Delete(Box<delete::ImageCommand>),
     Download(Box<file::download::FileCommand>),
-    //Import(Box<import::ImportCommand>),
+    #[command(visible_alias = "import")]
+    Import26(Box<import_26::ImageCommand>),
     List(Box<list::ImagesCommand>),
     Location(Box<location::LocationCommand>),
     Member(Box<member::MemberCommand>),
@@ -70,7 +71,8 @@ pub enum ImageCommands {
     Reactivate(Box<reactivate::ImageCommand>),
     Set(Box<patch::ImageCommand>),
     Show(Box<show::ImageCommand>),
-    //Stage(Box<stage::StageCommand>),
+    #[command(visible_alias = "stage")]
+    Stage26(Box<stage_26::ImageCommand>),
     Tag(Box<tag::TagCommand>),
     Task(Box<task::TaskCommand>),
     Upload(Box<file::upload::FileCommand>),
@@ -88,14 +90,14 @@ impl ImageCommand {
             ImageCommands::Deactivate(cmd) => cmd.take_action(parsed_args, session).await,
             ImageCommands::Delete(cmd) => cmd.take_action(parsed_args, session).await,
             ImageCommands::Download(cmd) => cmd.take_action(parsed_args, session).await,
-            //ImageCommands::Import(cmd) => cmd.take_action(parsed_args, session).await,
+            ImageCommands::Import26(cmd) => cmd.take_action(parsed_args, session).await,
             ImageCommands::List(cmd) => cmd.take_action(parsed_args, session).await,
             ImageCommands::Location(cmd) => cmd.take_action(parsed_args, session).await,
             ImageCommands::Member(cmd) => cmd.take_action(parsed_args, session).await,
             ImageCommands::Reactivate(cmd) => cmd.take_action(parsed_args, session).await,
             ImageCommands::Set(cmd) => cmd.take_action(parsed_args, session).await,
             ImageCommands::Show(cmd) => cmd.take_action(parsed_args, session).await,
-            //ImageCommands::Stage(cmd) => cmd.take_action(parsed_args, session).await,
+            ImageCommands::Stage26(cmd) => cmd.take_action(parsed_args, session).await,
             ImageCommands::Tag(cmd) => cmd.take_action(parsed_args, session).await,
             ImageCommands::Task(cmd) => cmd.take_action(parsed_args, session).await,
             ImageCommands::Upload(cmd) => cmd.take_action(parsed_args, session).await,
