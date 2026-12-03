@@ -15,7 +15,6 @@
 mod certificate;
 mod cluster;
 mod clustertemplate;
-mod federation;
 mod mservice;
 mod quota;
 mod stat;
