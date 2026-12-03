@@ -35,6 +35,119 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SingleVersion'
+  /v3/OS-EP-FILTER/endpoint_groups:
+    get:
+      tags:
+      - OS-EP-FILTER
+      summary: List endpoint groups.
+      description: List endpoint groups
+      operationId: list
+      parameters:
+      - name: name
+        in: query
+        description: Filters the response by an endpoint group name.
+        required: false
+        schema:
+          type:
+          - string
+          - 'null'
+      responses:
+        '200':
+          description: List of endpoint groups
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EndpointGroupList'
+        '500':
+          description: Internal error
+    post:
+      tags:
+      - OS-EP-FILTER
+      summary: Create a new endpoint group.
+      operationId: create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EndpointGroupCreateRequest'
+        required: true
+      responses:
+        '201':
+          description: Endpoint group created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EndpointGroupResponse'
+        '400':
+          description: Invalid input
+        '500':
+          description: Internal error
+  /v3/OS-EP-FILTER/endpoint_groups/{endpoint_group_id}:
+    get:
+      tags:
+      - OS-EP-FILTER
+      summary: Get single endpoint group (`HEAD` checks its existence).
+      description: Get endpoint group by ID
+      operationId: show
+      parameters:
+      - name: endpoint_group_id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Endpoint group object
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EndpointGroupResponse'
+        '404':
+          description: Endpoint group not found
+    delete:
+      tags:
+      - OS-EP-FILTER
+      summary: Delete an endpoint group.
+      description: Delete endpoint group by ID
+      operationId: delete
+      parameters:
+      - name: endpoint_group_id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Endpoint group deleted
+        '404':
+          description: Endpoint group not found
+    patch:
+      tags:
+      - OS-EP-FILTER
+      summary: Update existing endpoint group.
+      description: Update endpoint group by ID
+      operationId: update
+      parameters:
+      - name: endpoint_group_id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EndpointGroupUpdateRequest'
+        required: true
+      responses:
+        '200':
+          description: Updated endpoint group
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EndpointGroupResponse'
+        '404':
+          description: Endpoint group not found
   /v3/OS-INHERIT/domains/{domain_id}/groups/{group_id}/roles/inherited_to_projects:
     get:
       tags:
@@ -549,6 +662,22 @@ paths:
           type:
           - boolean
           - 'null'
+      - name: trustor_user_id
+        in: query
+        description: Only the trusts delegated by this user.
+        required: false
+        schema:
+          type:
+          - string
+          - 'null'
+      - name: trustee_user_id
+        in: query
+        description: Only the trusts that this user can consume.
+        required: false
+        schema:
+          type:
+          - string
+          - 'null'
       responses:
         '200':
           description: List of trusts
@@ -627,6 +756,75 @@ paths:
           description: Trust deleted
         '404':
           description: Trust not found
+  /v3/OS-TRUST/trusts/{trust_id}/roles:
+    get:
+      tags:
+      - OS-TRUST
+      summary: List roles delegated by a trust.
+      description: List roles delegated by the trust
+      operationId: list
+      parameters:
+      - name: trust_id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Delegated roles
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrustRoleList'
+        '404':
+          description: Trust not found
+  /v3/OS-TRUST/trusts/{trust_id}/roles/{role_id}:
+    get:
+      tags:
+      - OS-TRUST
+      summary: Show (or check, with `HEAD`) a role delegated by a trust.
+      description: Get a role delegated by the trust
+      operationId: show
+      parameters:
+      - name: trust_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: role_id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Delegated role
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrustRoleResponse'
+        '404':
+          description: Trust or role not found
+  /v3/auth/catalog:
+    get:
+      tags:
+      - auth
+      summary: Get the service catalog.
+      description: |-
+        Returns the catalog of enabled services and endpoints. As in python
+        keystone it requires a project-scoped token (a trust-scoped token is one):
+        any other scope (including an unscoped token, which carries no catalog
+        itself) is rejected with 403.
+      operationId: show
+      responses:
+        '200':
+          description: Service catalog
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthCatalog'
+        '403':
+          description: Token is not project-scoped
   /v3/auth/domains:
     get:
       tags:
@@ -10910,6 +11108,15 @@ components:
         state:
           type: string
           description: Authentication state.
+    AuthCatalog:
+      type: object
+      description: Service catalog available to the authenticated user.
+      required:
+      - catalog
+      properties:
+        catalog:
+          $ref: '#/components/schemas/Catalog'
+          description: The service catalog, shared with the token responses.
     AuthenticationExtensionsClientOutputs:
       type: object
       description: |-
@@ -11928,6 +12135,113 @@ components:
         endpoint:
           $ref: '#/components/schemas/EndpointCreate'
           description: Endpoint object.
+    EndpointGroup:
+      type: object
+      description: The endpoint group data.
+      required:
+      - id
+      - name
+      - filters
+      properties:
+        description:
+          type:
+          - string
+          - 'null'
+          description: The endpoint group description.
+        filters:
+          type: object
+          description: |-
+            The filters (`interface`, `service_id`, `region_id`) selecting the
+            endpoints of the group.
+          additionalProperties: true
+        id:
+          type: string
+          description: Endpoint group ID.
+        links:
+          oneOf:
+          - $ref: '#/components/schemas/ResourceLinks'
+            description: Links of the resource.
+          - type: 'null'
+        name:
+          type: string
+          description: The endpoint group name.
+    EndpointGroupCreate:
+      type: object
+      description: Endpoint group create data.
+      required:
+      - name
+      - filters
+      properties:
+        description:
+          type:
+          - string
+          - 'null'
+          description: The endpoint group description.
+        filters:
+          type: object
+          description: The filters selecting the endpoints of the group.
+          additionalProperties: true
+        name:
+          type: string
+          description: The endpoint group name.
+    EndpointGroupCreateRequest:
+      type: object
+      description: Endpoint group create request.
+      required:
+      - endpoint_group
+      properties:
+        endpoint_group:
+          $ref: '#/components/schemas/EndpointGroupCreate'
+          description: Endpoint group object.
+    EndpointGroupList:
+      type: object
+      description: Endpoint groups.
+      required:
+      - endpoint_groups
+      properties:
+        endpoint_groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/EndpointGroup'
+          description: Collection of endpoint group objects.
+    EndpointGroupResponse:
+      type: object
+      description: Endpoint group response.
+      required:
+      - endpoint_group
+      properties:
+        endpoint_group:
+          $ref: '#/components/schemas/EndpointGroup'
+          description: Endpoint group object.
+    EndpointGroupUpdate:
+      type: object
+      description: Endpoint group update data.
+      properties:
+        description:
+          type:
+          - string
+          - 'null'
+          description: New endpoint group description.
+        filters:
+          type:
+          - object
+          - 'null'
+          description: New filters (replace the existing ones).
+          additionalProperties: true
+        name:
+          type:
+          - string
+          - 'null'
+          description: New endpoint group name.
+    EndpointGroupUpdateRequest:
+      type: object
+      description: Endpoint group update request.
+      required:
+      - endpoint_group
+      properties:
+        endpoint_group:
+          $ref: '#/components/schemas/EndpointGroupUpdate'
+          description: Endpoint group object.
     EndpointList:
       type: object
       description: Endpoints.
@@ -16906,6 +17220,17 @@ components:
         trust:
           $ref: '#/components/schemas/Trust'
           description: Trust object.
+    TrustRoleList:
+      type: object
+      description: Roles delegated by a trust.
+      required:
+      - roles
+      properties:
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoleRef'
+          description: Delegated roles.
     TrustRoleRef:
       type: object
       description: A role reference as accepted/returned by the trust API.
@@ -16925,6 +17250,15 @@ components:
           - string
           - 'null'
           description: Role name.
+    TrustRoleResponse:
+      type: object
+      description: A single role delegated by a trust.
+      required:
+      - role
+      properties:
+        role:
+          $ref: '#/components/schemas/RoleRef'
+          description: Delegated role.
     User:
       type: object
       description: User information.
