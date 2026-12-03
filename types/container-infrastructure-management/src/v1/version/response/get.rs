@@ -43,10 +43,6 @@ pub struct VersionResponse {
     pub credentials: Option<Vec<Credentials>>,
 
     #[serde(default)]
-    #[structable(optional, serialize)]
-    pub federations: Option<Vec<Federations>>,
-
-    #[serde(default)]
     #[structable(optional)]
     pub id: Option<String>,
 
@@ -131,22 +127,6 @@ pub struct Clustertemplates {
 /// `Credentials` type
 #[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct Credentials {
-    #[serde(default)]
-    pub created_at: Option<String>,
-    #[serde(default)]
-    pub href: Option<String>,
-    #[serde(default)]
-    pub rel: Option<String>,
-    #[serde(default, rename = "type")]
-    pub _type: Option<String>,
-    #[serde(default)]
-    pub updated_at: Option<String>,
-}
-
-/// A link representation.
-/// `Federations` type
-#[derive(Clone, Debug, Deserialize, Serialize)]
-pub struct Federations {
     #[serde(default)]
     pub created_at: Option<String>,
     #[serde(default)]
