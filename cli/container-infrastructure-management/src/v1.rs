@@ -22,7 +22,6 @@ use openstack_sdk::{AsyncOpenStack, types::ServiceType};
 pub mod certificate;
 pub mod cluster;
 pub mod clustertemplate;
-pub mod federation;
 pub mod mservice;
 pub mod quota;
 pub mod stat;
@@ -43,7 +42,6 @@ pub enum ContainerInfrastructureCommands {
     Certificate(Box<certificate::CertificateCommand>),
     Cluster(Box<cluster::ClusterCommand>),
     Clustertemplate(Box<clustertemplate::ClustertemplateCommand>),
-    Federation(Box<federation::FederationCommand>),
     #[command(visible_alias = "mservice")]
     Service(Box<mservice::ServiceCommand>),
     Quota(Box<quota::QuotaCommand>),
@@ -70,9 +68,6 @@ impl ContainerInfrastructureCommand {
                 cmd.take_action(parsed_args, session).await
             }
             ContainerInfrastructureCommands::Clustertemplate(cmd) => {
-                cmd.take_action(parsed_args, session).await
-            }
-            ContainerInfrastructureCommands::Federation(cmd) => {
                 cmd.take_action(parsed_args, session).await
             }
             ContainerInfrastructureCommands::Service(cmd) => {
