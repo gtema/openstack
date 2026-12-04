@@ -35,6 +35,8 @@ pub struct NodegroupResponse {
     #[structable(optional, wide)]
     pub docker_volume_size: Option<i32>,
 
+    /// The nova flavor ID or name for booting the node servers. The default is
+    /// `m1.small`.
     #[serde(default)]
     #[structable(optional, wide)]
     pub flavor_id: Option<String>,
@@ -43,10 +45,15 @@ pub struct NodegroupResponse {
     #[structable(optional)]
     pub id: Option<i32>,
 
+    /// The name or UUID of the base image in Glance to boot the servers for
+    /// the cluster. The image must have the attribute `os_distro` defined as
+    /// appropriate for the cluster driver.
     #[serde(default)]
     #[structable(optional, wide)]
     pub image_id: Option<String>,
 
+    /// Whether the node group was created together with the cluster. Default
+    /// node groups cannot be deleted.
     #[serde(default)]
     #[structable(optional, wide)]
     pub is_default: Option<String>,
@@ -79,6 +86,7 @@ pub struct NodegroupResponse {
     #[structable(optional, wide)]
     pub min_node_count: Option<i32>,
 
+    /// Name of the resource.
     #[serde(default)]
     #[structable(optional)]
     pub name: Option<String>,
@@ -87,6 +95,8 @@ pub struct NodegroupResponse {
     #[structable(optional, serialize, wide)]
     pub node_addresses: Option<Vec<String>>,
 
+    /// The number of servers that will serve as node in the cluster. The
+    /// default is 1.
     #[serde(default)]
     #[structable(optional, wide)]
     pub node_count: Option<i32>,
@@ -103,14 +113,20 @@ pub struct NodegroupResponse {
     #[structable(optional, wide)]
     pub project_id: Option<String>,
 
+    /// The role of the nodes in the node group, for example `worker`. The
+    /// default is `worker`. Node groups with the `master` role cannot be
+    /// created.
     #[serde(default)]
     #[structable(optional, wide)]
     pub role: Option<String>,
 
+    /// The reference UUID of orchestration stack from Heat orchestration
+    /// service.
     #[serde(default)]
     #[structable(optional, wide)]
     pub stack_id: Option<String>,
 
+    /// The current state of the cluster.
     #[serde(default)]
     #[structable(optional, serialize)]
     pub status: Option<Status>,
@@ -123,6 +139,7 @@ pub struct NodegroupResponse {
     #[structable(optional)]
     pub updated_at: Option<String>,
 
+    /// The UUID of the node group.
     #[serde(default)]
     #[structable(optional)]
     pub uuid: Option<String>,

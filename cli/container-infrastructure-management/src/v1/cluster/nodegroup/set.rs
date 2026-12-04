@@ -35,13 +35,11 @@ use openstack_sdk::api::container_infrastructure_management::v1::cluster::nodegr
 use openstack_sdk::api::find;
 use openstack_types::container_infrastructure_management::v1::cluster::nodegroup::response;
 
-/// Update NodeGroup.
-///
-/// | param cluster_id: | | | --- | --- | | | cluster id. |
-///
-/// :param : resource name. :param values: a json document to update a
-/// nodegroup.
+/// Update a node group using a JSON patch. Only `min_node_count`,
+/// `max_node_count`, `node_labels` and `node_taints` can be updated; use the
+/// cluster resize action with `nodegroup` set to change `node_count`.
 #[derive(Args)]
+#[command(about = "Update a node group")]
 pub struct NodegroupCommand {
     /// Request Query parameters
     #[command(flatten)]
@@ -51,12 +49,17 @@ pub struct NodegroupCommand {
     #[command(flatten)]
     path: PathParameters,
 
+    /// The operation used to modify resource’s attributes. Supported
+    /// operations are following: `add`, `replace` and `remove`. In case of
+    /// `remove`, users only need to provide `path` for deleting attribute.
     #[arg(help_heading = "Body parameters", long)]
     op: Op,
 
+    /// Resource attribute’s name.
     #[arg(help_heading = "Body parameters", long)]
     path: String,
 
+    /// Resource attribute’s value.
     #[arg(help_heading = "Body parameters", long)]
     value: Option<String>,
 }

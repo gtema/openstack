@@ -31,8 +31,9 @@ use openstack_sdk::api::QueryAsync;
 use openstack_sdk::api::container_infrastructure_management::v1::version::get;
 use openstack_types::container_infrastructure_management::v1::version::response;
 
-/// Command without description in OpenAPI
+/// Show all the resources within the Magnum v1 API.
 #[derive(Args)]
+#[command(about = "Show v1 API Version")]
 pub struct VersionCommand {
     /// Request Query parameters
     #[command(flatten)]

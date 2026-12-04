@@ -32,11 +32,9 @@ use openstack_sdk::api::container_infrastructure_management::v1::cluster::nodegr
 use openstack_sdk::api::find;
 use openstack_types::container_infrastructure_management::v1::cluster::nodegroup::response;
 
-/// Retrieve information for the given nodegroup in a cluster.
-///
-/// | | | | --- | --- | | param id: | cluster id. | | param resource: |
-/// nodegroup id. |
+/// Get all information of a node group.
 #[derive(Args)]
+#[command(about = "Show details of a node group")]
 pub struct NodegroupCommand {
     /// Request Query parameters
     #[command(flatten)]

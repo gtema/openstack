@@ -23,6 +23,7 @@ use structable::{StructTable, StructTableOptions};
 /// Nodegroup response representation
 #[derive(Clone, Deserialize, Serialize, StructTable)]
 pub struct NodegroupResponse {
+    /// The UUID of the cluster.
     #[serde(default)]
     #[structable(optional)]
     pub cluster_id: Option<String>,
@@ -31,46 +32,68 @@ pub struct NodegroupResponse {
     #[structable(optional)]
     pub created_at: Option<String>,
 
+    /// The size in GB for the local storage on each server for the Docker
+    /// daemon to cache the images and host the containers. Cinder volumes
+    /// provide the storage. The default is 25 GB. For the `devicemapper`
+    /// storage driver, the minimum value is 3GB. For the `overlay` storage
+    /// driver, the minimum value is 1GB.
     #[serde(default)]
     #[structable(optional)]
     pub docker_volume_size: Option<i32>,
 
+    /// The nova flavor ID or name for booting the node servers. The default is
+    /// `m1.small`.
     #[serde(default)]
     #[structable(optional)]
     pub flavor_id: Option<String>,
 
+    /// The internal ID of the node group.
     #[serde(default)]
     #[structable(optional)]
     pub id: Option<i32>,
 
+    /// The name or UUID of the base image in Glance to boot the servers for
+    /// the cluster. The image must have the attribute `os_distro` defined as
+    /// appropriate for the cluster driver.
     #[serde(default)]
     #[structable(optional)]
     pub image_id: Option<String>,
 
+    /// Whether the node group was created together with the cluster. Default
+    /// node groups cannot be deleted.
     #[serde(default)]
     #[structable(optional)]
     pub is_default: Option<String>,
 
+    /// Arbitrary labels in the form of `key=value` pairs. The accepted keys
+    /// and valid values are defined in the cluster drivers. They are used as a
+    /// way to pass additional parameters that are specific to a cluster
+    /// driver.
     #[serde(default)]
     #[structable(optional, serialize)]
     pub labels: Option<BTreeMap<String, f64>>,
 
+    /// Labels of the node group that the cluster does not have.
     #[serde(default)]
     #[structable(optional, serialize)]
     pub labels_added: Option<BTreeMap<String, f64>>,
 
+    /// Labels of the node group whose value differs from the cluster label.
     #[serde(default)]
     #[structable(optional, serialize)]
     pub labels_overridden: Option<BTreeMap<String, f64>>,
 
+    /// Labels of the cluster that the node group does not have.
     #[serde(default)]
     #[structable(optional, serialize)]
     pub labels_skipped: Option<BTreeMap<String, f64>>,
 
+    /// Links to the resources in question.
     #[serde(default)]
     #[structable(optional, serialize)]
     pub links: Option<Vec<Links>>,
 
+    /// The maximum number of nodes in the node group, used by autoscaling.
     #[serde(default)]
     #[structable(optional)]
     pub max_node_count: Option<i32>,
@@ -79,46 +102,70 @@ pub struct NodegroupResponse {
     #[structable(optional)]
     pub merge_labels: Option<String>,
 
+    /// The minimum number of nodes in the node group, used by autoscaling. The
+    /// default is 0.
     #[serde(default)]
     #[structable(optional)]
     pub min_node_count: Option<i32>,
 
+    /// Name of the resource.
     #[serde(default)]
     #[structable(optional)]
     pub name: Option<String>,
 
+    /// List of floating IP of all servers that serve as node.
     #[serde(default)]
     #[structable(optional, serialize)]
     pub node_addresses: Option<Vec<String>>,
 
+    /// The number of servers that will serve as node in the cluster. The
+    /// default is 1.
     #[serde(default)]
     #[structable(optional)]
     pub node_count: Option<i32>,
 
+    /// Kubernetes node labels to apply to every node in the node group. Not
+    /// allowed on `master` node groups.
+    ///
+    /// **New in version 1.14**
     #[serde(default)]
     #[structable(optional, serialize)]
     pub node_labels: Option<BTreeMap<String, String>>,
 
+    /// Kubernetes node taints to apply to every node in the node group. Each
+    /// entry is an object with a required `key`, a required `effect` (one of
+    /// `NoSchedule`, `PreferNoSchedule` or `NoExecute`) and an optional
+    /// `value`. Not allowed on `master` node groups.
+    ///
+    /// **New in version 1.14**
     #[serde(default)]
     #[structable(optional, serialize)]
     pub node_taints: Option<Vec<BTreeMap<String, String>>>,
 
+    /// The ID of the project that owns the resource.
     #[serde(default)]
     #[structable(optional)]
     pub project_id: Option<String>,
 
+    /// The role of the nodes in the node group, for example `worker`. The
+    /// default is `worker`. Node groups with the `master` role cannot be
+    /// created.
     #[serde(default)]
     #[structable(optional)]
     pub role: Option<String>,
 
+    /// The reference UUID of orchestration stack from Heat orchestration
+    /// service.
     #[serde(default)]
     #[structable(optional)]
     pub stack_id: Option<String>,
 
+    /// The current state of the cluster.
     #[serde(default)]
     #[structable(optional, serialize)]
     pub status: Option<Status>,
 
+    /// The reason of cluster current status.
     #[serde(default)]
     #[structable(optional)]
     pub status_reason: Option<String>,
@@ -127,10 +174,12 @@ pub struct NodegroupResponse {
     #[structable(optional)]
     pub updated_at: Option<String>,
 
+    /// The UUID of the node group.
     #[serde(default)]
     #[structable(optional)]
     pub uuid: Option<String>,
 
+    /// The version.
     #[serde(default)]
     #[structable(optional)]
     pub version: Option<String>,

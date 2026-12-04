@@ -32,15 +32,9 @@ use openstack_sdk::api::container_infrastructure_management::v1::cluster::nodegr
 use openstack_sdk::api::{Pagination, paged};
 use openstack_types::container_infrastructure_management::v1::cluster::nodegroup::response;
 
-/// Retrieve a list of nodegroups.
-///
-/// | param cluster_id: | | | --- | --- | | | the cluster id or name | | param
-/// marker: | pagination marker for large data sets. | | param limit: | maximum
-/// number of resources to return in a single result. | | param sort_key: |
-/// column to sort results by. Default: id. | | param sort_dir: | direction to
-/// sort. "asc" or "desc". Default: asc. | | param role: | list all nodegroups
-/// with the specified role. |
+/// List all node groups of a cluster.
 #[derive(Args)]
+#[command(about = "List all node groups of a cluster")]
 pub struct NodegroupsCommand {
     /// Request Query parameters
     #[command(flatten)]
