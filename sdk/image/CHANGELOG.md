@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.24.0](https://github.com/gtema/openstack/compare/openstack-sdk-image-v0.23.0...openstack-sdk-image-v0.24.0) - 2026-12-05
+
+### Added
+
+- Treat image stage and import as image actions ([#2211](https://github.com/gtema/openstack/pull/2211))
+
+### Fixed
+
+- Glance image import/stage and vendored tasks schemas ([#2202](https://github.com/gtema/openstack/pull/2202))
+
+### Other
+
+- Address clippy warnings ([#2133](https://github.com/gtema/openstack/pull/2133))
+
 ## [0.23.0](https://github.com/gtema/openstack/compare/openstack-sdk-image-v0.22.8...openstack-sdk-image-v0.23.0) - 2026-11-12
 
 ### Added

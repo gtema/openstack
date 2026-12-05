@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.24.0](https://github.com/gtema/openstack/compare/openstack-sdk-container-infrastructure-management-v0.23.0...openstack-sdk-container-infrastructure-management-v0.24.0) - 2026-12-05
+
+### Added
+
+- Drop remains of magnum federation ([#2210](https://github.com/gtema/openstack/pull/2210))
+- Switch Barbican transport_key to SQLAlchemy model ([#2209](https://github.com/gtema/openstack/pull/2209))
+
+### Fixed
+
+- Fix magnum pecan route extraction ([#2198](https://github.com/gtema/openstack/pull/2198))
+- RST conversion and API-ref description merge ([#2196](https://github.com/gtema/openstack/pull/2196))
+
+### Other
+
+- Address clippy warnings ([#2133](https://github.com/gtema/openstack/pull/2133))
+
 ## [0.23.0](https://github.com/gtema/openstack/compare/openstack-sdk-container-infrastructure-management-v0.22.8...openstack-sdk-container-infrastructure-management-v0.23.0) - 2026-11-12
 
 ### Added

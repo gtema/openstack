@@ -6,6 +6,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.15.0](https://github.com/gtema/openstack/compare/openstack_cli-v0.14.0...openstack_cli-v0.15.0) - 2026-12-05
+
+### Added
+
+- Treat image stage and import as image actions ([#2211](https://github.com/gtema/openstack/pull/2211))
+- Drop magnum federation cli ([#2208](https://github.com/gtema/openstack/pull/2208))
+- Wire network.trunk commands in CLI ([#2200](https://github.com/gtema/openstack/pull/2200))
+- Enable network.trunk resource ([#2195](https://github.com/gtema/openstack/pull/2195))
+- Wire Barbican CLI ([#2193](https://github.com/gtema/openstack/pull/2193))
+- Add key-manager sdk/cli/types ([#2192](https://github.com/gtema/openstack/pull/2192))
+- Bootstrap key-manager service integration ([#2180](https://github.com/gtema/openstack/pull/2180))
+- *(config)* Add contexts management commands ([#2139](https://github.com/gtema/openstack/pull/2139))
+- *(config)* Add contexts.yaml support ([#2135](https://github.com/gtema/openstack/pull/2135))
+- Clean up network trunks ([#2201](https://github.com/gtema/openstack/pull/2201))
+
+### Fixed
+
+- Glance image import/stage and vendored tasks schemas ([#2202](https://github.com/gtema/openstack/pull/2202))
+- Trunk subports operations and port trunk_details ([#2199](https://github.com/gtema/openstack/pull/2199))
+- *(sdk)* Load cacert as PEM or DER, fail loudly ([#2163](https://github.com/gtema/openstack/pull/2163))
+
+### Other
+
+- Drop wrong image import/stage command ([#2207](https://github.com/gtema/openstack/pull/2207))
+- Address clippy warnings ([#2133](https://github.com/gtema/openstack/pull/2133))
+- [**breaking**] Drop RawQuery traits ([#2161](https://github.com/gtema/openstack/pull/2161))
+- [**breaking**] Replace chrono with jiff ([#2132](https://github.com/gtema/openstack/pull/2132))
+
 ## [0.14.0](https://github.com/gtema/openstack/compare/openstack_cli-v0.13.8...openstack_cli-v0.14.0) - 2026-11-12
 
 ### Added

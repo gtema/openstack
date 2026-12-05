@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.24.0](https://github.com/gtema/openstack/compare/openstack-types-container-infrastructure-management-v0.23.0...openstack-types-container-infrastructure-management-v0.24.0) - 2026-12-05
+
+### Added
+
+- Drop remains of magnum federation ([#2210](https://github.com/gtema/openstack/pull/2210))
+
+### Fixed
+
+- Fix magnum pecan route extraction ([#2198](https://github.com/gtema/openstack/pull/2198))
+
+### Other
+
+- Address clippy warnings ([#2133](https://github.com/gtema/openstack/pull/2133))
+- [**breaking**] Replace chrono with jiff ([#2132](https://github.com/gtema/openstack/pull/2132))
+
 ## [0.22.8](https://github.com/gtema/openstack/compare/openstack-types-container-infrastructure-management-v0.22.7...openstack-types-container-infrastructure-management-v0.22.8) - 2026-09-07
 
 ### Added
