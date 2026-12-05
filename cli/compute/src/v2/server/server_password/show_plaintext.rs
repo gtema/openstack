@@ -33,7 +33,7 @@ use openstack_types::compute::v2::server::server_password::response;
 
 use rsa::pkcs1::DecodeRsaPrivateKey;
 use rsa::pkcs8::DecodePrivateKey;
-use rsa::{Pkcs1v15Encrypt, RsaPrivateKey};
+use rsa::{Pkcs1v15Encrypt, PrivateKey as RsaKey};
 use ssh_key::PrivateKey;
 use zeroize::Zeroizing;
 
@@ -132,7 +132,7 @@ impl ShowPlaintextCommand {
 ///
 /// Encrypted traditional PEM keys (`Proc-Type: 4,ENCRYPTED` headers) return
 /// a conversion hint.
-fn load_rsa_key(key_path: &Path) -> Result<RsaPrivateKey, OpenStackCliError> {
+fn load_rsa_key(key_path: &Path) -> Result<RsaKey, OpenStackCliError> {
     check_key_permissions(key_path)?;
     let content = std::fs::read_to_string(key_path)?;
     load_rsa_key_from_pem(&content, &prompt_passphrase)
@@ -174,7 +174,7 @@ fn prompt_passphrase() -> Result<String, OpenStackCliError> {
 fn load_rsa_key_from_pem(
     content: &str,
     passphrase_prompt: &dyn Fn() -> Result<String, OpenStackCliError>,
-) -> Result<RsaPrivateKey, OpenStackCliError> {
+) -> Result<RsaKey, OpenStackCliError> {
     let document = pem::parse(content).map_err(|e| {
         OpenStackCliError::InputParameters(format!(
             "unrecognized private key format (expected OpenSSH, PEM RSA, or PKCS#8): {e}"
@@ -205,7 +205,7 @@ fn load_rsa_key_from_pem(
                 )
             })?;
 
-            RsaPrivateKey::try_from(rsa_keypair).map_err(|e| {
+            RsaKey::try_from(rsa_keypair).map_err(|e| {
                 OpenStackCliError::InputParameters(format!("failed to extract RSA key: {e}"))
             })
         }
@@ -222,21 +222,22 @@ fn load_rsa_key_from_pem(
                         .into(),
                 ));
             }
-            RsaPrivateKey::from_pkcs1_der(document.contents()).map_err(|e| {
+            RsaKey::from_pkcs1_der(document.contents()).map_err(|e| {
                 OpenStackCliError::InputParameters(format!("failed to parse RSA PEM key: {e}"))
             })
         }
-        "PRIVATE KEY" => RsaPrivateKey::from_pkcs8_der(document.contents()).map_err(|e| {
+        "PRIVATE KEY" => RsaKey::from_pkcs8_der(document.contents()).map_err(|e| {
             OpenStackCliError::InputParameters(format!("failed to parse PKCS#8 key: {e}"))
         }),
         "ENCRYPTED PRIVATE KEY" => {
             let passphrase = passphrase_prompt()?;
-            RsaPrivateKey::from_pkcs8_encrypted_der(document.contents(), passphrase.as_bytes())
-                .map_err(|e| {
+            RsaKey::from_pkcs8_encrypted_der(document.contents(), passphrase.as_bytes()).map_err(
+                |e| {
                     OpenStackCliError::InputParameters(format!(
                         "failed to decrypt PKCS#8 key (wrong passphrase?): {e}"
                     ))
-                })
+                },
+            )
         }
         tag => Err(OpenStackCliError::InputParameters(format!(
             "unsupported PEM tag {tag:?} (expected OpenSSH, PEM RSA, or PKCS#8)"
@@ -278,11 +279,11 @@ mod tests {
 
     use rsa::pkcs1::{EncodeRsaPrivateKey, LineEnding as Pkcs1LineEnding};
     use rsa::pkcs8::{EncodePrivateKey, LineEnding as Pkcs8LineEnding};
-    use rsa::{RsaPublicKey, rand_core::OsRng};
+    use rsa::{Generate, PublicKey};
 
-    fn make_test_keypair() -> (RsaPrivateKey, RsaPublicKey) {
-        let private = RsaPrivateKey::new(&mut OsRng, 1024).expect("key generation");
-        let public = RsaPublicKey::from(&private);
+    fn make_test_keypair() -> (RsaKey, PublicKey) {
+        let private = RsaKey::generate();
+        let public = private.to_public_key();
         (private, public)
     }
 
@@ -311,9 +312,9 @@ mod tests {
     /// corresponding to `ENCRYPTED_PKCS8_PEM`.
     const ENCRYPTED_MESSAGE: &str = "Sov24W6L4alg9FEGhhfm1Qt54+hkGaYTSsgUGCBKFUUeiiVnzyWA+bDdkyjspI9ZCaWZPrKBbugTMV9GTTP8W6RoJKVFLgvHotnBVXLHaFu4Ql1VeSO91UdwljHZqGVpN+TCewJ1NSh12EDb3a1+osORECq9z09qwlfre0ac8GY=";
 
-    fn nova_encrypt(public_key: &RsaPublicKey, plaintext: &str) -> String {
+    fn nova_encrypt(public_key: &PublicKey, plaintext: &str) -> String {
         let ct = public_key
-            .encrypt(&mut OsRng, Pkcs1v15Encrypt, plaintext.as_bytes())
+            .pkcs1v15_encrypt(plaintext.as_bytes())
             .expect("encrypt");
         BASE64.encode(ct)
     }
