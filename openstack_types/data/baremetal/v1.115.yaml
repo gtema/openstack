@@ -1,0 +1,3570 @@
+openapi: 3.1.0
+info:
+  description: |-
+    Baremetal API provided by Ironic service
+  title: OpenStack Baremetal API
+  version: '1.115'
+paths:
+  /v1/allocations:
+    get:
+      description: |-
+        Retrieve a list of allocations.
+      operationId: allocations:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - allocations
+    post:
+      description: |-
+        Create a new allocation.
+      operationId: allocations:post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AllocationsCreateRequest'
+      responses:
+        '201':
+          description: Ok
+      tags:
+        - allocations
+  /v1/allocations/{allocation_id}:
+    delete:
+      description: |-
+        Delete an allocation.
+      operationId: allocations/allocation_id:delete
+      responses:
+        '204':
+          description: Ok
+      tags:
+        - allocations
+    get:
+      description: |-
+        Retrieve information about the given allocation.
+      operationId: allocations/allocation_id:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - allocations
+    parameters:
+      - $ref: '#/components/parameters/allocations_allocation_id'
+    patch:
+      description: |-
+        Update an existing allocation.
+      operationId: allocations/allocation_id:patch
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AllocationUpdateRequest'
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - allocations
+  /v1/chassis:
+    get:
+      description: |-
+        Retrieve a list of chassis.
+
+        |  |  |
+        | --- | --- |
+        | param marker: | pagination marker for large data sets. |
+        | param limit: | maximum number of resources to return in a single result. This value cannot be larger than the value of max_limit in the [api] section of the ironic configuration, or only max_limit resources will be returned. |
+        | param sort_key: | column to sort results by. Default: id. |
+        | param sort_dir: | direction to sort. "asc" or "desc". Default: asc. |
+        | param fields: | Optional, a list with a specified set of fields of the resource to be returned. |
+      operationId: chassis:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - chassis
+    post:
+      description: |-
+        Create a new chassis.
+
+        |  |  |
+        | --- | --- |
+        | param chassis: | a chassis within the request body. |
+      operationId: chassis:post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChassisPost'
+      responses:
+        '201':
+          description: Ok
+      tags:
+        - chassis
+  /v1/chassis/detail:
+    get:
+      description: |-
+        Retrieve a list of chassis with detail.
+
+        |  |  |
+        | --- | --- |
+        | param marker: | pagination marker for large data sets. |
+        | param limit: | maximum number of resources to return in a single result. This value cannot be larger than the value of max_limit in the [api] section of the ironic configuration, or only max_limit resources will be returned. |
+        | param sort_key: | column to sort results by. Default: id. |
+        | param sort_dir: | direction to sort. "asc" or "desc". Default: asc. |
+      operationId: chassis/detail:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - chassis
+  /v1/chassis/{chassis_id}:
+    delete:
+      description: |-
+        Delete a chassis.
+
+        | param chassis_uuid: | |
+        | --- | --- |
+        |  | UUID of a chassis. |
+      operationId: chassis/chassis_id:delete
+      responses:
+        '204':
+          description: Ok
+      tags:
+        - chassis
+    get:
+      description: |-
+        Retrieve information about the given chassis.
+
+        | param chassis_uuid: | |
+        | --- | --- |
+        |  | UUID of a chassis. |
+        | param fields: | Optional, a list with a specified set of fields of the resource to be returned. |
+      operationId: chassis/chassis_id:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - chassis
+    parameters:
+      - $ref: '#/components/parameters/chassis_chassis_id'
+    patch:
+      description: |-
+        Update an existing chassis.
+
+        | param chassis_uuid: | |
+        | --- | --- |
+        |  | UUID of a chassis. |
+        | param patch: | a json PATCH document to apply to this chassis. |
+      operationId: chassis/chassis_id:patch
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - chassis
+  /v1/conductors:
+    get:
+      description: |-
+        Retrieve a list of conductors.
+
+        |  |  |
+        | --- | --- |
+        | param marker: | pagination marker for large data sets. |
+        | param limit: | maximum number of resources to return in a single result. This value cannot be larger than the value of max_limit in the [api] section of the ironic configuration, or only max_limit resources will be returned. |
+        | param sort_key: | column to sort results by. Default: id. |
+        | param sort_dir: | direction to sort. "asc" or "desc". Default: asc. |
+        | param fields: | Optional, a list with a specified set of fields of the resource to be returned. |
+        | param detail: | Optional, boolean to indicate whether retrieve a list of conductors with detail. |
+      operationId: conductors:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - conductors
+  /v1/conductors/{conductor_id}:
+    get:
+      description: |-
+        Retrieve information about the given conductor.
+
+        |  |  |
+        | --- | --- |
+        | param hostname: | hostname of a conductor. |
+        | param fields: | Optional, a list with a specified set of fields of the resource to be returned. |
+      operationId: conductors/conductor_id:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - conductors
+    parameters:
+      - $ref: '#/components/parameters/conductors_conductor_id'
+  /v1/continue_inspection:
+    post:
+      description: |-
+        Process a introspection data from the deploy ramdisk.
+
+        |  |  |
+        | --- | --- |
+        | param data: | Introspection data. |
+        | param node_uuid: | |
+        |  | UUID of a node. |
+        | raises: | InvalidParameterValue if node_uuid is a valid UUID. |
+        | raises: | NoValidHost if RPC topic for node could not be retrieved. |
+        | raises: | NotFound if requested API version does not allow this endpoint or if lookup fails. |
+        | raises: | HTTPForbidden if ramdisk endpoints are disabled via configuration. |
+      operationId: continue_inspection:post
+      responses:
+        '201':
+          description: Ok
+      tags:
+        - continue_inspection
+  /v1/deploy_templates:
+    get:
+      description: |-
+        Retrieve a list of deploy templates.
+
+        |  |  |
+        | --- | --- |
+        | param marker: | pagination marker for large data sets. |
+        | param limit: | maximum number of resources to return in a single result. This value cannot be larger than the value of max_limit in the [api] section of the ironic configuration, or only max_limit resources will be returned. |
+        | param sort_key: | column to sort results by. Default: id. |
+        | param sort_dir: | direction to sort. "asc" or "desc". Default: asc. |
+        | param fields: | Optional, a list with a specified set of fields of the resource to be returned. |
+        | param detail: | Optional, boolean to indicate whether retrieve a list of deploy templates with detail. |
+      operationId: deploy_templates:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - deploy_templates
+    post:
+      description: |-
+        Create a new deploy template.
+
+        |  |  |
+        | --- | --- |
+        | param template: | a deploy template within the request body. |
+      operationId: deploy_templates:post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Deploy_TemplatesPost'
+      responses:
+        '201':
+          description: Ok
+      tags:
+        - deploy_templates
+  /v1/deploy_templates/{deploy_template_id}:
+    delete:
+      description: |-
+        Delete a deploy template.
+
+        | param template_ident: | |
+        | --- | --- |
+        |  | UUID or logical name of a deploy template. |
+      operationId: deploy_templates/deploy_template_id:delete
+      responses:
+        '204':
+          description: Ok
+      tags:
+        - deploy_templates
+    get:
+      description: |-
+        Retrieve information about the given deploy template.
+
+        | param template_ident: | |
+        | --- | --- |
+        |  | UUID or logical name of a deploy template. |
+        | param fields: | Optional, a list with a specified set of fields of the resource to be returned. |
+      operationId: deploy_templates/deploy_template_id:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - deploy_templates
+    parameters:
+      - $ref: '#/components/parameters/deploy_templates_deploy_template_id'
+    patch:
+      description: |-
+        Update an existing deploy template.
+
+        | param template_ident: | |
+        | --- | --- |
+        |  | UUID or logical name of a deploy template. |
+        | param patch: | a json PATCH document to apply to this deploy template. |
+      operationId: deploy_templates/deploy_template_id:patch
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - deploy_templates
+  /v1/drivers:
+    get:
+      description: |-
+        Retrieve a list of drivers.
+      operationId: drivers:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - drivers
+  /v1/drivers/properties:
+    get:
+      description: |-
+        Retrieve property information of the given driver.
+
+        | param driver_name: | |
+        | --- | --- |
+        |  | name of the driver. |
+        | returns: | dictionary with <property name>:<property description> entries. |
+        | raises DriverNotFound (HTTP 404): | |
+        |  | if the driver name is invalid or the driver cannot be loaded. |
+      operationId: drivers/properties:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - drivers
+  /v1/drivers/{driver_id}:
+    get:
+      description: |-
+        Retrieve a single driver.
+      operationId: drivers/driver_id:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - drivers
+    parameters:
+      - $ref: '#/components/parameters/drivers_driver_id'
+  /v1/events:
+    post:
+      operationId: events:post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventsCreateRequest'
+      responses:
+        '201':
+          description: Ok
+      tags:
+        - events
+  /v1/heartbeat:
+    post:
+      description: |-
+        Process a heartbeat from the deploy ramdisk.
+
+        | param node_ident: | |
+        | --- | --- |
+        |  | the UUID or logical name of a node. |
+        | param callback_url: | |
+        |  | the URL to reach back to the ramdisk. |
+        | param agent_version: | |
+        |  | The version of the agent that is heartbeating. None indicates that the agent that is heartbeating is a version before sending agent_version was introduced so agent v3.0.0 (the last release before sending agent_version was introduced) will be assumed. |
+        | param agent_token: | |
+        |  | randomly generated validation token. |
+        | param agent_verify_ca: | |
+        |  | TLS certificate to use to connect to the agent. |
+        | param agent_status: | |
+        |  | Current status of the heartbeating agent. Used by anaconda ramdisk to send status back to Ironic. The valid states are 'start', 'end', 'error' |
+        | param agent_status_message: | |
+        |  | Optional status message describing current agent_status |
+        | raises: | NodeNotFound if node with provided UUID or name was not found. |
+        | raises: | InvalidUuidOrName if node_ident is not valid name or UUID. |
+        | raises: | NoValidHost if RPC topic for node could not be retrieved. |
+        | raises: | NotFound if requested API version does not allow this endpoint. |
+        | raises: | HTTPForbidden if ramdisk endpoints are disabled via configuration. |
+      operationId: heartbeat:post
+      responses:
+        '201':
+          description: Ok
+      tags:
+        - heartbeat
+  /v1/inspection_rules:
+    get:
+      description: |-
+        Retrieve a list of inspection rules.
+
+        |  |  |
+        | --- | --- |
+        | param marker: | pagination marker for large data sets. |
+        | param limit: | maximum number of resources to return in a single result. This value cannot be larger than the value of max_limit in the [api] section of the ironic configuration, or only max_limit resources will be returned. |
+        | param sort_key: | column to sort results by. Default: id. |
+        | param sort_dir: | direction to sort. "asc" or "desc". Default: asc. |
+        | param fields: | Optional, a list with a specified set of fields of the resource to be returned. |
+        | param detail: | Optional, boolean to indicate whether retrieve a list of inspection rules with detail. |
+      operationId: inspection_rules:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - inspection_rules
+    post:
+      description: |-
+        Create a new inspection rule.
+
+        | param inspection_rule: | |
+        | --- | --- |
+        |  | a inspection rule within the request body. |
+      operationId: inspection_rules:post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Inspection_RulesCreateRequest'
+      responses:
+        '201':
+          description: Ok
+      tags:
+        - inspection_rules
+  /v1/inspection_rules/{inspection_rule_id}:
+    delete:
+      description: |-
+        Delete an inspection rule.
+
+        | param inspection_rule_uuid: | |
+        | --- | --- |
+        |  | UUID of an inspection rule. |
+        | param confirm: | Confirmation string. Must be 'true' for bulk deletion. |
+      operationId: inspection_rules/inspection_rule_id:delete
+      responses:
+        '204':
+          description: Ok
+      tags:
+        - inspection_rules
+    get:
+      description: |-
+        Retrieve information about the given inspection rule.
+
+        | param inspection_rule_uuid: | |
+        | --- | --- |
+        |  | UUID of an inspection rule. |
+        | param fields: | Optional, a list with a specified set of fields of the resource to be returned. |
+      operationId: inspection_rules/inspection_rule_id:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - inspection_rules
+    parameters:
+      - $ref: '#/components/parameters/inspection_rules_inspection_rule_id'
+    patch:
+      description: |-
+        Update an existing inspection rule.
+
+        | param inspection_rule_uuid: | |
+        | --- | --- |
+        |  | UUID of the rule to update. |
+        | param patch: | a json PATCH document to apply to this inspection rule. |
+      operationId: inspection_rules/inspection_rule_id:patch
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - inspection_rules
+  /v1/lookup:
+    get:
+      description: |-
+        Look up a node by its MAC addresses and optionally UUID.
+
+        If the "restrict_lookup" option is set to True (the default), limit
+        the search to nodes in certain transient states (e.g. deploy wait).
+
+        | param addresses: | |
+        | --- | --- |
+        |  | list of MAC addresses for a node. |
+        | param node_uuid: | |
+        |  | UUID of a node. |
+        | raises: | NotFound if requested API version does not allow this endpoint. |
+        | raises: | NotFound if suitable node was not found or node's provision state is not allowed for the lookup. |
+        | raises: | IncompleteLookup if neither node UUID nor any valid MAC address was provided. |
+        | raises: | HTTPForbidden if ramdisk endpoints are disabled via configuration. |
+      operationId: lookup:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - lookup
+  /v1/nodes:
+    get:
+      description: |-
+        Retrieve a list of nodes.
+
+        | param chassis_uuid: | |
+        | --- | --- |
+        |  | Optional UUID of a chassis, to get only nodes for that chassis. |
+        | param instance_uuid: | |
+        |  | Optional UUID of an instance, to find the node associated with that instance. |
+        | param associated: | |
+        |  | Optional boolean whether to return a list of associated or unassociated nodes. May be combined with other parameters. |
+        | param maintenance: | |
+        |  | Optional boolean value that indicates whether to get nodes in maintenance mode ("True"), or not in maintenance mode ("False"). |
+        | param retired: | Optional boolean value that indicates whether to get retired nodes. |
+        | param provision_state: | |
+        |  | Optional string value to get only nodes in that provision state. |
+        | param marker: | pagination marker for large data sets. |
+        | param limit: | maximum number of resources to return in a single result. This value cannot be larger than the value of max_limit in the [api] section of the ironic configuration, or only max_limit resources will be returned. |
+        | param sort_key: | column to sort results by. Default: id. |
+        | param sort_dir: | direction to sort. "asc" or "desc". Default: asc. |
+        | param driver: | Optional string value to get only nodes using that driver. |
+        | param resource_class: | |
+        |  | Optional string value to get only nodes with that resource_class. |
+        | param conductor_group: | |
+        |  | Optional string value to get only nodes with that conductor_group. |
+        | param conductor: | |
+        |  | Optional string value to get only nodes managed by that conductor. |
+        | param owner: | Optional string value that set the owner whose nodes are to be retrurned. |
+        | param lessee: | Optional string value that set the lessee whose nodes are to be returned. |
+        | param project: | Optional string value that set the project - lessee or owner - whose nodes are to be returned. |
+        | param shard: | Optional string value that set the shards whose nodes are to be returned. |
+        | param fields: | Optional, a list with a specified set of fields of the resource to be returned. |
+        | param fault: | Optional string value to get only nodes with that fault. |
+        | param description_contains: | |
+        |  | Optional string value to get only nodes with description field contains matching value. |
+        | param sharded: | Optional boolean whether to return a list of nodes with or without a shard set. May be combined with other parameters. |
+        | param instance_name: | |
+        |  | Optional string value to get nodes with a matching instance_name |
+      operationId: nodes:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - nodes
+    post:
+      description: |-
+        Create a new node.
+
+        |  |  |
+        | --- | --- |
+        | param node: | a node within the request body. |
+
+        **Example Node creation request:**
+      operationId: nodes:post
+      responses:
+        '201':
+          description: Ok
+      tags:
+        - nodes
+  /v1/nodes/detail:
+    get:
+      description: |-
+        Retrieve a list of nodes with detail.
+
+        | param chassis_uuid: | |
+        | --- | --- |
+        |  | Optional UUID of a chassis, to get only nodes for that chassis. |
+        | param instance_uuid: | |
+        |  | Optional UUID of an instance, to find the node associated with that instance. |
+        | param associated: | |
+        |  | Optional boolean whether to return a list of associated or unassociated nodes. May be combined with other parameters. |
+        | param maintenance: | |
+        |  | Optional boolean value that indicates whether to get nodes in maintenance mode ("True"), or not in maintenance mode ("False"). |
+        | param retired: | Optional boolean value that indicates whether to get nodes which are retired. |
+        | param provision_state: | |
+        |  | Optional string value to get only nodes in that provision state. |
+        | param marker: | pagination marker for large data sets. |
+        | param limit: | maximum number of resources to return in a single result. This value cannot be larger than the value of max_limit in the [api] section of the ironic configuration, or only max_limit resources will be returned. |
+        | param sort_key: | column to sort results by. Default: id. |
+        | param sort_dir: | direction to sort. "asc" or "desc". Default: asc. |
+        | param driver: | Optional string value to get only nodes using that driver. |
+        | param resource_class: | |
+        |  | Optional string value to get only nodes with that resource_class. |
+        | param fault: | Optional string value to get only nodes with that fault. |
+        | param conductor_group: | |
+        |  | Optional string value to get only nodes with that conductor_group. |
+        | param owner: | Optional string value that set the owner whose nodes are to be retrurned. |
+        | param lessee: | Optional string value that set the lessee whose nodes are to be returned. |
+        | param project: | Optional string value that set the project - lessee or owner - whose nodes are to be returned. |
+        | param shard: | Optional - set the shards whose nodes are to be returned. |
+        | param description_contains: | |
+        |  | Optional string value to get only nodes with description field contains matching value. |
+        | param sharded: | Optional boolean whether to return a list of nodes with or without a shard set. May be combined with other parameters. |
+        | param instance_name: | |
+        |  | Optional string that sets an instance_name to search for |
+      operationId: nodes/detail:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - nodes
+  /v1/nodes/validate:
+    get:
+      description: |-
+        Validate the driver interfaces, using the node's UUID or name.
+
+        Note that the 'node_uuid' interface is deprecated in favour
+        of the 'node' interface
+
+        |  |  |
+        | --- | --- |
+        | param node: | UUID or name of a node. |
+        | param node_uuid: | |
+        |  | UUID of a node. |
+      operationId: nodes/validate:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - nodes
+  /v1/nodes/{node_id}:
+    delete:
+      description: |-
+        Delete a node.
+
+        | param node_ident: | |
+        | --- | --- |
+        |  | UUID or logical name of a node. |
+      operationId: nodes/node_id:delete
+      responses:
+        '204':
+          description: Ok
+      tags:
+        - nodes
+    get:
+      description: |-
+        Retrieve information about the given node.
+
+        | param node_ident: | |
+        | --- | --- |
+        |  | UUID or logical name of a node. |
+        | param fields: | Optional, a list with a specified set of fields of the resource to be returned. |
+      operationId: nodes/node_id:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - nodes
+    parameters:
+      - $ref: '#/components/parameters/nodes_node_id'
+    patch:
+      description: |-
+        Update an existing node.
+
+        | param node_ident: | |
+        | --- | --- |
+        |  | UUID or logical name of a node. |
+        | param reset_interfaces: | |
+        |  | whether to reset hardware interfaces to their defaults. Only valid when updating the driver field. |
+        | param patch: | a json PATCH document to apply to this node. |
+      operationId: nodes/node_id:patch
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - nodes
+  /v1/nodes/{node_id}/allocation:
+    get:
+      description: |-
+        Get all allocations.
+      operationId: nodes/node_id/allocation:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - nodes
+    parameters:
+      - $ref: '#/components/parameters/nodes_allocation_node_id'
+  /v1/nodes/{node_id}/allocation/{allocation_id}:
+    delete:
+      description: |-
+        Delete an allocation.
+      operationId: nodes/node_id/allocation/allocation_id:delete
+      responses:
+        '204':
+          description: Ok
+      tags:
+        - nodes
+    parameters:
+      - $ref: '#/components/parameters/nodes_allocation_allocation_id'
+      - $ref: '#/components/parameters/nodes_allocation_node_id'
+  /v1/nodes/{node_id}/bios:
+    get:
+      description: |-
+        List node bios settings.
+      operationId: nodes/node_id/bios:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - nodes
+    parameters:
+      - $ref: '#/components/parameters/nodes_bios_node_id'
+  /v1/nodes/{node_id}/bios/{bios_id}:
+    get:
+      description: |-
+        Retrieve information about the given bios setting.
+
+        | param setting_name: | |
+        | --- | --- |
+        |  | Logical name of the setting to retrieve. |
+      operationId: nodes/node_id/bios/bios_id:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - nodes
+    parameters:
+      - $ref: '#/components/parameters/nodes_bios_bios_id'
+      - $ref: '#/components/parameters/nodes_bios_node_id'
+  /v1/nodes/{node_id}/children:
+    get:
+      operationId: nodes/node_id/children:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - nodes
+    parameters:
+      - $ref: '#/components/parameters/nodes_children_node_id'
+  /v1/nodes/{node_id}/firmware:
+    get:
+      description: |-
+        List node firmware components.
+      operationId: nodes/node_id/firmware:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - nodes
+    parameters:
+      - $ref: '#/components/parameters/nodes_firmware_node_id'
+  /v1/nodes/{node_id}/history:
+    get:
+      description: |-
+        List node history.
+      operationId: nodes/node_id/history:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - nodes
+    parameters:
+      - $ref: '#/components/parameters/nodes_history_node_id'
+  /v1/nodes/{node_id}/history/{history_id}:
+    get:
+      description: |-
+        Get a node history entry
+      operationId: nodes/node_id/history/history_id:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - nodes
+    parameters:
+      - $ref: '#/components/parameters/nodes_history_history_id'
+      - $ref: '#/components/parameters/nodes_history_node_id'
+  /v1/nodes/{node_id}/inventory:
+    get:
+      description: |-
+        Node inventory of the node.
+
+        | param node_ident: | |
+        | --- | --- |
+        |  | the UUID of a node. |
+      operationId: nodes/node_id/inventory:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - nodes
+    parameters:
+      - $ref: '#/components/parameters/nodes_inventory_node_id'
+  /v1/nodes/{node_id}/portgroups:
+    get:
+      description: |-
+        Retrieve a list of portgroups.
+
+        |  |  |
+        | --- | --- |
+        | param node: | UUID or name of a node, to get only portgroups for that node. |
+        | param address: | MAC address of a portgroup, to get the portgroup which has this MAC address. |
+        | param marker: | pagination marker for large data sets. |
+        | param limit: | maximum number of resources to return in a single result. This value cannot be larger than the value of max_limit in the [api] section of the ironic configuration, or only max_limit resources will be returned. |
+        | param sort_key: | column to sort results by. Default: id. |
+        | param sort_dir: | direction to sort. "asc" or "desc". Default: asc. |
+        | param fields: | Optional, a list with a specified set of fields of the resource to be returned. |
+        | param shard: | Optional, a list of shard ids to filter by, only portgroups associated with nodes in these shards will be returned. |
+        | param conductor_groups: | |
+        |  | conductor groups, to filter the request by. |
+      operationId: nodes/node_id/portgroups:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - nodes
+    parameters:
+      - $ref: '#/components/parameters/nodes_portgroups_node_id'
+    post:
+      description: |-
+        Create a new portgroup.
+
+        | param portgroup: | |
+        | --- | --- |
+        |  | a portgroup within the request body. |
+      operationId: nodes/node_id/portgroups:post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NodesPortgroupsPost'
+      responses:
+        '201':
+          description: Ok
+      tags:
+        - nodes
+  /v1/nodes/{node_id}/portgroups/detail:
+    get:
+      description: |-
+        Retrieve a list of portgroups with detail.
+
+        |  |  |
+        | --- | --- |
+        | param node: | UUID or name of a node, to get only portgroups for that node. |
+        | param address: | MAC address of a portgroup, to get the portgroup which has this MAC address. |
+        | param marker: | pagination marker for large data sets. |
+        | param limit: | maximum number of resources to return in a single result. This value cannot be larger than the value of max_limit in the [api] section of the ironic configuration, or only max_limit resources will be returned. |
+        | param sort_key: | column to sort results by. Default: id. |
+        | param sort_dir: | direction to sort. "asc" or "desc". Default: asc. |
+        | param shard: | Optional, a list of shard ids to filter by, only portgroups associated with nodes in these shards will be returned. |
+        | param conductor_groups: | |
+        |  | conductor groups, to filter the request by. |
+      operationId: nodes/node_id/portgroups/detail:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - nodes
+    parameters:
+      - $ref: '#/components/parameters/nodes_portgroups_detail_node_id'
+  /v1/nodes/{node_id}/portgroups/{portgroup_id}:
+    delete:
+      description: |-
+        Delete a portgroup.
+
+        | param portgroup_ident: | |
+        | --- | --- |
+        |  | UUID or logical name of a portgroup. |
+      operationId: nodes/node_id/portgroups/portgroup_id:delete
+      responses:
+        '204':
+          description: Ok
+      tags:
+        - nodes
+    get:
+      description: |-
+        Retrieve information about the given portgroup.
+
+        | param portgroup_ident: | |
+        | --- | --- |
+        |  | UUID or logical name of a portgroup. |
+        | param fields: | Optional, a list with a specified set of fields of the resource to be returned. |
+      operationId: nodes/node_id/portgroups/portgroup_id:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - nodes
+    parameters:
+      - $ref: '#/components/parameters/nodes_portgroups_node_id'
+      - $ref: '#/components/parameters/nodes_portgroups_portgroup_id'
+    patch:
+      description: |-
+        Update an existing portgroup.
+
+        | param portgroup_ident: | |
+        | --- | --- |
+        |  | UUID or logical name of a portgroup. |
+        | param patch: | a json PATCH document to apply to this portgroup. |
+      operationId: nodes/node_id/portgroups/portgroup_id:patch
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - nodes
+  /v1/nodes/{node_id}/portgroups/{portgroup_id}/ports:
+    get:
+      description: |-
+        Retrieve a list of ports.
+
+        Note that the 'node_uuid' interface is deprecated in favour
+        of the 'node' interface
+
+        |  |  |
+        | --- | --- |
+        | param node: | UUID or name of a node, to get only ports for that node. |
+        | param node_uuid: | |
+        |  | UUID of a node, to get only ports for that node. |
+        | param address: | MAC address of a port, to get the port which has this MAC address. |
+        | param marker: | pagination marker for large data sets. |
+        | param limit: | maximum number of resources to return in a single result. This value cannot be larger than the value of max_limit in the [api] section of the ironic configuration, or only max_limit resources will be returned. |
+        | param sort_key: | column to sort results by. Default: id. |
+        | param sort_dir: | direction to sort. "asc" or "desc". Default: asc. |
+        | param fields: | Optional, a list with a specified set of fields of the resource to be returned. |
+        | param portgroup: | |
+        |  | UUID or name of a portgroup, to get only ports for that portgroup. |
+        | param shard: | Optional, a list of shard ids to filter by, only ports associated with nodes in these shards will be returned. |
+        | param description_contains: | |
+        |  | Optional string value to get only ports with description field contains matching value. |
+        | param conductor_groups: | |
+        |  | conductor groups, to filter the request by. |
+        | raises: | NotAcceptable, HTTPNotFound |
+      operationId: nodes/node_id/portgroups/portgroup_id/ports:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - nodes
+    parameters:
+      - $ref: '#/components/parameters/nodes_portgroups_ports_node_id'
+      - $ref: '#/components/parameters/nodes_portgroups_ports_portgroup_id'
+    post:
+      description: |-
+        Create a new port.
+
+        |  |  |
+        | --- | --- |
+        | param port: | a port within the request body. |
+        | raises: | NotAcceptable, HTTPNotFound, Conflict |
+      operationId: nodes/node_id/portgroups/portgroup_id/ports:post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NodesPortgroupsPortsPost'
+      responses:
+        '201':
+          description: Ok
+      tags:
+        - nodes
+  /v1/nodes/{node_id}/portgroups/{portgroup_id}/ports/detail:
+    get:
+      description: |-
+        Retrieve a list of ports with detail.
+
+        Note that the 'node_uuid' interface is deprecated in favour
+        of the 'node' interface
+
+        |  |  |
+        | --- | --- |
+        | param node: | UUID or name of a node, to get only ports for that node. |
+        | param node_uuid: | |
+        |  | UUID of a node, to get only ports for that node. |
+        | param address: | MAC address of a port, to get the port which has this MAC address. |
+        | param portgroup: | |
+        |  | UUID or name of a portgroup, to get only ports for that portgroup. |
+        | param shard: | comma separated list of shards, to only get ports associated with nodes in those shards. |
+        | param marker: | pagination marker for large data sets. |
+        | param limit: | maximum number of resources to return in a single result. This value cannot be larger than the value of max_limit in the [api] section of the ironic configuration, or only max_limit resources will be returned. |
+        | param sort_key: | column to sort results by. Default: id. |
+        | param sort_dir: | direction to sort. "asc" or "desc". Default: asc. |
+        | param description_contains: | |
+        |  | Optional string value to get only ports with description field contains matching value. |
+        | param conductor_groups: | |
+        |  | conductor groups, to filter the request by. |
+        | raises: | NotAcceptable, HTTPNotFound |
+      operationId: nodes/node_id/portgroups/portgroup_id/ports/detail:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - nodes
+    parameters:
+      - $ref: '#/components/parameters/nodes_portgroups_ports_detail_node_id'
+      - $ref: '#/components/parameters/nodes_portgroups_ports_detail_portgroup_id'
+  /v1/nodes/{node_id}/portgroups/{portgroup_id}/ports/{port_id}:
+    delete:
+      description: |-
+        Delete a port.
+
+        | param port_uuid: | |
+        | --- | --- |
+        |  | UUID of a port. |
+        | raises: | MalformedRequestURI, HTTPNotFound |
+      operationId: nodes/node_id/portgroups/portgroup_id/ports/port_id:delete
+      responses:
+        '204':
+          description: Ok
+      tags:
+        - nodes
+    get:
+      description: |-
+        Retrieve information about the given port.
+
+        | param port_ident: | |
+        | --- | --- |
+        |  | UUID or name of a port. |
+        | param fields: | Optional, a list with a specified set of fields of the resource to be returned. |
+        | raises: | NotAcceptable, HTTPNotFound |
+      operationId: nodes/node_id/portgroups/portgroup_id/ports/port_id:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - nodes
+    parameters:
+      - $ref: '#/components/parameters/nodes_portgroups_ports_node_id'
+      - $ref: '#/components/parameters/nodes_portgroups_ports_port_id'
+      - $ref: '#/components/parameters/nodes_portgroups_ports_portgroup_id'
+    patch:
+      description: |-
+        Update an existing port.
+
+        | param port_ident: | |
+        | --- | --- |
+        |  | UUID or name of a port. |
+        | param patch: | a json PATCH document to apply to this port. |
+        | raises: | NotAcceptable, HTTPNotFound |
+      operationId: nodes/node_id/portgroups/portgroup_id/ports/port_id:patch
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - nodes
+  /v1/nodes/{node_id}/ports:
+    get:
+      description: |-
+        Retrieve a list of ports.
+
+        Note that the 'node_uuid' interface is deprecated in favour
+        of the 'node' interface
+
+        |  |  |
+        | --- | --- |
+        | param node: | UUID or name of a node, to get only ports for that node. |
+        | param node_uuid: | |
+        |  | UUID of a node, to get only ports for that node. |
+        | param address: | MAC address of a port, to get the port which has this MAC address. |
+        | param marker: | pagination marker for large data sets. |
+        | param limit: | maximum number of resources to return in a single result. This value cannot be larger than the value of max_limit in the [api] section of the ironic configuration, or only max_limit resources will be returned. |
+        | param sort_key: | column to sort results by. Default: id. |
+        | param sort_dir: | direction to sort. "asc" or "desc". Default: asc. |
+        | param fields: | Optional, a list with a specified set of fields of the resource to be returned. |
+        | param portgroup: | |
+        |  | UUID or name of a portgroup, to get only ports for that portgroup. |
+        | param shard: | Optional, a list of shard ids to filter by, only ports associated with nodes in these shards will be returned. |
+        | param description_contains: | |
+        |  | Optional string value to get only ports with description field contains matching value. |
+        | param conductor_groups: | |
+        |  | conductor groups, to filter the request by. |
+        | raises: | NotAcceptable, HTTPNotFound |
+      operationId: nodes/node_id/ports:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - nodes
+    parameters:
+      - $ref: '#/components/parameters/nodes_ports_node_id'
+    post:
+      description: |-
+        Create a new port.
+
+        |  |  |
+        | --- | --- |
+        | param port: | a port within the request body. |
+        | raises: | NotAcceptable, HTTPNotFound, Conflict |
+      operationId: nodes/node_id/ports:post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NodesPortsPost'
+      responses:
+        '201':
+          description: Ok
+      tags:
+        - nodes
+  /v1/nodes/{node_id}/ports/detail:
+    get:
+      description: |-
+        Retrieve a list of ports with detail.
+
+        Note that the 'node_uuid' interface is deprecated in favour
+        of the 'node' interface
+
+        |  |  |
+        | --- | --- |
+        | param node: | UUID or name of a node, to get only ports for that node. |
+        | param node_uuid: | |
+        |  | UUID of a node, to get only ports for that node. |
+        | param address: | MAC address of a port, to get the port which has this MAC address. |
+        | param portgroup: | |
+        |  | UUID or name of a portgroup, to get only ports for that portgroup. |
+        | param shard: | comma separated list of shards, to only get ports associated with nodes in those shards. |
+        | param marker: | pagination marker for large data sets. |
+        | param limit: | maximum number of resources to return in a single result. This value cannot be larger than the value of max_limit in the [api] section of the ironic configuration, or only max_limit resources will be returned. |
+        | param sort_key: | column to sort results by. Default: id. |
+        | param sort_dir: | direction to sort. "asc" or "desc". Default: asc. |
+        | param description_contains: | |
+        |  | Optional string value to get only ports with description field contains matching value. |
+        | param conductor_groups: | |
+        |  | conductor groups, to filter the request by. |
+        | raises: | NotAcceptable, HTTPNotFound |
+      operationId: nodes/node_id/ports/detail:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - nodes
+    parameters:
+      - $ref: '#/components/parameters/nodes_ports_detail_node_id'
+  /v1/nodes/{node_id}/ports/{port_id}:
+    delete:
+      description: |-
+        Delete a port.
+
+        | param port_uuid: | |
+        | --- | --- |
+        |  | UUID of a port. |
+        | raises: | MalformedRequestURI, HTTPNotFound |
+      operationId: nodes/node_id/ports/port_id:delete
+      responses:
+        '204':
+          description: Ok
+      tags:
+        - nodes
+    get:
+      description: |-
+        Retrieve information about the given port.
+
+        | param port_ident: | |
+        | --- | --- |
+        |  | UUID or name of a port. |
+        | param fields: | Optional, a list with a specified set of fields of the resource to be returned. |
+        | raises: | NotAcceptable, HTTPNotFound |
+      operationId: nodes/node_id/ports/port_id:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - nodes
+    parameters:
+      - $ref: '#/components/parameters/nodes_ports_node_id'
+      - $ref: '#/components/parameters/nodes_ports_port_id'
+    patch:
+      description: |-
+        Update an existing port.
+
+        | param port_ident: | |
+        | --- | --- |
+        |  | UUID or name of a port. |
+        | param patch: | a json PATCH document to apply to this port. |
+        | raises: | NotAcceptable, HTTPNotFound |
+      operationId: nodes/node_id/ports/port_id:patch
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - nodes
+  /v1/nodes/{node_id}/traits:
+    get:
+      description: |-
+        List node traits.
+      operationId: nodes/node_id/traits:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - nodes
+    parameters:
+      - $ref: '#/components/parameters/nodes_traits_node_id'
+  /v1/nodes/{node_id}/traits/{trait_id}:
+    delete:
+      description: |-
+        Remove one or all traits from a node.
+
+        |  |  |
+        | --- | --- |
+        | param trait: | String value; trait to remove from a node, or None. If None, all traits are removed. |
+      operationId: nodes/node_id/traits/trait_id:delete
+      responses:
+        '204':
+          description: Ok
+      tags:
+        - nodes
+    parameters:
+      - $ref: '#/components/parameters/nodes_traits_node_id'
+      - $ref: '#/components/parameters/nodes_traits_trait_id'
+    put:
+      description: |-
+        Add a trait to a node.
+
+        |  |  |
+        | --- | --- |
+        | param trait: | String value; trait to add to a node, or None. Mutually exclusive with 'traits'. If not None, adds this trait to the node. |
+        | param traits: | List of Strings; traits to set for a node, or None. Mutually exclusive with 'trait'. If not None, replaces the node's traits with this list. |
+      operationId: nodes/node_id/traits/trait_id:put
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - nodes
+  /v1/nodes/{node_id}/vifs:
+    get:
+      description: |-
+        Get a list of attached VIFs
+      operationId: nodes/node_id/vifs:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - nodes
+    parameters:
+      - $ref: '#/components/parameters/nodes_vifs_node_id'
+    post:
+      description: |-
+        Attach a VIF to this node
+
+        |  |  |
+        | --- | --- |
+        | param vif: | a dictionary of information about a VIF. It must have an 'id' key, whose value is a unique identifier for that VIF. |
+      operationId: nodes/node_id/vifs:post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NodesVifsPost'
+      responses:
+        '201':
+          description: Ok
+      tags:
+        - nodes
+  /v1/nodes/{node_id}/vifs/{vif_id}:
+    delete:
+      description: |-
+        Detach a VIF from this node
+
+        |  |  |
+        | --- | --- |
+        | param vif_id: | The ID of a VIF to detach |
+      operationId: nodes/node_id/vifs/vif_id:delete
+      responses:
+        '204':
+          description: Ok
+      tags:
+        - nodes
+    parameters:
+      - $ref: '#/components/parameters/nodes_vifs_node_id'
+      - $ref: '#/components/parameters/nodes_vifs_vif_id'
+  /v1/nodes/{node_id}/vmedia:
+    get:
+      description: |-
+        Get virtual media details for this node
+      operationId: nodes/node_id/vmedia:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - nodes
+    parameters:
+      - $ref: '#/components/parameters/nodes_vmedia_node_id'
+    post:
+      description: |-
+        Attach a virtual media to this node
+
+        |  |  |
+        | --- | --- |
+        | param vmedia: | a dictionary of information about the attachment. |
+      operationId: nodes/node_id/vmedia:post
+      responses:
+        '201':
+          description: Ok
+      tags:
+        - nodes
+  /v1/nodes/{node_id}/vmedia/{vmedia_id}:
+    delete:
+      description: |-
+        Detach a virtual media from this node
+
+        | param device_types: | |
+        | --- | --- |
+        |  | A collection of device types. |
+      operationId: nodes/node_id/vmedia/vmedia_id:delete
+      responses:
+        '204':
+          description: Ok
+      tags:
+        - nodes
+    parameters:
+      - $ref: '#/components/parameters/nodes_vmedia_node_id'
+      - $ref: '#/components/parameters/nodes_vmedia_vmedia_id'
+  /v1/nodes/{node_id}/volume:
+    get:
+      operationId: nodes/node_id/volume:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - nodes
+    parameters:
+      - $ref: '#/components/parameters/nodes_volume_node_id'
+  /v1/nodes/{node_id}/volume/connectors:
+    get:
+      description: |-
+        Retrieve a list of volume connectors.
+
+        |  |  |
+        | --- | --- |
+        | param node: | UUID or name of a node, to get only volume connectors for that node. |
+        | param marker: | pagination marker for large data sets. |
+        | param limit: | maximum number of resources to return in a single result. This value cannot be larger than the value of max_limit in the [api] section of the ironic configuration, or only max_limit resources will be returned. |
+        | param sort_key: | column to sort results by. Default: id. |
+        | param sort_dir: | direction to sort. "asc" or "desc". Default: "asc". |
+        | param fields: | Optional, a list with a specified set of fields of the resource to be returned. |
+        | param detail: | Optional, whether to retrieve with detail. |
+        | returns: | a list of volume connectors, or an empty list if no volume connector is found. |
+        | raises: | InvalidParameterValue if sort_key does not exist |
+        | raises: | InvalidParameterValue if sort key is invalid for sorting. |
+        | raises: | InvalidParameterValue if both fields and detail are specified. |
+      operationId: nodes/node_id/volume/connectors:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - nodes
+    parameters:
+      - $ref: '#/components/parameters/nodes_volume_connectors_node_id'
+    post:
+      description: |-
+        Create a new volume connector.
+
+        | param connector: | |
+        | --- | --- |
+        |  | a volume connector within the request body. |
+        | returns: | API-serializable volume connector object. |
+        | raises: | MalformedRequestURI if accessed with specifying a parent node. |
+        | raises: | VolumeConnectorTypeAndIdAlreadyExists if a volume connector already exists with the same type and connector_id |
+        | raises: | VolumeConnectorAlreadyExists if a volume connector with the same UUID already exists |
+      operationId: nodes/node_id/volume/connectors:post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NodesVolumeConnectorsPost'
+      responses:
+        '201':
+          description: Ok
+      tags:
+        - nodes
+  /v1/nodes/{node_id}/volume/connectors/{connector_id}:
+    delete:
+      description: |-
+        Delete a volume connector.
+
+        | param connector_uuid: | |
+        | --- | --- |
+        |  | UUID of a volume connector. |
+        | raises: | MalformedRequestURI if accessed with specifying a parent node. |
+        | raises: | NodeLocked if node is locked by another conductor |
+        | raises: | NodeNotFound if the node associated with the connector does not exist |
+        | raises: | VolumeConnectorNotFound if the volume connector cannot be found |
+        | raises: | InvalidStateRequested If a node associated with the volume connector is not powered off. |
+      operationId: nodes/node_id/volume/connectors/connector_id:delete
+      responses:
+        '204':
+          description: Ok
+      tags:
+        - nodes
+    get:
+      description: |-
+        Retrieve information about the given volume connector.
+
+        | param connector_uuid: | |
+        | --- | --- |
+        |  | UUID of a volume connector. |
+        | param fields: | Optional, a list with a specified set of fields of the resource to be returned. |
+        | returns: | API-serializable volume connector object. |
+        | raises: | MalformedRequestURI if accessed with specifying a parent node. |
+        | raises: | VolumeConnectorNotFound if no volume connector exists with the specified UUID. |
+      operationId: nodes/node_id/volume/connectors/connector_id:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - nodes
+    parameters:
+      - $ref: '#/components/parameters/nodes_volume_connectors_connector_id'
+      - $ref: '#/components/parameters/nodes_volume_connectors_node_id'
+    patch:
+      description: |-
+        Update an existing volume connector.
+
+        | param connector_uuid: | |
+        | --- | --- |
+        |  | UUID of a volume connector. |
+        | param patch: | a json PATCH document to apply to this volume connector. |
+        | returns: | API-serializable volume connector object. |
+        | raises: | MalformedRequestURI if accessed with specifying a parent node. |
+        | raises: | PatchError if a given patch can not be applied. |
+        | raises: | VolumeConnectorNotFound if no volume connector exists with the specified UUID. |
+        | raises: | InvalidParameterValue if the volume connector's UUID is being changed |
+        | raises: | NodeLocked if node is locked by another conductor |
+        | raises: | NodeNotFound if the node associated with the connector does not exist |
+        | raises: | VolumeConnectorTypeAndIdAlreadyExists if another connector already exists with the same values for type and connector_id fields |
+        | raises: | InvalidUUID if invalid node UUID is passed in the patch. |
+        | raises: | InvalidStateRequested If a node associated with the volume connector is not powered off. |
+      operationId: nodes/node_id/volume/connectors/connector_id:patch
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - nodes
+  /v1/nodes/{node_id}/volume/targets:
+    get:
+      description: |-
+        Retrieve a list of volume targets.
+
+        |  |  |
+        | --- | --- |
+        | param node: | UUID or name of a node, to get only volume targets for that node. |
+        | param marker: | pagination marker for large data sets. |
+        | param limit: | maximum number of resources to return in a single result. This value cannot be larger than the value of max_limit in the [api] section of the ironic configuration, or only max_limit resources will be returned. |
+        | param sort_key: | column to sort results by. Default: id. |
+        | param sort_dir: | direction to sort. "asc" or "desc". Default: "asc". |
+        | param fields: | Optional, a list with a specified set of fields of the resource to be returned. |
+        | param detail: | Optional, whether to retrieve with detail. |
+        | param project: | Optional, an associated node project (owner, or lessee) to filter the query upon. |
+        | returns: | a list of volume targets, or an empty list if no volume target is found. |
+        | raises: | InvalidParameterValue if sort_key does not exist |
+        | raises: | InvalidParameterValue if sort key is invalid for sorting. |
+        | raises: | InvalidParameterValue if both fields and detail are specified. |
+      operationId: nodes/node_id/volume/targets:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - nodes
+    parameters:
+      - $ref: '#/components/parameters/nodes_volume_targets_node_id'
+    post:
+      description: |-
+        Create a new volume target.
+
+        |  |  |
+        | --- | --- |
+        | param target: | a volume target within the request body. |
+        | returns: | API-serializable volume target object. |
+        | raises: | MalformedRequestURI if accessed with specifying a parent node. |
+        | raises: | VolumeTargetBootIndexAlreadyExists if a volume target already exists with the same node ID and boot index |
+        | raises: | VolumeTargetAlreadyExists if a volume target with the same UUID exists |
+      operationId: nodes/node_id/volume/targets:post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NodesVolumeTargetsPost'
+      responses:
+        '201':
+          description: Ok
+      tags:
+        - nodes
+  /v1/nodes/{node_id}/volume/targets/{target_id}:
+    delete:
+      description: |-
+        Delete a volume target.
+
+        | param target_uuid: | |
+        | --- | --- |
+        |  | UUID of a volume target. |
+        | raises: | MalformedRequestURI if accessed with specifying a parent node. |
+        | raises: | NodeLocked if node is locked by another conductor |
+        | raises: | NodeNotFound if the node associated with the target does not exist |
+        | raises: | VolumeTargetNotFound if the volume target cannot be found |
+        | raises: | InvalidStateRequested If a node associated with the volume target is not powered off. |
+      operationId: nodes/node_id/volume/targets/target_id:delete
+      responses:
+        '204':
+          description: Ok
+      tags:
+        - nodes
+    get:
+      description: |-
+        Retrieve information about the given volume target.
+
+        | param target_uuid: | |
+        | --- | --- |
+        |  | UUID of a volume target. |
+        | param fields: | Optional, a list with a specified set of fields of the resource to be returned. |
+        | returns: | API-serializable volume target object. |
+        | raises: | MalformedRequestURI if accessed with specifying a parent node. |
+        | raises: | VolumeTargetNotFound if no volume target with this UUID exists |
+      operationId: nodes/node_id/volume/targets/target_id:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - nodes
+    parameters:
+      - $ref: '#/components/parameters/nodes_volume_targets_node_id'
+      - $ref: '#/components/parameters/nodes_volume_targets_target_id'
+    patch:
+      description: |-
+        Update an existing volume target.
+
+        | param target_uuid: | |
+        | --- | --- |
+        |  | UUID of a volume target. |
+        | param patch: | a json PATCH document to apply to this volume target. |
+        | returns: | API-serializable volume target object. |
+        | raises: | MalformedRequestURI if accessed with specifying a parent node. |
+        | raises: | PatchError if a given patch can not be applied. |
+        | raises: | InvalidParameterValue if the volume target's UUID is being changed |
+        | raises: | NodeLocked if the node is already locked |
+        | raises: | NodeNotFound if the node associated with the volume target does not exist |
+        | raises: | VolumeTargetNotFound if the volume target cannot be found |
+        | raises: | VolumeTargetBootIndexAlreadyExists if a volume target already exists with the same node ID and boot index values |
+        | raises: | InvalidUUID if invalid node UUID is passed in the patch. |
+        | raises: | InvalidStateRequested If a node associated with the volume target is not powered off. |
+      operationId: nodes/node_id/volume/targets/target_id:patch
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - nodes
+  /v1/portgroups:
+    get:
+      description: |-
+        Retrieve a list of portgroups.
+
+        |  |  |
+        | --- | --- |
+        | param node: | UUID or name of a node, to get only portgroups for that node. |
+        | param address: | MAC address of a portgroup, to get the portgroup which has this MAC address. |
+        | param marker: | pagination marker for large data sets. |
+        | param limit: | maximum number of resources to return in a single result. This value cannot be larger than the value of max_limit in the [api] section of the ironic configuration, or only max_limit resources will be returned. |
+        | param sort_key: | column to sort results by. Default: id. |
+        | param sort_dir: | direction to sort. "asc" or "desc". Default: asc. |
+        | param fields: | Optional, a list with a specified set of fields of the resource to be returned. |
+        | param shard: | Optional, a list of shard ids to filter by, only portgroups associated with nodes in these shards will be returned. |
+        | param conductor_groups: | |
+        |  | conductor groups, to filter the request by. |
+      operationId: portgroups:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - portgroups
+    post:
+      description: |-
+        Create a new portgroup.
+
+        | param portgroup: | |
+        | --- | --- |
+        |  | a portgroup within the request body. |
+      operationId: portgroups:post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PortgroupsPost'
+      responses:
+        '201':
+          description: Ok
+      tags:
+        - portgroups
+  /v1/portgroups/detail:
+    get:
+      description: |-
+        Retrieve a list of portgroups with detail.
+
+        |  |  |
+        | --- | --- |
+        | param node: | UUID or name of a node, to get only portgroups for that node. |
+        | param address: | MAC address of a portgroup, to get the portgroup which has this MAC address. |
+        | param marker: | pagination marker for large data sets. |
+        | param limit: | maximum number of resources to return in a single result. This value cannot be larger than the value of max_limit in the [api] section of the ironic configuration, or only max_limit resources will be returned. |
+        | param sort_key: | column to sort results by. Default: id. |
+        | param sort_dir: | direction to sort. "asc" or "desc". Default: asc. |
+        | param shard: | Optional, a list of shard ids to filter by, only portgroups associated with nodes in these shards will be returned. |
+        | param conductor_groups: | |
+        |  | conductor groups, to filter the request by. |
+      operationId: portgroups/detail:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - portgroups
+  /v1/portgroups/{portgroup_id}:
+    delete:
+      description: |-
+        Delete a portgroup.
+
+        | param portgroup_ident: | |
+        | --- | --- |
+        |  | UUID or logical name of a portgroup. |
+      operationId: portgroups/portgroup_id:delete
+      responses:
+        '204':
+          description: Ok
+      tags:
+        - portgroups
+    get:
+      description: |-
+        Retrieve information about the given portgroup.
+
+        | param portgroup_ident: | |
+        | --- | --- |
+        |  | UUID or logical name of a portgroup. |
+        | param fields: | Optional, a list with a specified set of fields of the resource to be returned. |
+      operationId: portgroups/portgroup_id:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - portgroups
+    parameters:
+      - $ref: '#/components/parameters/portgroups_portgroup_id'
+    patch:
+      description: |-
+        Update an existing portgroup.
+
+        | param portgroup_ident: | |
+        | --- | --- |
+        |  | UUID or logical name of a portgroup. |
+        | param patch: | a json PATCH document to apply to this portgroup. |
+      operationId: portgroups/portgroup_id:patch
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - portgroups
+  /v1/portgroups/{portgroup_id}/ports:
+    get:
+      description: |-
+        Retrieve a list of ports.
+
+        Note that the 'node_uuid' interface is deprecated in favour
+        of the 'node' interface
+
+        |  |  |
+        | --- | --- |
+        | param node: | UUID or name of a node, to get only ports for that node. |
+        | param node_uuid: | |
+        |  | UUID of a node, to get only ports for that node. |
+        | param address: | MAC address of a port, to get the port which has this MAC address. |
+        | param marker: | pagination marker for large data sets. |
+        | param limit: | maximum number of resources to return in a single result. This value cannot be larger than the value of max_limit in the [api] section of the ironic configuration, or only max_limit resources will be returned. |
+        | param sort_key: | column to sort results by. Default: id. |
+        | param sort_dir: | direction to sort. "asc" or "desc". Default: asc. |
+        | param fields: | Optional, a list with a specified set of fields of the resource to be returned. |
+        | param portgroup: | |
+        |  | UUID or name of a portgroup, to get only ports for that portgroup. |
+        | param shard: | Optional, a list of shard ids to filter by, only ports associated with nodes in these shards will be returned. |
+        | param description_contains: | |
+        |  | Optional string value to get only ports with description field contains matching value. |
+        | param conductor_groups: | |
+        |  | conductor groups, to filter the request by. |
+        | raises: | NotAcceptable, HTTPNotFound |
+      operationId: portgroups/portgroup_id/ports:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - portgroups
+    parameters:
+      - $ref: '#/components/parameters/portgroups_ports_portgroup_id'
+    post:
+      description: |-
+        Create a new port.
+
+        |  |  |
+        | --- | --- |
+        | param port: | a port within the request body. |
+        | raises: | NotAcceptable, HTTPNotFound, Conflict |
+      operationId: portgroups/portgroup_id/ports:post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PortgroupsPortsPost'
+      responses:
+        '201':
+          description: Ok
+      tags:
+        - portgroups
+  /v1/portgroups/{portgroup_id}/ports/detail:
+    get:
+      description: |-
+        Retrieve a list of ports with detail.
+
+        Note that the 'node_uuid' interface is deprecated in favour
+        of the 'node' interface
+
+        |  |  |
+        | --- | --- |
+        | param node: | UUID or name of a node, to get only ports for that node. |
+        | param node_uuid: | |
+        |  | UUID of a node, to get only ports for that node. |
+        | param address: | MAC address of a port, to get the port which has this MAC address. |
+        | param portgroup: | |
+        |  | UUID or name of a portgroup, to get only ports for that portgroup. |
+        | param shard: | comma separated list of shards, to only get ports associated with nodes in those shards. |
+        | param marker: | pagination marker for large data sets. |
+        | param limit: | maximum number of resources to return in a single result. This value cannot be larger than the value of max_limit in the [api] section of the ironic configuration, or only max_limit resources will be returned. |
+        | param sort_key: | column to sort results by. Default: id. |
+        | param sort_dir: | direction to sort. "asc" or "desc". Default: asc. |
+        | param description_contains: | |
+        |  | Optional string value to get only ports with description field contains matching value. |
+        | param conductor_groups: | |
+        |  | conductor groups, to filter the request by. |
+        | raises: | NotAcceptable, HTTPNotFound |
+      operationId: portgroups/portgroup_id/ports/detail:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - portgroups
+    parameters:
+      - $ref: '#/components/parameters/portgroups_ports_detail_portgroup_id'
+  /v1/portgroups/{portgroup_id}/ports/{port_id}:
+    delete:
+      description: |-
+        Delete a port.
+
+        | param port_uuid: | |
+        | --- | --- |
+        |  | UUID of a port. |
+        | raises: | MalformedRequestURI, HTTPNotFound |
+      operationId: portgroups/portgroup_id/ports/port_id:delete
+      responses:
+        '204':
+          description: Ok
+      tags:
+        - portgroups
+    get:
+      description: |-
+        Retrieve information about the given port.
+
+        | param port_ident: | |
+        | --- | --- |
+        |  | UUID or name of a port. |
+        | param fields: | Optional, a list with a specified set of fields of the resource to be returned. |
+        | raises: | NotAcceptable, HTTPNotFound |
+      operationId: portgroups/portgroup_id/ports/port_id:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - portgroups
+    parameters:
+      - $ref: '#/components/parameters/portgroups_ports_port_id'
+      - $ref: '#/components/parameters/portgroups_ports_portgroup_id'
+    patch:
+      description: |-
+        Update an existing port.
+
+        | param port_ident: | |
+        | --- | --- |
+        |  | UUID or name of a port. |
+        | param patch: | a json PATCH document to apply to this port. |
+        | raises: | NotAcceptable, HTTPNotFound |
+      operationId: portgroups/portgroup_id/ports/port_id:patch
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - portgroups
+  /v1/ports:
+    get:
+      description: |-
+        Retrieve a list of ports.
+
+        Note that the 'node_uuid' interface is deprecated in favour
+        of the 'node' interface
+
+        |  |  |
+        | --- | --- |
+        | param node: | UUID or name of a node, to get only ports for that node. |
+        | param node_uuid: | |
+        |  | UUID of a node, to get only ports for that node. |
+        | param address: | MAC address of a port, to get the port which has this MAC address. |
+        | param marker: | pagination marker for large data sets. |
+        | param limit: | maximum number of resources to return in a single result. This value cannot be larger than the value of max_limit in the [api] section of the ironic configuration, or only max_limit resources will be returned. |
+        | param sort_key: | column to sort results by. Default: id. |
+        | param sort_dir: | direction to sort. "asc" or "desc". Default: asc. |
+        | param fields: | Optional, a list with a specified set of fields of the resource to be returned. |
+        | param portgroup: | |
+        |  | UUID or name of a portgroup, to get only ports for that portgroup. |
+        | param shard: | Optional, a list of shard ids to filter by, only ports associated with nodes in these shards will be returned. |
+        | param description_contains: | |
+        |  | Optional string value to get only ports with description field contains matching value. |
+        | param conductor_groups: | |
+        |  | conductor groups, to filter the request by. |
+        | raises: | NotAcceptable, HTTPNotFound |
+      operationId: ports:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - ports
+    post:
+      description: |-
+        Create a new port.
+
+        |  |  |
+        | --- | --- |
+        | param port: | a port within the request body. |
+        | raises: | NotAcceptable, HTTPNotFound, Conflict |
+      operationId: ports:post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PortsPost'
+      responses:
+        '201':
+          description: Ok
+      tags:
+        - ports
+  /v1/ports/detail:
+    get:
+      description: |-
+        Retrieve a list of ports with detail.
+
+        Note that the 'node_uuid' interface is deprecated in favour
+        of the 'node' interface
+
+        |  |  |
+        | --- | --- |
+        | param node: | UUID or name of a node, to get only ports for that node. |
+        | param node_uuid: | |
+        |  | UUID of a node, to get only ports for that node. |
+        | param address: | MAC address of a port, to get the port which has this MAC address. |
+        | param portgroup: | |
+        |  | UUID or name of a portgroup, to get only ports for that portgroup. |
+        | param shard: | comma separated list of shards, to only get ports associated with nodes in those shards. |
+        | param marker: | pagination marker for large data sets. |
+        | param limit: | maximum number of resources to return in a single result. This value cannot be larger than the value of max_limit in the [api] section of the ironic configuration, or only max_limit resources will be returned. |
+        | param sort_key: | column to sort results by. Default: id. |
+        | param sort_dir: | direction to sort. "asc" or "desc". Default: asc. |
+        | param description_contains: | |
+        |  | Optional string value to get only ports with description field contains matching value. |
+        | param conductor_groups: | |
+        |  | conductor groups, to filter the request by. |
+        | raises: | NotAcceptable, HTTPNotFound |
+      operationId: ports/detail:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - ports
+  /v1/ports/{port_id}:
+    delete:
+      description: |-
+        Delete a port.
+
+        | param port_uuid: | |
+        | --- | --- |
+        |  | UUID of a port. |
+        | raises: | MalformedRequestURI, HTTPNotFound |
+      operationId: ports/port_id:delete
+      responses:
+        '204':
+          description: Ok
+      tags:
+        - ports
+    get:
+      description: |-
+        Retrieve information about the given port.
+
+        | param port_ident: | |
+        | --- | --- |
+        |  | UUID or name of a port. |
+        | param fields: | Optional, a list with a specified set of fields of the resource to be returned. |
+        | raises: | NotAcceptable, HTTPNotFound |
+      operationId: ports/port_id:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - ports
+    parameters:
+      - $ref: '#/components/parameters/ports_port_id'
+    patch:
+      description: |-
+        Update an existing port.
+
+        | param port_ident: | |
+        | --- | --- |
+        |  | UUID or name of a port. |
+        | param patch: | a json PATCH document to apply to this port. |
+        | raises: | NotAcceptable, HTTPNotFound |
+      operationId: ports/port_id:patch
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - ports
+  /v1/runbooks:
+    get:
+      description: |-
+        Retrieve a list of runbooks.
+
+        |  |  |
+        | --- | --- |
+        | param marker: | pagination marker for large data sets. |
+        | param limit: | maximum number of resources to return in a single result. This value cannot be larger than the value of max_limit in the [api] section of the ironic configuration, or only max_limit resources will be returned. |
+        | param project: | Optional string value that set the project whose runbooks are to be returned. |
+        | param sort_key: | column to sort results by. Default: id. |
+        | param sort_dir: | direction to sort. "asc" or "desc". Default: asc. |
+        | param fields: | Optional, a list with a specified set of fields of the resource to be returned. |
+        | param detail: | Optional, boolean to indicate whether retrieve a list of runbooks with detail. |
+      operationId: runbooks:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - runbooks
+    post:
+      description: |-
+        Create a new runbook.
+
+        |  |  |
+        | --- | --- |
+        | param runbook: | a runbook within the request body. |
+      operationId: runbooks:post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RunbooksCreateRequest'
+      responses:
+        '201':
+          description: Ok
+      tags:
+        - runbooks
+  /v1/runbooks/{runbook_id}:
+    delete:
+      description: |-
+        Delete a runbook.
+
+        | param runbook_ident: | |
+        | --- | --- |
+        |  | UUID or logical name of a runbook. |
+      operationId: runbooks/runbook_id:delete
+      responses:
+        '204':
+          description: Ok
+      tags:
+        - runbooks
+    get:
+      description: |-
+        Retrieve information about the given runbook.
+
+        | param runbook_ident: | |
+        | --- | --- |
+        |  | UUID or logical name of a runbook. |
+        | param fields: | Optional, a list with a specified set of fields of the resource to be returned. |
+      operationId: runbooks/runbook_id:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - runbooks
+    parameters:
+      - $ref: '#/components/parameters/runbooks_runbook_id'
+    patch:
+      description: |-
+        Update an existing runbook.
+
+        | param runbook_ident: | |
+        | --- | --- |
+        |  | UUID or logical name of a runbook. |
+        | param patch: | a json PATCH document to apply to this runbook. |
+      operationId: runbooks/runbook_id:patch
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - runbooks
+  /v1/shards:
+    get:
+      description: |-
+        Retrieve a list of shards.
+
+        |  |  |
+        | --- | --- |
+        | returns: | A list of shards. |
+      operationId: shards:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - shards
+  /v1/shards/{shard_id}:
+    get:
+      description: |-
+        Explicitly do not support getting one.
+      operationId: shards/shard_id:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - shards
+    parameters:
+      - $ref: '#/components/parameters/shards_shard_id'
+  /v1/volume:
+    get:
+      operationId: volume:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - volume
+  /v1/volume/connectors:
+    get:
+      description: |-
+        Retrieve a list of volume connectors.
+
+        |  |  |
+        | --- | --- |
+        | param node: | UUID or name of a node, to get only volume connectors for that node. |
+        | param marker: | pagination marker for large data sets. |
+        | param limit: | maximum number of resources to return in a single result. This value cannot be larger than the value of max_limit in the [api] section of the ironic configuration, or only max_limit resources will be returned. |
+        | param sort_key: | column to sort results by. Default: id. |
+        | param sort_dir: | direction to sort. "asc" or "desc". Default: "asc". |
+        | param fields: | Optional, a list with a specified set of fields of the resource to be returned. |
+        | param detail: | Optional, whether to retrieve with detail. |
+        | returns: | a list of volume connectors, or an empty list if no volume connector is found. |
+        | raises: | InvalidParameterValue if sort_key does not exist |
+        | raises: | InvalidParameterValue if sort key is invalid for sorting. |
+        | raises: | InvalidParameterValue if both fields and detail are specified. |
+      operationId: volume/connectors:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - volume
+    post:
+      description: |-
+        Create a new volume connector.
+
+        | param connector: | |
+        | --- | --- |
+        |  | a volume connector within the request body. |
+        | returns: | API-serializable volume connector object. |
+        | raises: | MalformedRequestURI if accessed with specifying a parent node. |
+        | raises: | VolumeConnectorTypeAndIdAlreadyExists if a volume connector already exists with the same type and connector_id |
+        | raises: | VolumeConnectorAlreadyExists if a volume connector with the same UUID already exists |
+      operationId: volume/connectors:post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VolumeConnectorsPost'
+      responses:
+        '201':
+          description: Ok
+      tags:
+        - volume
+  /v1/volume/connectors/{connector_id}:
+    delete:
+      description: |-
+        Delete a volume connector.
+
+        | param connector_uuid: | |
+        | --- | --- |
+        |  | UUID of a volume connector. |
+        | raises: | MalformedRequestURI if accessed with specifying a parent node. |
+        | raises: | NodeLocked if node is locked by another conductor |
+        | raises: | NodeNotFound if the node associated with the connector does not exist |
+        | raises: | VolumeConnectorNotFound if the volume connector cannot be found |
+        | raises: | InvalidStateRequested If a node associated with the volume connector is not powered off. |
+      operationId: volume/connectors/connector_id:delete
+      responses:
+        '204':
+          description: Ok
+      tags:
+        - volume
+    get:
+      description: |-
+        Retrieve information about the given volume connector.
+
+        | param connector_uuid: | |
+        | --- | --- |
+        |  | UUID of a volume connector. |
+        | param fields: | Optional, a list with a specified set of fields of the resource to be returned. |
+        | returns: | API-serializable volume connector object. |
+        | raises: | MalformedRequestURI if accessed with specifying a parent node. |
+        | raises: | VolumeConnectorNotFound if no volume connector exists with the specified UUID. |
+      operationId: volume/connectors/connector_id:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - volume
+    parameters:
+      - $ref: '#/components/parameters/volume_connectors_connector_id'
+    patch:
+      description: |-
+        Update an existing volume connector.
+
+        | param connector_uuid: | |
+        | --- | --- |
+        |  | UUID of a volume connector. |
+        | param patch: | a json PATCH document to apply to this volume connector. |
+        | returns: | API-serializable volume connector object. |
+        | raises: | MalformedRequestURI if accessed with specifying a parent node. |
+        | raises: | PatchError if a given patch can not be applied. |
+        | raises: | VolumeConnectorNotFound if no volume connector exists with the specified UUID. |
+        | raises: | InvalidParameterValue if the volume connector's UUID is being changed |
+        | raises: | NodeLocked if node is locked by another conductor |
+        | raises: | NodeNotFound if the node associated with the connector does not exist |
+        | raises: | VolumeConnectorTypeAndIdAlreadyExists if another connector already exists with the same values for type and connector_id fields |
+        | raises: | InvalidUUID if invalid node UUID is passed in the patch. |
+        | raises: | InvalidStateRequested If a node associated with the volume connector is not powered off. |
+      operationId: volume/connectors/connector_id:patch
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - volume
+  /v1/volume/targets:
+    get:
+      description: |-
+        Retrieve a list of volume targets.
+
+        |  |  |
+        | --- | --- |
+        | param node: | UUID or name of a node, to get only volume targets for that node. |
+        | param marker: | pagination marker for large data sets. |
+        | param limit: | maximum number of resources to return in a single result. This value cannot be larger than the value of max_limit in the [api] section of the ironic configuration, or only max_limit resources will be returned. |
+        | param sort_key: | column to sort results by. Default: id. |
+        | param sort_dir: | direction to sort. "asc" or "desc". Default: "asc". |
+        | param fields: | Optional, a list with a specified set of fields of the resource to be returned. |
+        | param detail: | Optional, whether to retrieve with detail. |
+        | param project: | Optional, an associated node project (owner, or lessee) to filter the query upon. |
+        | returns: | a list of volume targets, or an empty list if no volume target is found. |
+        | raises: | InvalidParameterValue if sort_key does not exist |
+        | raises: | InvalidParameterValue if sort key is invalid for sorting. |
+        | raises: | InvalidParameterValue if both fields and detail are specified. |
+      operationId: volume/targets:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - volume
+    post:
+      description: |-
+        Create a new volume target.
+
+        |  |  |
+        | --- | --- |
+        | param target: | a volume target within the request body. |
+        | returns: | API-serializable volume target object. |
+        | raises: | MalformedRequestURI if accessed with specifying a parent node. |
+        | raises: | VolumeTargetBootIndexAlreadyExists if a volume target already exists with the same node ID and boot index |
+        | raises: | VolumeTargetAlreadyExists if a volume target with the same UUID exists |
+      operationId: volume/targets:post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VolumeTargetsPost'
+      responses:
+        '201':
+          description: Ok
+      tags:
+        - volume
+  /v1/volume/targets/{target_id}:
+    delete:
+      description: |-
+        Delete a volume target.
+
+        | param target_uuid: | |
+        | --- | --- |
+        |  | UUID of a volume target. |
+        | raises: | MalformedRequestURI if accessed with specifying a parent node. |
+        | raises: | NodeLocked if node is locked by another conductor |
+        | raises: | NodeNotFound if the node associated with the target does not exist |
+        | raises: | VolumeTargetNotFound if the volume target cannot be found |
+        | raises: | InvalidStateRequested If a node associated with the volume target is not powered off. |
+      operationId: volume/targets/target_id:delete
+      responses:
+        '204':
+          description: Ok
+      tags:
+        - volume
+    get:
+      description: |-
+        Retrieve information about the given volume target.
+
+        | param target_uuid: | |
+        | --- | --- |
+        |  | UUID of a volume target. |
+        | param fields: | Optional, a list with a specified set of fields of the resource to be returned. |
+        | returns: | API-serializable volume target object. |
+        | raises: | MalformedRequestURI if accessed with specifying a parent node. |
+        | raises: | VolumeTargetNotFound if no volume target with this UUID exists |
+      operationId: volume/targets/target_id:get
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - volume
+    parameters:
+      - $ref: '#/components/parameters/volume_targets_target_id'
+    patch:
+      description: |-
+        Update an existing volume target.
+
+        | param target_uuid: | |
+        | --- | --- |
+        |  | UUID of a volume target. |
+        | param patch: | a json PATCH document to apply to this volume target. |
+        | returns: | API-serializable volume target object. |
+        | raises: | MalformedRequestURI if accessed with specifying a parent node. |
+        | raises: | PatchError if a given patch can not be applied. |
+        | raises: | InvalidParameterValue if the volume target's UUID is being changed |
+        | raises: | NodeLocked if the node is already locked |
+        | raises: | NodeNotFound if the node associated with the volume target does not exist |
+        | raises: | VolumeTargetNotFound if the volume target cannot be found |
+        | raises: | VolumeTargetBootIndexAlreadyExists if a volume target already exists with the same node ID and boot index values |
+        | raises: | InvalidUUID if invalid node UUID is passed in the patch. |
+        | raises: | InvalidStateRequested If a node associated with the volume target is not powered off. |
+      operationId: volume/targets/target_id:patch
+      responses:
+        '200':
+          description: Ok
+      tags:
+        - volume
+components:
+  parameters:
+    allocations_allocation_id:
+      description: allocation_id parameter for /v1/allocations/{allocation_id} 
+        API
+      in: path
+      name: allocation_id
+      required: true
+      schema:
+        type: string
+    chassis_chassis_id:
+      description: chassis_id parameter for /v1/chassis/{chassis_id} API
+      in: path
+      name: chassis_id
+      required: true
+      schema:
+        type: string
+    conductors_conductor_id:
+      description: conductor_id parameter for /v1/conductors/{conductor_id} API
+      in: path
+      name: conductor_id
+      required: true
+      schema:
+        type: string
+    deploy_templates_deploy_template_id:
+      description: deploy_template_id parameter for 
+        /v1/deploy_templates/{deploy_template_id} API
+      in: path
+      name: deploy_template_id
+      required: true
+      schema:
+        type: string
+    drivers_driver_id:
+      description: driver_id parameter for /v1/drivers/{driver_id} API
+      in: path
+      name: driver_id
+      required: true
+      schema:
+        type: string
+    inspection_rules_inspection_rule_id:
+      description: inspection_rule_id parameter for 
+        /v1/inspection_rules/{inspection_rule_id} API
+      in: path
+      name: inspection_rule_id
+      required: true
+      schema:
+        type: string
+    nodes_allocation_allocation_id:
+      description: allocation_id parameter for 
+        /v1/nodes/{node_id}/allocation/{allocation_id} API
+      in: path
+      name: allocation_id
+      required: true
+      schema:
+        type: string
+    nodes_allocation_node_id:
+      description: node_id parameter for /v1/nodes/{node_id}/allocation API
+      in: path
+      name: node_id
+      required: true
+      schema:
+        type: string
+    nodes_bios_bios_id:
+      description: bios_id parameter for /v1/nodes/{node_id}/bios/{bios_id} API
+      in: path
+      name: bios_id
+      required: true
+      schema:
+        type: string
+    nodes_bios_node_id:
+      description: node_id parameter for /v1/nodes/{node_id}/bios/{bios_id} API
+      in: path
+      name: node_id
+      required: true
+      schema:
+        type: string
+    nodes_children_node_id:
+      description: node_id parameter for /v1/nodes/{node_id}/children API
+      in: path
+      name: node_id
+      required: true
+      schema:
+        type: string
+    nodes_firmware_node_id:
+      description: node_id parameter for /v1/nodes/{node_id}/firmware API
+      in: path
+      name: node_id
+      required: true
+      schema:
+        type: string
+    nodes_history_history_id:
+      description: history_id parameter for 
+        /v1/nodes/{node_id}/history/{history_id} API
+      in: path
+      name: history_id
+      required: true
+      schema:
+        type: string
+    nodes_history_node_id:
+      description: node_id parameter for 
+        /v1/nodes/{node_id}/history/{history_id} API
+      in: path
+      name: node_id
+      required: true
+      schema:
+        type: string
+    nodes_inventory_node_id:
+      description: node_id parameter for /v1/nodes/{node_id}/inventory API
+      in: path
+      name: node_id
+      required: true
+      schema:
+        type: string
+    nodes_node_id:
+      description: node_id parameter for /v1/nodes/{node_id} API
+      in: path
+      name: node_id
+      required: true
+      schema:
+        type: string
+    nodes_portgroups_detail_node_id:
+      description: node_id parameter for /v1/nodes/{node_id}/portgroups/detail 
+        API
+      in: path
+      name: node_id
+      required: true
+      schema:
+        type: string
+    nodes_portgroups_node_id:
+      description: node_id parameter for /v1/nodes/{node_id}/portgroups API
+      in: path
+      name: node_id
+      required: true
+      schema:
+        type: string
+    nodes_portgroups_portgroup_id:
+      description: portgroup_id parameter for 
+        /v1/nodes/{node_id}/portgroups/{portgroup_id} API
+      in: path
+      name: portgroup_id
+      required: true
+      schema:
+        type: string
+    nodes_portgroups_ports_detail_node_id:
+      description: node_id parameter for 
+        /v1/nodes/{node_id}/portgroups/{portgroup_id}/ports/detail API
+      in: path
+      name: node_id
+      required: true
+      schema:
+        type: string
+    nodes_portgroups_ports_detail_portgroup_id:
+      description: portgroup_id parameter for 
+        /v1/nodes/{node_id}/portgroups/{portgroup_id}/ports/detail API
+      in: path
+      name: portgroup_id
+      required: true
+      schema:
+        type: string
+    nodes_portgroups_ports_node_id:
+      description: node_id parameter for 
+        /v1/nodes/{node_id}/portgroups/{portgroup_id}/ports API
+      in: path
+      name: node_id
+      required: true
+      schema:
+        type: string
+    nodes_portgroups_ports_port_id:
+      description: port_id parameter for 
+        /v1/nodes/{node_id}/portgroups/{portgroup_id}/ports/{port_id} API
+      in: path
+      name: port_id
+      required: true
+      schema:
+        type: string
+    nodes_portgroups_ports_portgroup_id:
+      description: portgroup_id parameter for 
+        /v1/nodes/{node_id}/portgroups/{portgroup_id}/ports API
+      in: path
+      name: portgroup_id
+      required: true
+      schema:
+        type: string
+    nodes_ports_detail_node_id:
+      description: node_id parameter for /v1/nodes/{node_id}/ports/detail API
+      in: path
+      name: node_id
+      required: true
+      schema:
+        type: string
+    nodes_ports_node_id:
+      description: node_id parameter for /v1/nodes/{node_id}/ports API
+      in: path
+      name: node_id
+      required: true
+      schema:
+        type: string
+    nodes_ports_port_id:
+      description: port_id parameter for /v1/nodes/{node_id}/ports/{port_id} API
+      in: path
+      name: port_id
+      required: true
+      schema:
+        type: string
+    nodes_traits_node_id:
+      description: node_id parameter for /v1/nodes/{node_id}/traits/{trait_id} 
+        API
+      in: path
+      name: node_id
+      required: true
+      schema:
+        type: string
+    nodes_traits_trait_id:
+      description: trait_id parameter for /v1/nodes/{node_id}/traits/{trait_id} 
+        API
+      in: path
+      name: trait_id
+      required: true
+      schema:
+        type: string
+    nodes_vifs_node_id:
+      description: node_id parameter for /v1/nodes/{node_id}/vifs API
+      in: path
+      name: node_id
+      required: true
+      schema:
+        type: string
+    nodes_vifs_vif_id:
+      description: vif_id parameter for /v1/nodes/{node_id}/vifs/{vif_id} API
+      in: path
+      name: vif_id
+      required: true
+      schema:
+        type: string
+    nodes_vmedia_node_id:
+      description: node_id parameter for /v1/nodes/{node_id}/vmedia API
+      in: path
+      name: node_id
+      required: true
+      schema:
+        type: string
+    nodes_vmedia_vmedia_id:
+      description: vmedia_id parameter for 
+        /v1/nodes/{node_id}/vmedia/{vmedia_id} API
+      in: path
+      name: vmedia_id
+      required: true
+      schema:
+        type: string
+    nodes_volume_connectors_connector_id:
+      description: connector_id parameter for 
+        /v1/nodes/{node_id}/volume/connectors/{connector_id} API
+      in: path
+      name: connector_id
+      required: true
+      schema:
+        type: string
+    nodes_volume_connectors_node_id:
+      description: node_id parameter for /v1/nodes/{node_id}/volume/connectors 
+        API
+      in: path
+      name: node_id
+      required: true
+      schema:
+        type: string
+    nodes_volume_node_id:
+      description: node_id parameter for /v1/nodes/{node_id}/volume API
+      in: path
+      name: node_id
+      required: true
+      schema:
+        type: string
+    nodes_volume_targets_node_id:
+      description: node_id parameter for /v1/nodes/{node_id}/volume/targets API
+      in: path
+      name: node_id
+      required: true
+      schema:
+        type: string
+    nodes_volume_targets_target_id:
+      description: target_id parameter for 
+        /v1/nodes/{node_id}/volume/targets/{target_id} API
+      in: path
+      name: target_id
+      required: true
+      schema:
+        type: string
+    portgroups_portgroup_id:
+      description: portgroup_id parameter for /v1/portgroups/{portgroup_id} API
+      in: path
+      name: portgroup_id
+      required: true
+      schema:
+        type: string
+    portgroups_ports_detail_portgroup_id:
+      description: portgroup_id parameter for 
+        /v1/portgroups/{portgroup_id}/ports/detail API
+      in: path
+      name: portgroup_id
+      required: true
+      schema:
+        type: string
+    portgroups_ports_port_id:
+      description: port_id parameter for 
+        /v1/portgroups/{portgroup_id}/ports/{port_id} API
+      in: path
+      name: port_id
+      required: true
+      schema:
+        type: string
+    portgroups_ports_portgroup_id:
+      description: portgroup_id parameter for 
+        /v1/portgroups/{portgroup_id}/ports API
+      in: path
+      name: portgroup_id
+      required: true
+      schema:
+        type: string
+    ports_port_id:
+      description: port_id parameter for /v1/ports/{port_id} API
+      in: path
+      name: port_id
+      required: true
+      schema:
+        type: string
+    runbooks_runbook_id:
+      description: runbook_id parameter for /v1/runbooks/{runbook_id} API
+      in: path
+      name: runbook_id
+      required: true
+      schema:
+        type: string
+    shards_shard_id:
+      description: shard_id parameter for /v1/shards/{shard_id} API
+      in: path
+      name: shard_id
+      required: true
+      schema:
+        type: string
+    volume_connectors_connector_id:
+      description: connector_id parameter for 
+        /v1/volume/connectors/{connector_id} API
+      in: path
+      name: connector_id
+      required: true
+      schema:
+        type: string
+    volume_targets_target_id:
+      description: target_id parameter for /v1/volume/targets/{target_id} API
+      in: path
+      name: target_id
+      required: true
+      schema:
+        type: string
+  schemas:
+    AllocationUpdateRequest:
+      description: Request of the allocations/allocation_id:patch operation
+      type: object
+      x-openstack:
+        action-name: update
+    AllocationsCreateRequest:
+      description: Request of the allocations:post operation
+      type: object
+      x-openstack:
+        action-name: create
+    ChassisPost:
+      additionalProperties: false
+      properties:
+        description:
+          maxLength: 255
+          type:
+            - 'null'
+            - string
+        extra:
+          type:
+            - 'null'
+            - object
+        uuid:
+          type:
+            - 'null'
+            - string
+      type: object
+    Deploy_TemplatesPost:
+      additionalProperties: false
+      properties:
+        description:
+          maxLength: 255
+          type:
+            - 'null'
+            - string
+        extra:
+          type:
+            - 'null'
+            - object
+        name:
+          anyOf:
+            - enum:
+                - COMPUTE_ACCELERATORS
+                - COMPUTE_ADDRESS_SPACE_EMULATED
+                - COMPUTE_ADDRESS_SPACE_PASSTHROUGH
+                - COMPUTE_ARCH_AARCH64
+                - COMPUTE_ARCH_MIPSEL
+                - COMPUTE_ARCH_PPC64LE
+                - COMPUTE_ARCH_RISCV64
+                - COMPUTE_ARCH_S390X
+                - COMPUTE_ARCH_X86_64
+                - COMPUTE_CONFIG_DRIVE_REGENERATION
+                - COMPUTE_DEVICE_TAGGING
+                - COMPUTE_EPHEMERAL_ENCRYPTION
+                - COMPUTE_EPHEMERAL_ENCRYPTION_LUKS
+                - COMPUTE_EPHEMERAL_ENCRYPTION_LUKSV2
+                - COMPUTE_EPHEMERAL_ENCRYPTION_PLAIN
+                - COMPUTE_FIRMWARE_BIOS
+                - COMPUTE_FIRMWARE_UEFI
+                - COMPUTE_GRAPHICS_MODEL_BOCHS
+                - COMPUTE_GRAPHICS_MODEL_CIRRUS
+                - COMPUTE_GRAPHICS_MODEL_GOP
+                - COMPUTE_GRAPHICS_MODEL_NONE
+                - COMPUTE_GRAPHICS_MODEL_QXL
+                - COMPUTE_GRAPHICS_MODEL_VGA
+                - COMPUTE_GRAPHICS_MODEL_VIRTIO
+                - COMPUTE_GRAPHICS_MODEL_VMVGA
+                - COMPUTE_GRAPHICS_MODEL_XEN
+                - COMPUTE_IMAGE_TYPE_AKI
+                - COMPUTE_IMAGE_TYPE_AMI
+                - COMPUTE_IMAGE_TYPE_ARI
+                - COMPUTE_IMAGE_TYPE_ISO
+                - COMPUTE_IMAGE_TYPE_PLOOP
+                - COMPUTE_IMAGE_TYPE_QCOW2
+                - COMPUTE_IMAGE_TYPE_RAW
+                - COMPUTE_IMAGE_TYPE_VDI
+                - COMPUTE_IMAGE_TYPE_VHD
+                - COMPUTE_IMAGE_TYPE_VHDX
+                - COMPUTE_IMAGE_TYPE_VMDK
+                - COMPUTE_MANAGED_PCI_DEVICE
+                - COMPUTE_MEM_BACKING_FILE
+                - COMPUTE_MIGRATE_AUTO_CONVERGE
+                - COMPUTE_MIGRATE_POST_COPY
+                - COMPUTE_NET_ATTACH_INTERFACE
+                - COMPUTE_NET_ATTACH_INTERFACE_WITH_TAG
+                - COMPUTE_NET_VIF_MODEL_E1000
+                - COMPUTE_NET_VIF_MODEL_E1000E
+                - COMPUTE_NET_VIF_MODEL_IGB
+                - COMPUTE_NET_VIF_MODEL_LAN9118
+                - COMPUTE_NET_VIF_MODEL_NE2K_PCI
+                - COMPUTE_NET_VIF_MODEL_NETFRONT
+                - COMPUTE_NET_VIF_MODEL_PCNET
+                - COMPUTE_NET_VIF_MODEL_RTL8139
+                - COMPUTE_NET_VIF_MODEL_SPAPR_VLAN
+                - COMPUTE_NET_VIF_MODEL_SRIOV
+                - COMPUTE_NET_VIF_MODEL_VIRTIO
+                - COMPUTE_NET_VIF_MODEL_VMXNET
+                - COMPUTE_NET_VIF_MODEL_VMXNET3
+                - COMPUTE_NET_VIRTIO_PACKED
+                - COMPUTE_NODE
+                - COMPUTE_REMOTE_MANAGED_PORTS
+                - COMPUTE_RESCUE_BFV
+                - COMPUTE_SAME_HOST_COLD_MIGRATE
+                - COMPUTE_SECURITY_STATELESS_FIRMWARE
+                - COMPUTE_SECURITY_TPM_1_2
+                - COMPUTE_SECURITY_TPM_2_0
+                - COMPUTE_SECURITY_TPM_CRB
+                - COMPUTE_SECURITY_TPM_SECRET_SECURITY_DEPLOYMENT
+                - COMPUTE_SECURITY_TPM_SECRET_SECURITY_HOST
+                - COMPUTE_SECURITY_TPM_SECRET_SECURITY_USER
+                - COMPUTE_SECURITY_TPM_TIS
+                - COMPUTE_SECURITY_UEFI_SECURE_BOOT
+                - COMPUTE_SHARE_LOCAL_FS
+                - COMPUTE_SOCKET_PCI_NUMA_AFFINITY
+                - COMPUTE_SOUND_MODEL_AC97
+                - COMPUTE_SOUND_MODEL_ES1370
+                - COMPUTE_SOUND_MODEL_ICH6
+                - COMPUTE_SOUND_MODEL_ICH9
+                - COMPUTE_SOUND_MODEL_PCSPK
+                - COMPUTE_SOUND_MODEL_SB16
+                - COMPUTE_SOUND_MODEL_USB
+                - COMPUTE_SOUND_MODEL_VIRTIO
+                - COMPUTE_STATUS_DISABLED
+                - COMPUTE_STORAGE_BUS_FDC
+                - COMPUTE_STORAGE_BUS_IDE
+                - COMPUTE_STORAGE_BUS_LXC
+                - COMPUTE_STORAGE_BUS_SATA
+                - COMPUTE_STORAGE_BUS_SCSI
+                - COMPUTE_STORAGE_BUS_UML
+                - COMPUTE_STORAGE_BUS_USB
+                - COMPUTE_STORAGE_BUS_VIRTIO
+                - COMPUTE_STORAGE_BUS_XEN
+                - COMPUTE_STORAGE_VIRTIO_FS
+                - COMPUTE_TRUSTED_CERTS
+                - COMPUTE_USB_MODEL_NEC_XHCI
+                - COMPUTE_USB_MODEL_QEMU_XHCI
+                - COMPUTE_VIOMMU_MODEL_AUTO
+                - COMPUTE_VIOMMU_MODEL_INTEL
+                - COMPUTE_VIOMMU_MODEL_SMMUV3
+                - COMPUTE_VIOMMU_MODEL_VIRTIO
+                - COMPUTE_VOLUME_ATTACH
+                - COMPUTE_VOLUME_ATTACH_WITH_TAG
+                - COMPUTE_VOLUME_EXTEND
+                - COMPUTE_VOLUME_MULTI_ATTACH
+                - HW_ARCH_AARCH64
+                - HW_ARCH_ALPHA
+                - HW_ARCH_ARMV6
+                - HW_ARCH_ARMV7
+                - HW_ARCH_ARMV7B
+                - HW_ARCH_CRIS
+                - HW_ARCH_I686
+                - HW_ARCH_IA64
+                - HW_ARCH_LM32
+                - HW_ARCH_M68K
+                - HW_ARCH_MICROBLAZE
+                - HW_ARCH_MICROBLAZEEL
+                - HW_ARCH_MIPS
+                - HW_ARCH_MIPS64
+                - HW_ARCH_MIPS64EL
+                - HW_ARCH_MIPSEL
+                - HW_ARCH_OPENRISC
+                - HW_ARCH_PARISC
+                - HW_ARCH_PARISC64
+                - HW_ARCH_PPC
+                - HW_ARCH_PPC64
+                - HW_ARCH_PPC64LE
+                - HW_ARCH_PPCEMB
+                - HW_ARCH_PPCLE
+                - HW_ARCH_S390
+                - HW_ARCH_S390X
+                - HW_ARCH_SH4
+                - HW_ARCH_SH4EB
+                - HW_ARCH_SPARC
+                - HW_ARCH_SPARC64
+                - HW_ARCH_UNICORE32
+                - HW_ARCH_X86_64
+                - HW_ARCH_XTENSA
+                - HW_ARCH_XTENSAEB
+                - HW_CPU_AARCH64_AES
+                - HW_CPU_AARCH64_ASIMD
+                - HW_CPU_AARCH64_ASIMDDP
+                - HW_CPU_AARCH64_ASIMDHP
+                - HW_CPU_AARCH64_ASIMDRDM
+                - HW_CPU_AARCH64_ATOMICS
+                - HW_CPU_AARCH64_CPUID
+                - HW_CPU_AARCH64_CRC32
+                - HW_CPU_AARCH64_DCPOP
+                - HW_CPU_AARCH64_EVTSTRM
+                - HW_CPU_AARCH64_FCMA
+                - HW_CPU_AARCH64_FP
+                - HW_CPU_AARCH64_FPHP
+                - HW_CPU_AARCH64_JSCVT
+                - HW_CPU_AARCH64_LRCPC
+                - HW_CPU_AARCH64_PMULL
+                - HW_CPU_AARCH64_SHA1
+                - HW_CPU_AARCH64_SHA2
+                - HW_CPU_AARCH64_SHA3
+                - HW_CPU_AARCH64_SHA512
+                - HW_CPU_AARCH64_SM3
+                - HW_CPU_AARCH64_SM4
+                - HW_CPU_AARCH64_SVE
+                - HW_CPU_AMD_SEV
+                - HW_CPU_HYPERTHREADING
+                - HW_CPU_PPC64LE_POWER8
+                - HW_CPU_PPC64LE_POWER9
+                - HW_CPU_X86_3DNOW
+                - HW_CPU_X86_ABM
+                - HW_CPU_X86_AESNI
+                - HW_CPU_X86_AMD_IBPB
+                - HW_CPU_X86_AMD_NO_SSB
+                - HW_CPU_X86_AMD_SEV
+                - HW_CPU_X86_AMD_SEV_ES
+                - HW_CPU_X86_AMD_SEV_SNP
+                - HW_CPU_X86_AMD_SSBD
+                - HW_CPU_X86_AMD_SVM
+                - HW_CPU_X86_AMD_VIRT_SSBD
+                - HW_CPU_X86_AMXBF16
+                - HW_CPU_X86_AMXINT8
+                - HW_CPU_X86_AMXTILE
+                - HW_CPU_X86_ASF
+                - HW_CPU_X86_AVX
+                - HW_CPU_X86_AVX2
+                - HW_CPU_X86_AVX512BITALG
+                - HW_CPU_X86_AVX512BW
+                - HW_CPU_X86_AVX512CD
+                - HW_CPU_X86_AVX512DQ
+                - HW_CPU_X86_AVX512ER
+                - HW_CPU_X86_AVX512F
+                - HW_CPU_X86_AVX512GFNI
+                - HW_CPU_X86_AVX512IFMA
+                - HW_CPU_X86_AVX512PF
+                - HW_CPU_X86_AVX512VAES
+                - HW_CPU_X86_AVX512VBMI
+                - HW_CPU_X86_AVX512VBMI2
+                - HW_CPU_X86_AVX512VL
+                - HW_CPU_X86_AVX512VNNI
+                - HW_CPU_X86_AVX512VPCLMULQDQ
+                - HW_CPU_X86_AVX512VPOPCNTDQ
+                - HW_CPU_X86_BMI
+                - HW_CPU_X86_BMI2
+                - HW_CPU_X86_CLMUL
+                - HW_CPU_X86_F16C
+                - HW_CPU_X86_FMA3
+                - HW_CPU_X86_FMA4
+                - HW_CPU_X86_INTEL_MD_CLEAR
+                - HW_CPU_X86_INTEL_PCID
+                - HW_CPU_X86_INTEL_SPEC_CTRL
+                - HW_CPU_X86_INTEL_SSBD
+                - HW_CPU_X86_INTEL_TDX
+                - HW_CPU_X86_INTEL_VMX
+                - HW_CPU_X86_MMX
+                - HW_CPU_X86_MPX
+                - HW_CPU_X86_PDPE1GB
+                - HW_CPU_X86_SGX
+                - HW_CPU_X86_SHA
+                - HW_CPU_X86_SSE
+                - HW_CPU_X86_SSE2
+                - HW_CPU_X86_SSE3
+                - HW_CPU_X86_SSE41
+                - HW_CPU_X86_SSE42
+                - HW_CPU_X86_SSE4A
+                - HW_CPU_X86_SSSE3
+                - HW_CPU_X86_STIBP
+                - HW_CPU_X86_SVM
+                - HW_CPU_X86_TBM
+                - HW_CPU_X86_TSX
+                - HW_CPU_X86_VMX
+                - HW_CPU_X86_XOP
+                - HW_GPU_API_DIRECT2D
+                - HW_GPU_API_DIRECT3D_V10_0
+                - HW_GPU_API_DIRECT3D_V10_1
+                - HW_GPU_API_DIRECT3D_V11_0
+                - HW_GPU_API_DIRECT3D_V11_1
+                - HW_GPU_API_DIRECT3D_V11_2
+                - HW_GPU_API_DIRECT3D_V11_3
+                - HW_GPU_API_DIRECT3D_V12_0
+                - HW_GPU_API_DIRECT3D_V6_0
+                - HW_GPU_API_DIRECT3D_V7_0
+                - HW_GPU_API_DIRECT3D_V8_0
+                - HW_GPU_API_DIRECT3D_V8_1
+                - HW_GPU_API_DIRECT3D_V9_0
+                - HW_GPU_API_DIRECT3D_V9_0B
+                - HW_GPU_API_DIRECT3D_V9_0C
+                - HW_GPU_API_DIRECT3D_V9_0L
+                - HW_GPU_API_DIRECTX_V10
+                - HW_GPU_API_DIRECTX_V11
+                - HW_GPU_API_DIRECTX_V12
+                - HW_GPU_API_DXVA
+                - HW_GPU_API_OPENCL_V1_0
+                - HW_GPU_API_OPENCL_V1_1
+                - HW_GPU_API_OPENCL_V1_2
+                - HW_GPU_API_OPENCL_V2_0
+                - HW_GPU_API_OPENCL_V2_1
+                - HW_GPU_API_OPENCL_V2_2
+                - HW_GPU_API_OPENGL_V1_1
+                - HW_GPU_API_OPENGL_V1_2
+                - HW_GPU_API_OPENGL_V1_3
+                - HW_GPU_API_OPENGL_V1_4
+                - HW_GPU_API_OPENGL_V1_5
+                - HW_GPU_API_OPENGL_V2_0
+                - HW_GPU_API_OPENGL_V2_1
+                - HW_GPU_API_OPENGL_V3_0
+                - HW_GPU_API_OPENGL_V3_1
+                - HW_GPU_API_OPENGL_V3_2
+                - HW_GPU_API_OPENGL_V3_3
+                - HW_GPU_API_OPENGL_V4_0
+                - HW_GPU_API_OPENGL_V4_1
+                - HW_GPU_API_OPENGL_V4_2
+                - HW_GPU_API_OPENGL_V4_3
+                - HW_GPU_API_OPENGL_V4_4
+                - HW_GPU_API_OPENGL_V4_5
+                - HW_GPU_API_VULKAN
+                - HW_GPU_CUDA_COMPUTE_CAPABILITY_V1_0
+                - HW_GPU_CUDA_COMPUTE_CAPABILITY_V1_1
+                - HW_GPU_CUDA_COMPUTE_CAPABILITY_V1_2
+                - HW_GPU_CUDA_COMPUTE_CAPABILITY_V1_3
+                - HW_GPU_CUDA_COMPUTE_CAPABILITY_V2_0
+                - HW_GPU_CUDA_COMPUTE_CAPABILITY_V2_1
+                - HW_GPU_CUDA_COMPUTE_CAPABILITY_V3_0
+                - HW_GPU_CUDA_COMPUTE_CAPABILITY_V3_2
+                - HW_GPU_CUDA_COMPUTE_CAPABILITY_V3_5
+                - HW_GPU_CUDA_COMPUTE_CAPABILITY_V3_7
+                - HW_GPU_CUDA_COMPUTE_CAPABILITY_V5_0
+                - HW_GPU_CUDA_COMPUTE_CAPABILITY_V5_2
+                - HW_GPU_CUDA_COMPUTE_CAPABILITY_V5_3
+                - HW_GPU_CUDA_COMPUTE_CAPABILITY_V6_0
+                - HW_GPU_CUDA_COMPUTE_CAPABILITY_V6_1
+                - HW_GPU_CUDA_COMPUTE_CAPABILITY_V6_2
+                - HW_GPU_CUDA_COMPUTE_CAPABILITY_V7_0
+                - HW_GPU_CUDA_COMPUTE_CAPABILITY_V7_1
+                - HW_GPU_CUDA_COMPUTE_CAPABILITY_V7_2
+                - HW_GPU_CUDA_SDK_V10_0
+                - HW_GPU_CUDA_SDK_V6_5
+                - HW_GPU_CUDA_SDK_V7_5
+                - HW_GPU_CUDA_SDK_V8_0
+                - HW_GPU_CUDA_SDK_V9_0
+                - HW_GPU_CUDA_SDK_V9_1
+                - HW_GPU_CUDA_SDK_V9_2
+                - HW_GPU_MAX_DISPLAY_HEADS_1
+                - HW_GPU_MAX_DISPLAY_HEADS_2
+                - HW_GPU_MAX_DISPLAY_HEADS_4
+                - HW_GPU_MAX_DISPLAY_HEADS_6
+                - HW_GPU_MAX_DISPLAY_HEADS_8
+                - HW_GPU_RESOLUTION_W1024H600
+                - HW_GPU_RESOLUTION_W1024H768
+                - HW_GPU_RESOLUTION_W1152H864
+                - HW_GPU_RESOLUTION_W1280H1024
+                - HW_GPU_RESOLUTION_W1280H720
+                - HW_GPU_RESOLUTION_W1280H768
+                - HW_GPU_RESOLUTION_W1280H800
+                - HW_GPU_RESOLUTION_W1360H768
+                - HW_GPU_RESOLUTION_W1366H768
+                - HW_GPU_RESOLUTION_W1440H900
+                - HW_GPU_RESOLUTION_W1600H1200
+                - HW_GPU_RESOLUTION_W1600H900
+                - HW_GPU_RESOLUTION_W1680H1050
+                - HW_GPU_RESOLUTION_W1920H1080
+                - HW_GPU_RESOLUTION_W1920H1200
+                - HW_GPU_RESOLUTION_W2560H1440
+                - HW_GPU_RESOLUTION_W2560H1600
+                - HW_GPU_RESOLUTION_W320H240
+                - HW_GPU_RESOLUTION_W3840H2160
+                - HW_GPU_RESOLUTION_W640H480
+                - HW_GPU_RESOLUTION_W7680H4320
+                - HW_GPU_RESOLUTION_W800H600
+                - HW_NIC_ACCEL_DEFLATE
+                - HW_NIC_ACCEL_DIFFIEH
+                - HW_NIC_ACCEL_ECC
+                - HW_NIC_ACCEL_IPSEC
+                - HW_NIC_ACCEL_LZS
+                - HW_NIC_ACCEL_RSA
+                - HW_NIC_ACCEL_SSL
+                - HW_NIC_ACCEL_TLS
+                - HW_NIC_DCB_ETS
+                - HW_NIC_DCB_PFC
+                - HW_NIC_DCB_QCN
+                - HW_NIC_MULTIQUEUE
+                - HW_NIC_OFFLOAD_FDF
+                - HW_NIC_OFFLOAD_GENEVE
+                - HW_NIC_OFFLOAD_GRE
+                - HW_NIC_OFFLOAD_GRO
+                - HW_NIC_OFFLOAD_GSO
+                - HW_NIC_OFFLOAD_L2CRC
+                - HW_NIC_OFFLOAD_LRO
+                - HW_NIC_OFFLOAD_LSO
+                - HW_NIC_OFFLOAD_QINQ
+                - HW_NIC_OFFLOAD_RDMA
+                - HW_NIC_OFFLOAD_RX
+                - HW_NIC_OFFLOAD_RXHASH
+                - HW_NIC_OFFLOAD_RXVLAN
+                - HW_NIC_OFFLOAD_SCS
+                - HW_NIC_OFFLOAD_SG
+                - HW_NIC_OFFLOAD_SWITCHDEV
+                - HW_NIC_OFFLOAD_TCS
+                - HW_NIC_OFFLOAD_TSO
+                - HW_NIC_OFFLOAD_TX
+                - HW_NIC_OFFLOAD_TXUDP
+                - HW_NIC_OFFLOAD_TXVLAN
+                - HW_NIC_OFFLOAD_UCS
+                - HW_NIC_OFFLOAD_UFO
+                - HW_NIC_OFFLOAD_VXLAN
+                - HW_NIC_PROGRAMMABLE_PIPELINE
+                - HW_NIC_SRIOV
+                - HW_NIC_SRIOV_MULTIQUEUE
+                - HW_NIC_SRIOV_QOS_RX
+                - HW_NIC_SRIOV_QOS_TX
+                - HW_NIC_SRIOV_TRUSTED
+                - HW_NIC_VMDQ
+                - HW_NUMA_ROOT
+                - HW_NVME_BES
+                - HW_NVME_CES
+                - HW_NVME_WZS
+                - HW_PCI_LIVE_MIGRATABLE
+                - HW_PCI_ONE_TIME_USE
+                - MISC_SHARES_VIA_AGGREGATE
+                - OWNER_CYBORG
+                - OWNER_NOVA
+                - STORAGE_DISK_HDD
+                - STORAGE_DISK_SSD
+            - pattern: ^CUSTOM_[A-Z0-9_]+$
+          maxLength: 255
+          minLength: 1
+          type: string
+        steps:
+          items:
+            additionalProperties: false
+            properties:
+              args:
+                type: object
+              interface:
+                enum:
+                  - bios
+                  - deploy
+                  - firmware
+                  - management
+                  - power
+                  - raid
+                  - vendor
+                type: string
+              priority:
+                anyOf:
+                  - minimum: 0
+                    type: integer
+                  - minLength: 1
+                    pattern: ^[0-9]+$
+                    type: string
+              step:
+                minLength: 1
+                type: string
+            required:
+              - args
+              - interface
+              - priority
+              - step
+            type: object
+          minItems: 1
+          type: array
+        uuid:
+          type:
+            - 'null'
+            - string
+      required:
+        - name
+        - steps
+      type: object
+    EventsCreateRequest:
+      description: Request of the events:post operation
+      type: object
+      x-openstack:
+        action-name: create
+    Inspection_RulesCreateRequest:
+      description: Request of the inspection_rules:post operation
+      type: object
+      x-openstack:
+        action-name: create
+    NodesPortgroupsPortsPost:
+      additionalProperties: false
+      oneOf:
+        - required:
+            - node_ident
+        - required:
+            - node_uuid
+      properties:
+        address:
+          type: string
+        available_for_dynamic_portgroup:
+          type: boolean
+        category:
+          maxLength: 80
+          type:
+            - 'null'
+            - string
+        description:
+          maxLength: 255
+          type:
+            - 'null'
+            - string
+        extra:
+          type:
+            - 'null'
+            - object
+        is_smartnic:
+          type:
+            - boolean
+            - 'null'
+            - string
+        local_link_connection:
+          type:
+            - 'null'
+            - object
+        name:
+          type:
+            - 'null'
+            - string
+        node_ident:
+          type: string
+        node_uuid:
+          type: string
+        physical_network:
+          maxLength: 64
+          type:
+            - 'null'
+            - string
+        portgroup_uuid:
+          type:
+            - 'null'
+            - string
+        pxe_enabled:
+          type:
+            - boolean
+            - 'null'
+            - string
+        uuid:
+          type:
+            - 'null'
+            - string
+        vendor:
+          maxLength: 32
+          type:
+            - 'null'
+            - string
+      required:
+        - address
+      type: object
+    NodesPortgroupsPost:
+      additionalProperties: false
+      properties:
+        address:
+          type:
+            - 'null'
+            - string
+        category:
+          maxLength: 80
+          type:
+            - 'null'
+            - string
+        extra:
+          type:
+            - 'null'
+            - object
+        mode:
+          type:
+            - 'null'
+            - string
+        name:
+          type:
+            - 'null'
+            - string
+        node_uuid:
+          type: string
+        physical_network:
+          maxLength: 64
+          type:
+            - 'null'
+            - string
+        properties:
+          type:
+            - 'null'
+            - object
+        standalone_ports_supported:
+          type:
+            - boolean
+            - 'null'
+            - string
+        uuid:
+          type:
+            - 'null'
+            - string
+      required:
+        - node_uuid
+      type: object
+    NodesPortsPost:
+      additionalProperties: false
+      oneOf:
+        - required:
+            - node_ident
+        - required:
+            - node_uuid
+      properties:
+        address:
+          type: string
+        available_for_dynamic_portgroup:
+          type: boolean
+        category:
+          maxLength: 80
+          type:
+            - 'null'
+            - string
+        description:
+          maxLength: 255
+          type:
+            - 'null'
+            - string
+        extra:
+          type:
+            - 'null'
+            - object
+        is_smartnic:
+          type:
+            - boolean
+            - 'null'
+            - string
+        local_link_connection:
+          type:
+            - 'null'
+            - object
+        name:
+          type:
+            - 'null'
+            - string
+        node_ident:
+          type: string
+        node_uuid:
+          type: string
+        physical_network:
+          maxLength: 64
+          type:
+            - 'null'
+            - string
+        portgroup_uuid:
+          type:
+            - 'null'
+            - string
+        pxe_enabled:
+          type:
+            - boolean
+            - 'null'
+            - string
+        uuid:
+          type:
+            - 'null'
+            - string
+        vendor:
+          maxLength: 32
+          type:
+            - 'null'
+            - string
+      required:
+        - address
+      type: object
+    NodesVifsPost:
+      additionalProperties: true
+      properties:
+        id:
+          type: string
+      required:
+        - id
+      type: object
+    NodesVolumeConnectorsPost:
+      additionalProperties: false
+      properties:
+        connector_id:
+          type: string
+        extra:
+          type:
+            - 'null'
+            - object
+        node_uuid:
+          type: string
+        type:
+          type: string
+        uuid:
+          type:
+            - 'null'
+            - string
+      required:
+        - connector_id
+        - node_uuid
+        - type
+      type: object
+    NodesVolumeTargetsPost:
+      additionalProperties: false
+      properties:
+        boot_index:
+          type: integer
+        extra:
+          type:
+            - 'null'
+            - object
+        node_uuid:
+          type: string
+        properties:
+          type:
+            - 'null'
+            - object
+        uuid:
+          type:
+            - 'null'
+            - string
+        volume_id:
+          type: string
+        volume_type:
+          type: string
+      required:
+        - boot_index
+        - node_uuid
+        - volume_id
+        - volume_type
+      type: object
+    PortgroupsPortsPost:
+      additionalProperties: false
+      oneOf:
+        - required:
+            - node_ident
+        - required:
+            - node_uuid
+      properties:
+        address:
+          type: string
+        available_for_dynamic_portgroup:
+          type: boolean
+        category:
+          maxLength: 80
+          type:
+            - 'null'
+            - string
+        description:
+          maxLength: 255
+          type:
+            - 'null'
+            - string
+        extra:
+          type:
+            - 'null'
+            - object
+        is_smartnic:
+          type:
+            - boolean
+            - 'null'
+            - string
+        local_link_connection:
+          type:
+            - 'null'
+            - object
+        name:
+          type:
+            - 'null'
+            - string
+        node_ident:
+          type: string
+        node_uuid:
+          type: string
+        physical_network:
+          maxLength: 64
+          type:
+            - 'null'
+            - string
+        portgroup_uuid:
+          type:
+            - 'null'
+            - string
+        pxe_enabled:
+          type:
+            - boolean
+            - 'null'
+            - string
+        uuid:
+          type:
+            - 'null'
+            - string
+        vendor:
+          maxLength: 32
+          type:
+            - 'null'
+            - string
+      required:
+        - address
+      type: object
+    PortgroupsPost:
+      additionalProperties: false
+      properties:
+        address:
+          type:
+            - 'null'
+            - string
+        category:
+          maxLength: 80
+          type:
+            - 'null'
+            - string
+        extra:
+          type:
+            - 'null'
+            - object
+        mode:
+          type:
+            - 'null'
+            - string
+        name:
+          type:
+            - 'null'
+            - string
+        node_uuid:
+          type: string
+        physical_network:
+          maxLength: 64
+          type:
+            - 'null'
+            - string
+        properties:
+          type:
+            - 'null'
+            - object
+        standalone_ports_supported:
+          type:
+            - boolean
+            - 'null'
+            - string
+        uuid:
+          type:
+            - 'null'
+            - string
+      required:
+        - node_uuid
+      type: object
+    PortsPost:
+      additionalProperties: false
+      oneOf:
+        - required:
+            - node_ident
+        - required:
+            - node_uuid
+      properties:
+        address:
+          type: string
+        available_for_dynamic_portgroup:
+          type: boolean
+        category:
+          maxLength: 80
+          type:
+            - 'null'
+            - string
+        description:
+          maxLength: 255
+          type:
+            - 'null'
+            - string
+        extra:
+          type:
+            - 'null'
+            - object
+        is_smartnic:
+          type:
+            - boolean
+            - 'null'
+            - string
+        local_link_connection:
+          type:
+            - 'null'
+            - object
+        name:
+          type:
+            - 'null'
+            - string
+        node_ident:
+          type: string
+        node_uuid:
+          type: string
+        physical_network:
+          maxLength: 64
+          type:
+            - 'null'
+            - string
+        portgroup_uuid:
+          type:
+            - 'null'
+            - string
+        pxe_enabled:
+          type:
+            - boolean
+            - 'null'
+            - string
+        uuid:
+          type:
+            - 'null'
+            - string
+        vendor:
+          maxLength: 32
+          type:
+            - 'null'
+            - string
+      required:
+        - address
+      type: object
+    RunbooksCreateRequest:
+      description: Request of the runbooks:post operation
+      type: object
+      x-openstack:
+        action-name: create
+    VolumeConnectorsPost:
+      additionalProperties: false
+      properties:
+        connector_id:
+          type: string
+        extra:
+          type:
+            - 'null'
+            - object
+        node_uuid:
+          type: string
+        type:
+          type: string
+        uuid:
+          type:
+            - 'null'
+            - string
+      required:
+        - connector_id
+        - node_uuid
+        - type
+      type: object
+    VolumeTargetsPost:
+      additionalProperties: false
+      properties:
+        boot_index:
+          type: integer
+        extra:
+          type:
+            - 'null'
+            - object
+        node_uuid:
+          type: string
+        properties:
+          type:
+            - 'null'
+            - object
+        uuid:
+          type:
+            - 'null'
+            - string
+        volume_id:
+          type: string
+        volume_type:
+          type: string
+      required:
+        - boot_index
+        - node_uuid
+        - volume_id
+        - volume_type
+      type: object
+  securitySchemes:
+    ApiKeyAuth:
+      in: header
+      name: X-Auth-Token
+      type: apiKey
+security:
+  - ApiKeyAuth: []
+tags:
+  - name: allocations
+  - name: chassis
+  - name: conductors
+  - name: continue_inspection
+  - name: deploy_templates
+  - name: drivers
+  - name: events
+  - name: heartbeat
+  - name: inspection_rules
+  - name: lookup
+  - name: nodes
+  - name: portgroups
+  - name: ports
+  - name: runbooks
+  - name: shards
+  - name: volume

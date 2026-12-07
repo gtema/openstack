@@ -17,6 +17,10 @@
 //! Types used in the OpenStack API communications. This crate defines the types that are reused
 //! between `openstack_sdk`, `openstack_cli` and `openstack_tui` crates.
 
+#[cfg(feature = "accelerator")]
+pub mod accelerator;
+#[cfg(feature = "baremetal")]
+pub mod baremetal;
 #[cfg(feature = "block_storage")]
 pub mod block_storage;
 #[cfg(feature = "compute")]
@@ -39,3 +43,5 @@ pub mod network;
 pub mod object_store;
 #[cfg(feature = "placement")]
 pub mod placement;
+#[cfg(feature = "shared_file_system")]
+pub mod shared_file_system;

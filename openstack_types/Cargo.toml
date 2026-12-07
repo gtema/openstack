@@ -12,6 +12,8 @@ repository.workspace = true
 
 [features]
 default = [
+  "accelerator",
+  "baremetal",
   "block_storage",
   "compute",
   "container_infra",
@@ -23,7 +25,10 @@ default = [
   "network",
   "object_store",
   "placement",
+  "shared_file_system",
 ]
+accelerator = ["dep:openstack-types-accelerator"]
+baremetal = ["dep:openstack-types-baremetal"]
 block_storage = ["dep:openstack-types-block-storage"]
 compute = ["dep:openstack-types-compute"]
 container_infra = ["dep:openstack-types-container-infrastructure-management"]
@@ -35,11 +40,14 @@ load_balancer = ["dep:openstack-types-load-balancer"]
 network = ["dep:openstack-types-network"]
 object_store = ["dep:openstack-types-object-store"]
 placement = ["dep:openstack-types-placement"]
+shared_file_system = ["dep:openstack-types-shared-file-system"]
 # include openapi specs
 openapi = []
 keystone_ng = ["openstack-types-identity/keystone_ng"]
 
 [dependencies]
+openstack-types-accelerator = { path = "../types/accelerator/", version = "0.1", optional = true}
+openstack-types-baremetal = { path = "../types/baremetal/", version = "0.1", optional = true}
 openstack-types-block-storage = { path = "../types/block-storage/", version = "0.23", optional = true}
 openstack-types-compute = { path = "../types/compute/", version = "0.23", optional = true}
 openstack-types-container-infrastructure-management = { path = "../types/container-infrastructure-management/", version = "0.23", optional = true}
@@ -51,6 +59,7 @@ openstack-types-load-balancer = { path = "../types/load-balancer/", version = "0
 openstack-types-network = { path = "../types/network/", version = "0.23", optional = true}
 openstack-types-object-store = { path = "../types/object-store/", version = "0.23", optional = true}
 openstack-types-placement = { path = "../types/placement/", version = "0.23", optional = true}
+openstack-types-shared-file-system = { path = "../types/shared-file-system/", version = "0.1", optional = true}
 serde = { workspace = true }
 serde_json = { workspace = true }
 structable = { workspace = true }
