@@ -17,30 +17,38 @@
 //! Response type for the GET `` operation
 
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
-use std::collections::BTreeMap;
 use structable::{StructTable, StructTableOptions};
 
-/// Response data as HashMap type
-#[derive(Deserialize, Serialize)]
-pub struct VersionResponse(BTreeMap<String, Value>);
+/// Version response representation
+#[derive(Clone, Deserialize, Serialize, StructTable)]
+pub struct VersionResponse {
+    /// A common name for the version being described. Informative only.
+    #[structable()]
+    pub id: String,
 
-impl StructTable for VersionResponse {
-    fn instance_headers<O: StructTableOptions>(&self, _options: &O) -> Option<Vec<String>> {
-        Some(self.0.keys().map(Into::into).collect())
-    }
+    /// A list of links related to and describing this version.
+    #[structable(serialize)]
+    pub links: Vec<Links>,
 
-    fn data<O: StructTableOptions>(&self, _options: &O) -> Vec<Option<String>> {
-        Vec::from_iter(self.0.values().map(|v| serde_json::to_string(&v).ok()))
-    }
+    /// The maximum microversion that is supported.
+    #[structable()]
+    pub max_version: String,
+
+    /// The minimum microversion that is supported.
+    #[structable()]
+    pub min_version: String,
+
+    /// The status of the version being described. With placement this is
+    /// “CURRENT”.
+    #[structable()]
+    pub status: String,
 }
 
-impl StructTable for &VersionResponse {
-    fn instance_headers<O: StructTableOptions>(&self, _options: &O) -> Option<Vec<String>> {
-        Some(self.0.keys().map(Into::into).collect())
-    }
-
-    fn data<O: StructTableOptions>(&self, _options: &O) -> Vec<Option<String>> {
-        Vec::from_iter(self.0.values().map(|v| serde_json::to_string(&v).ok()))
-    }
+/// `Links` type
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct Links {
+    #[serde(default)]
+    pub href: Option<String>,
+    #[serde(default)]
+    pub rel: Option<String>,
 }

@@ -84,12 +84,29 @@ impl RestEndpoint for Request {
     }
 
     fn response_key(&self) -> Option<Cow<'static, str>> {
-        None
+        Some("versions".into())
     }
 
     /// Returns headers to be set into the request
     fn request_headers(&self) -> Option<&HeaderMap> {
         self._headers.as_ref()
+    }
+}
+
+/// (min_version_inclusive, max_version_exclusive, json_pointer)
+pub const STATUS_POINTER: &[(
+    openstack_sdk_core::types::ApiVersion,
+    openstack_sdk_core::types::ApiVersion,
+    &str,
+)] = &[(
+    openstack_sdk_core::types::ApiVersion { major: 0, minor: 0 },
+    openstack_sdk_core::types::ApiVersion { major: 0, minor: 0 },
+    "/versions/status",
+)];
+
+impl openstack_sdk_core::api::HasStatusPointer for Request {
+    fn status_pointer(_negotiated: Option<openstack_sdk_core::types::ApiVersion>) -> &'static str {
+        STATUS_POINTER[0].2
     }
 }
 
@@ -114,7 +131,10 @@ mod tests {
 
     #[test]
     fn test_response_key() {
-        assert!(Request::builder().build().unwrap().response_key().is_none())
+        assert_eq!(
+            Request::builder().build().unwrap().response_key().unwrap(),
+            "versions"
+        );
     }
 
     #[cfg(feature = "sync")]
@@ -127,7 +147,7 @@ mod tests {
 
             then.status(200)
                 .header("content-type", "application/json")
-                .json_body(json!({ "dummy": {} }));
+                .json_body(json!({ "versions": {} }));
         });
 
         let endpoint = Request::builder().build().unwrap();
@@ -147,7 +167,7 @@ mod tests {
                 .header("not_foo", "not_bar");
             then.status(200)
                 .header("content-type", "application/json")
-                .json_body(json!({ "dummy": {} }));
+                .json_body(json!({ "versions": {} }));
         });
 
         let endpoint = Request::builder()

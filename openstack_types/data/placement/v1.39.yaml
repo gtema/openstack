@@ -17,6 +17,10 @@ paths:
       operationId: :get
       responses:
         '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RootHomeResponse'
           description: Ok
       summary: List Versions
       tags:
@@ -3062,6 +3066,53 @@ components:
           type: array
       required:
         - traits
+      type: object
+    RootHomeResponse:
+      additionalProperties: false
+      properties:
+        versions:
+          description: |-
+            A list of version objects that describe the API versions available.
+          items:
+            additionalProperties: false
+            properties:
+              id:
+                description: |-
+                  A common name for the version being described. Informative only.
+                type: string
+              links:
+                description: |-
+                  A list of links related to and describing this version.
+                items:
+                  properties:
+                    href:
+                      type: string
+                    rel:
+                      type: string
+                  type: object
+                type: array
+              max_version:
+                description: |-
+                  The maximum microversion that is supported.
+                type: string
+              min_version:
+                description: |-
+                  The minimum microversion that is supported.
+                type: string
+              status:
+                description: |-
+                  The status of the version being described. With placement this is “CURRENT”.
+                type: string
+            required:
+              - id
+              - links
+              - max_version
+              - min_version
+              - status
+            type: object
+          type: array
+      required:
+        - versions
       type: object
     TraitsList_TraitsResponse:
       additionalProperties: false
