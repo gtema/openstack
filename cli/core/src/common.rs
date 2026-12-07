@@ -102,13 +102,75 @@ where
     Ok(serde_json::from_str(s)?)
 }
 
+/// Derive a safe local file name from a server-supplied name.
+///
+/// Only the final path component is kept (both `/` and `\` are treated as
+/// separators) so that a remote name can never point outside the current
+/// directory. Empty names, `.`, `..`, `-` (the stdout sentinel of
+/// [`download_file`]), control characters and, on Windows, `:` (drive and
+/// stream specifiers), reserved device names and trailing dots/spaces are
+/// rejected.
+pub fn sanitize_download_name(name: &str) -> Result<String, OpenStackCliError> {
+    let base = name.rsplit(['/', '\\']).next().unwrap_or_default();
+    if base.is_empty()
+        || base == "."
+        || base == ".."
+        || base == "-"
+        || base.chars().any(char::is_control)
+        || (cfg!(windows) && is_windows_unsafe_name(base))
+    {
+        return Err(eyre::eyre!(
+            "server supplied name `{}` cannot be used as a local file name, use `--file`",
+            name.escape_debug()
+        )
+        .into());
+    }
+    Ok(base.to_string())
+}
+
+/// Names Windows treats specially: drive/stream specifiers (`:`), trailing
+/// dots or spaces and reserved device names (also with an extension).
+fn is_windows_unsafe_name(name: &str) -> bool {
+    if name.contains(':') || name.ends_with('.') || name.ends_with(' ') {
+        return true;
+    }
+    let stem = name.split('.').next().unwrap_or_default().trim_end();
+    let up = stem.to_ascii_uppercase();
+    matches!(up.as_str(), "CON" | "PRN" | "AUX" | "NUL")
+        || ["COM", "LPT"].iter().any(|p| {
+            up.strip_prefix(p)
+                .is_some_and(|n| matches!(n.as_bytes(), [b'1'..=b'9']))
+        })
+}
+
 /// Download content from the reqwests response stream.
 /// When dst_name = "-" - write content to the stdout.
-/// Otherwise write into the destination and display progress_bar
+/// Otherwise write into the destination (overwriting an existing file) and
+/// display progress_bar
 pub async fn download_file(
     dst_name: String,
     size: u64,
     data: BoxedAsyncRead,
+) -> Result<(), OpenStackCliError> {
+    download_file_inner(dst_name, size, data, false).await
+}
+
+/// Same as [`download_file`] but never overwrites (or follows a symlink at)
+/// an existing destination. Use it when the destination name is derived from
+/// server supplied data.
+pub async fn download_file_new(
+    dst_name: String,
+    size: u64,
+    data: BoxedAsyncRead,
+) -> Result<(), OpenStackCliError> {
+    download_file_inner(dst_name, size, data, true).await
+}
+
+async fn download_file_inner(
+    dst_name: String,
+    size: u64,
+    data: BoxedAsyncRead,
+    create_new: bool,
 ) -> Result<(), OpenStackCliError> {
     let progress_bar = ProgressBar::new(size);
 
@@ -139,7 +201,26 @@ pub async fn download_file(
                 )?,
         );
 
-        let mut writer = fs::File::create(path).await?;
+        let mut writer = if create_new {
+            fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(path)
+                .await
+                .map_err(|e| {
+                    if e.kind() == std::io::ErrorKind::AlreadyExists {
+                        eyre::eyre!(
+                            "`{}` already exists, use `--file` to choose the destination",
+                            dst_name.escape_debug()
+                        )
+                        .into()
+                    } else {
+                        OpenStackCliError::from(e)
+                    }
+                })?
+        } else {
+            fs::File::create(path).await?
+        };
         io::copy(&mut inspect_reader, &mut writer).await?;
     }
     progress_bar.finish();
@@ -225,6 +306,72 @@ mod tests {
             ("foo".to_string(), "bar".to_string()),
             parse_key_val::<String, String>("foo=bar").unwrap()
         );
+    }
+
+    #[test]
+    fn test_sanitize_download_name() {
+        assert_eq!(
+            "ubuntu.qcow2",
+            sanitize_download_name("ubuntu.qcow2").unwrap()
+        );
+        assert_eq!(
+            "authorized_keys",
+            sanitize_download_name("../.ssh/authorized_keys").unwrap()
+        );
+        assert_eq!(
+            "abs-pwned",
+            sanitize_download_name("/tmp/abs-pwned").unwrap()
+        );
+        assert_eq!("x", sanitize_download_name("a\\..\\x").unwrap());
+        assert_eq!("c", sanitize_download_name("a/b/c").unwrap());
+        for bad in [
+            "",
+            ".",
+            "..",
+            "-",
+            "x/-",
+            "a/",
+            "a/..",
+            "/",
+            "a\0b",
+            "\x1b]0;x\x07",
+            "a\nb",
+        ] {
+            assert!(sanitize_download_name(bad).is_err(), "{bad:?}");
+        }
+    }
+
+    #[test]
+    fn test_is_windows_unsafe_name() {
+        for bad in [
+            "C:x", "D:..", "a:stream", "x.", "x ", "CON", "nul", "Aux.txt", "com1", "LPT9.log",
+        ] {
+            assert!(is_windows_unsafe_name(bad), "{bad:?}");
+        }
+        for ok in ["ubuntu.qcow2", "console", "COM0", "COM10", "com", "a.b"] {
+            assert!(!is_windows_unsafe_name(ok), "{ok:?}");
+        }
+    }
+
+    #[tokio::test]
+    async fn test_download_file_new_no_clobber() {
+        let dir = std::env::temp_dir().join(format!("osc-dl-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let dst = dir.join("existing");
+        std::fs::write(&dst, "ORIGINAL").unwrap();
+        let data: BoxedAsyncRead =
+            BoxedAsyncRead::new(std::io::Cursor::new(b"NEW".to_vec()).compat());
+        let res = download_file_new(dst.to_str().unwrap().into(), 3, data).await;
+        assert!(res.is_err());
+        assert_eq!("ORIGINAL", std::fs::read_to_string(&dst).unwrap());
+
+        let data: BoxedAsyncRead =
+            BoxedAsyncRead::new(std::io::Cursor::new(b"NEW".to_vec()).compat());
+        download_file(dst.to_str().unwrap().into(), 3, data)
+            .await
+            .unwrap();
+        assert_eq!("NEW", std::fs::read_to_string(&dst).unwrap());
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
