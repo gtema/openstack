@@ -65,7 +65,9 @@ pub struct ClusterCommand {
 /// Query parameters
 #[derive(Args)]
 struct QueryParameters {
-    /// rollback parameter for /v1/clusters/{cluster_ident} API
+    /// Whether to roll the cluster back if the update fails. The value is
+    /// passed to the cluster driver, which may ignore it. Default is `false`.
+    /// Available from API microversion 1.3.
     #[arg(help_heading = "Query parameters", long)]
     rollback: Option<String>,
 }

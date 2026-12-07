@@ -32,8 +32,10 @@ pub struct Request<'a> {
     #[builder(setter(into))]
     pub(crate) node_count: i32,
 
-    /// The ID of node group. A node group is a subset of node instances within
-    /// a cluster that all have the same configuration.
+    /// The UUID or name of the node group to act on. A node group is a subset
+    /// of node instances within a cluster that all have the same
+    /// configuration. The default is the default worker node group of the
+    /// cluster.
     #[builder(default, setter(into))]
     pub(crate) nodegroup: Option<Cow<'a, str>>,
 
@@ -138,7 +140,7 @@ impl RestEndpoint for Request<'_> {
 /// any codegen-side simplification -- keeps `required`, `oneOf`/mutex
 /// constraints, `enum`, ranges and descriptions that the generated struct's
 /// `Option<T>` fields alone do not express).
-pub const BODY_SCHEMA: &str = "{\"description\": \"API object for handling resize requests.\\n\\nThis class enforces type checking and value constraints.\", \"properties\": {\"created_at\": {\"format\": \"date-time\", \"readOnly\": true, \"type\": \"string\"}, \"node_count\": {\"description\": \"The number of servers that will serve as node in the cluster. The\\ndefault is 1.\", \"type\": \"integer\"}, \"nodegroup\": {\"description\": \"The ID of node group. A node group is a subset of node instances within\\na cluster that all have the same configuration.\", \"maxLength\": 255, \"minLength\": 1, \"type\": \"string\"}, \"nodes_to_remove\": {\"description\": \"The server ID list will be removed.\", \"items\": {\"type\": \"string\"}, \"type\": \"array\"}, \"updated_at\": {\"format\": \"date-time\", \"readOnly\": true, \"type\": \"string\"}}, \"required\": [\"node_count\"], \"type\": \"object\"}";
+pub const BODY_SCHEMA: &str = "{\"description\": \"API object for handling resize requests.\\n\\nThis class enforces type checking and value constraints.\", \"properties\": {\"created_at\": {\"format\": \"date-time\", \"readOnly\": true, \"type\": \"string\"}, \"node_count\": {\"description\": \"The number of servers that will serve as node in the cluster. The\\ndefault is 1.\", \"type\": \"integer\"}, \"nodegroup\": {\"description\": \"The UUID or name of the node group to act on. A node group is a subset\\nof node instances within a cluster that all have the same configuration.\\nThe default is the default worker node group of the cluster.\", \"maxLength\": 255, \"minLength\": 1, \"type\": \"string\"}, \"nodes_to_remove\": {\"description\": \"The server ID list will be removed.\", \"items\": {\"type\": \"string\"}, \"type\": \"array\"}, \"updated_at\": {\"format\": \"date-time\", \"readOnly\": true, \"type\": \"string\"}}, \"required\": [\"node_count\"], \"type\": \"object\"}";
 
 #[cfg(test)]
 mod tests {

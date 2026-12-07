@@ -32,7 +32,9 @@ use openstack_sdk::api::QueryAsync;
 use openstack_sdk::api::container_infrastructure_management::v1::cluster::action::upgrade::create;
 use openstack_types::container_infrastructure_management::v1::cluster::action::upgrade::response;
 
-/// Resize a cluster.
+/// Upgrade a cluster to another cluster template. A node group that is not a
+/// default node group can only be upgraded to the cluster template the cluster
+/// already uses, so upgrade the cluster first and then its other node groups.
 #[derive(Args)]
 #[command(about = "Upgrade a cluster")]
 pub struct UpgradeCommand {
@@ -52,8 +54,10 @@ pub struct UpgradeCommand {
     #[arg(help_heading = "Body parameters", long)]
     max_batch_size: Option<i32>,
 
-    /// The ID of node group. A node group is a subset of node instances within
-    /// a cluster that all have the same configuration.
+    /// The UUID or name of the node group to act on. A node group is a subset
+    /// of node instances within a cluster that all have the same
+    /// configuration. The default is the default worker node group of the
+    /// cluster.
     #[arg(help_heading = "Body parameters", long)]
     nodegroup: Option<String>,
 }
