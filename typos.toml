@@ -25,6 +25,7 @@ extend-ignore-re = []
 ro = "ro"
 ratatui = "ratatui"
 mis = "mis"
+LSO = "LSO"
 
 [type.rust]
 extend-glob = []

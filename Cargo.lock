@@ -4603,6 +4603,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "openstack-types-accelerator"
+version = "0.1.0"
+dependencies = [
+ "openstack-types-core",
+ "serde",
+ "serde_json",
+ "structable",
+]
+
+[[package]]
+name = "openstack-types-baremetal"
+version = "0.1.0"
+dependencies = [
+ "openstack-types-core",
+ "serde",
+ "serde_json",
+ "structable",
+]
+
+[[package]]
 name = "openstack-types-block-storage"
 version = "0.23.0"
 dependencies = [
@@ -4708,6 +4728,16 @@ dependencies = [
 name = "openstack-types-placement"
 version = "0.23.0"
 dependencies = [
+ "serde",
+ "serde_json",
+ "structable",
+]
+
+[[package]]
+name = "openstack-types-shared-file-system"
+version = "0.1.0"
+dependencies = [
+ "openstack-types-core",
  "serde",
  "serde_json",
  "structable",
@@ -4909,6 +4939,8 @@ dependencies = [
 name = "openstack_types"
 version = "0.23.0"
 dependencies = [
+ "openstack-types-accelerator",
+ "openstack-types-baremetal",
  "openstack-types-block-storage",
  "openstack-types-compute",
  "openstack-types-container-infrastructure-management",
@@ -4920,6 +4952,7 @@ dependencies = [
  "openstack-types-network",
  "openstack-types-object-store",
  "openstack-types-placement",
+ "openstack-types-shared-file-system",
  "openstack_sdk",
  "reqwest",
  "serde",
