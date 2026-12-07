@@ -7,6 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.24.0](https://github.com/gtema/openstack/compare/openstack_types-v0.23.0...openstack_types-v0.24.0) - 2026-12-07
+
+### Added
+
+- *(placement)* Add Root version path schema ([#2232](https://github.com/gtema/openstack/pull/2232))
+- Start generating openstack_types for Ironic ([#2231](https://github.com/gtema/openstack/pull/2231))
+- Start building openstack_types for Manila ([#2230](https://github.com/gtema/openstack/pull/2230))
+- Bootstrap xx_types crates for new services ([#2228](https://github.com/gtema/openstack/pull/2228))
+- Treat image stage and import as image actions ([#2211](https://github.com/gtema/openstack/pull/2211))
+- Drop remains of magnum federation ([#2210](https://github.com/gtema/openstack/pull/2210))
+- Switch Barbican transport_key to SQLAlchemy model ([#2209](https://github.com/gtema/openstack/pull/2209))
+- Enable network.trunk resource ([#2195](https://github.com/gtema/openstack/pull/2195))
+- Wire Barbican CLI ([#2193](https://github.com/gtema/openstack/pull/2193))
+- Add key-manager sdk/cli/types ([#2192](https://github.com/gtema/openstack/pull/2192))
+- Add ResourceRef type support for key-manager ([#2190](https://github.com/gtema/openstack/pull/2190))
+- Bootstrap key-manager service integration ([#2180](https://github.com/gtema/openstack/pull/2180))
+- Codegenerator changes ([#2176](https://github.com/gtema/openstack/pull/2176))
+
+### Fixed
+
+- Updates from Magnum codegen ([#2229](https://github.com/gtema/openstack/pull/2229))
+- Barbican Vendored Schema fixes ([#2204](https://github.com/gtema/openstack/pull/2204))
+- Glance image import/stage and vendored tasks schemas ([#2202](https://github.com/gtema/openstack/pull/2202))
+- Trunk subports operations and port trunk_details ([#2199](https://github.com/gtema/openstack/pull/2199))
+- Fix magnum pecan route extraction ([#2198](https://github.com/gtema/openstack/pull/2198))
+- RST conversion and API-ref description merge ([#2196](https://github.com/gtema/openstack/pull/2196))
+- Correct nova.volume_attachment schema ([#2177](https://github.com/gtema/openstack/pull/2177))
+
+### Other
+
+- Drop unused SecretCreateRequest body ([#2205](https://github.com/gtema/openstack/pull/2205))
+- Add key-manager version discovery route ([#2206](https://github.com/gtema/openstack/pull/2206))
+- Address clippy warnings ([#2133](https://github.com/gtema/openstack/pull/2133))
+- [**breaking**] Replace chrono with jiff ([#2132](https://github.com/gtema/openstack/pull/2132))
+
 ## [0.23.0](https://github.com/gtema/openstack/compare/openstack_types-v0.22.8...openstack_types-v0.23.0) - 2026-11-12
 
 ### Added

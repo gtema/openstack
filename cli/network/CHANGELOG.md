@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.15.0](https://github.com/gtema/openstack/compare/openstack-cli-network-v0.14.0...openstack-cli-network-v0.15.0) - 2026-12-07
+
+### Added
+
+- Wire network.trunk commands in CLI ([#2200](https://github.com/gtema/openstack/pull/2200))
+- Enable network.trunk resource ([#2195](https://github.com/gtema/openstack/pull/2195))
+- Codegenerator changes ([#2176](https://github.com/gtema/openstack/pull/2176))
+
+### Fixed
+
+- Trunk subports operations and port trunk_details ([#2199](https://github.com/gtema/openstack/pull/2199))
+- Delete commands don't expect body ([#2194](https://github.com/gtema/openstack/pull/2194))
+
+### Other
+
+- Apply cargo-clippy to new code ([#2203](https://github.com/gtema/openstack/pull/2203))
+- Address clippy warnings ([#2133](https://github.com/gtema/openstack/pull/2133))
+
 ## [0.14.0](https://github.com/gtema/openstack/compare/openstack-cli-network-v0.13.8...openstack-cli-network-v0.14.0) - 2026-11-12
 
 ### Added

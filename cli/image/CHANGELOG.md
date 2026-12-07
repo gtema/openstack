@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.15.0](https://github.com/gtema/openstack/compare/openstack-cli-image-v0.14.0...openstack-cli-image-v0.15.0) - 2026-12-07
+
+### Added
+
+- Treat image stage and import as image actions ([#2211](https://github.com/gtema/openstack/pull/2211))
+
+### Fixed
+
+- Sanitize server-supplied image file name ([#2234](https://github.com/gtema/openstack/pull/2234))
+- Glance image import/stage and vendored tasks schemas ([#2202](https://github.com/gtema/openstack/pull/2202))
+- Delete commands don't expect body ([#2194](https://github.com/gtema/openstack/pull/2194))
+
+### Other
+
+- Drop wrong image import/stage command ([#2207](https://github.com/gtema/openstack/pull/2207))
+- Address clippy warnings ([#2133](https://github.com/gtema/openstack/pull/2133))
+
 ## [0.14.0](https://github.com/gtema/openstack/compare/openstack-cli-image-v0.13.8...openstack-cli-image-v0.14.0) - 2026-11-12
 
 ### Added
