@@ -2765,6 +2765,24 @@ paths:
           type:
           - string
           - 'null'
+      - name: is_domain
+        in: query
+        description: |-
+          List the projects acting as domains (`true`) instead of the regular
+          projects (`false`, the default).
+        required: false
+        schema:
+          type:
+          - boolean
+          - 'null'
+      - name: parent_id
+        in: query
+        description: Filter projects by the parent project (or domain) ID.
+        required: false
+        schema:
+          type:
+          - string
+          - 'null'
       - name: enabled
         in: query
         description: Filter projects by the `enabled` flag.
@@ -2863,7 +2881,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ProjectResponse'
+                $ref: '#/components/schemas/ProjectOrDomainResponse'
         '400':
           description: Invalid input
         '500':
@@ -2975,7 +2993,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ProjectResponse'
+                $ref: '#/components/schemas/ProjectOrDomainResponse'
         '404':
           description: Project not found
   /v3/projects/{project_id}/groups/{group_id}/roles:
@@ -15088,6 +15106,26 @@ components:
             When `true`, the project cannot be updated or deleted until an
             administrator explicitly sets this back to `false`. Also used for
             domains, which persist through the same underlying project.
+    ProjectOrDomain:
+      oneOf:
+      - $ref: '#/components/schemas/Project'
+        description: A project.
+      - $ref: '#/components/schemas/Domain'
+        description: A project acting as a domain.
+      description: |-
+        The entity a project create or update request produced.
+
+        A project acting as a domain (`is_domain=true`) is returned as a domain,
+        without the `domain_id`, as python keystone does.
+    ProjectOrDomainResponse:
+      type: object
+      description: Complete response with the project or domain data.
+      required:
+      - project
+      properties:
+        project:
+          $ref: '#/components/schemas/ProjectOrDomain'
+          description: Project object, or domain object for a project acting as a domain.
     ProjectParentsResponse:
       type: object
       description: Parents of the project (from the closest to the root).
@@ -15097,15 +15135,6 @@ components:
         parents:
           $ref: '#/components/schemas/ProjectHierarchy'
           description: Parents of the project visible to the caller.
-    ProjectResponse:
-      type: object
-      description: Complete response with the project data.
-      required:
-      - project
-      properties:
-        project:
-          $ref: '#/components/schemas/Project'
-          description: Project object.
     ProjectShort:
       type: object
       description: Short Project representation.

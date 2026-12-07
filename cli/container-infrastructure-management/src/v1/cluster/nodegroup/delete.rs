@@ -30,11 +30,10 @@ use openstack_sdk::AsyncOpenStack;
 use openstack_sdk::api::QueryAsync;
 use openstack_sdk::api::container_infrastructure_management::v1::cluster::nodegroup::delete;
 
-/// Delete NodeGroup for a given project_id and resource.
-///
-/// | param cluster_id: | | | --- | --- | | | cluster id. | | param
-/// nodegroup_id: | | | | resource name. |
+/// Delete a node group. Default node groups, created together with the
+/// cluster, cannot be deleted.
 #[derive(Args)]
+#[command(about = "Delete a node group")]
 pub struct NodegroupCommand {
     /// Request Query parameters
     #[command(flatten)]

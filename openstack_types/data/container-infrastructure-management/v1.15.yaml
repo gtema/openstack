@@ -7,6 +7,8 @@ info:
 paths:
   /v1:
     get:
+      description: |-
+        Show all the resources within the Magnum v1 API.
       operationId: :get
       responses:
         '200':
@@ -15,16 +17,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/RootGetResponse'
           description: Ok
+      summary: Show v1 API Version
       tags:
         - v1
   /v1/certificates:
     post:
       description: |-
-        Sign a new certificate by the CA.
-
-        | param certificate: | |
-        | --- | --- |
-        |  | a certificate within the request body. |
+        Sign client key and generate the CA certificate for a cluster
       operationId: certificates:post
       requestBody:
         content:
@@ -38,6 +37,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/CertificatesCreateResponse'
           description: Ok
+      summary: Generate the CA certificate for a cluster
       tags:
         - certificates
   /v1/certificates/{cluster_ident}:
@@ -61,6 +61,9 @@ paths:
     parameters:
       - $ref: '#/components/parameters/certificates_cluster_ident'
     patch:
+      description: |-
+        Rotate the CA certificate for a cluster and invalidate all user
+        certificates.
       operationId: certificates/cluster_ident:patch
       requestBody:
         content:
@@ -74,6 +77,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/CertificatePatchResponse'
           description: Ok
+      summary: Rotate the CA certificate for a cluster
       tags:
         - certificates
   /v1/clusters:
@@ -118,14 +122,8 @@ paths:
   /v1/clusters/detail:
     get:
       description: |-
-        Retrieve a list of clusters with detail.
-
-        |  |  |
-        | --- | --- |
-        | param marker: | pagination marker for large data sets. |
-        | param limit: | maximum number of resources to return in a single result. |
-        | param sort_key: | column to sort results by. Default: id. |
-        | param sort_dir: | direction to sort. "asc" or "desc". Default: asc. |
+        List all clusters in Magnum, with the same fields as when showing the
+        details of a single cluster.
       operationId: clusters/detail:get
       parameters:
         - $ref: '#/components/parameters/clusters_detail_limit'
@@ -139,6 +137,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ClustersDetailResponse'
           description: Ok
+      summary: List all clusters with details
       tags:
         - clusters
   /v1/clusters/{cluster_ident}:
@@ -218,7 +217,10 @@ paths:
       - $ref: '#/components/parameters/clusters_actions_upgrade_cluster_ident'
     post:
       description: |-
-        Resize a cluster.
+        Upgrade a cluster to another cluster template. A node group that is not
+        a default node group can only be upgraded to the cluster template the
+        cluster already uses, so upgrade the cluster first and then its other node
+        groups.
       operationId: clusters/cluster_ident/actions/upgrade:post
       requestBody:
         content:
@@ -238,16 +240,7 @@ paths:
   /v1/clusters/{cluster_ident}/nodegroups:
     get:
       description: |-
-        Retrieve a list of nodegroups.
-
-        | param cluster_id: | |
-        | --- | --- |
-        |  | the cluster id or name |
-        | param marker: | pagination marker for large data sets. |
-        | param limit: | maximum number of resources to return in a single result. |
-        | param sort_key: | column to sort results by. Default: id. |
-        | param sort_dir: | direction to sort. "asc" or "desc". Default: asc. |
-        | param role: | list all nodegroups with the specified role. |
+        List all node groups of a cluster.
       operationId: clusters/cluster_ident/nodegroups:get
       parameters:
         - $ref: '#/components/parameters/clusters_nodegroups_limit'
@@ -262,17 +255,16 @@ paths:
               schema:
                 $ref: '#/components/schemas/ClustersNodegroupsListResponse'
           description: Ok
+      summary: List all node groups of a cluster
       tags:
         - clusters
     parameters:
       - $ref: '#/components/parameters/clusters_nodegroups_cluster_ident'
     post:
       description: |-
-        Create NodeGroup.
-
-        | param nodegroup: | |
-        | --- | --- |
-        |  | a json document to create this NodeGroup. |
+        Create a new node group in a cluster. The node group is created
+        asynchronously. Without `flavor_id` or `image_id` the node group uses
+        the flavor of the cluster and the image of its cluster template.
       operationId: clusters/cluster_ident/nodegroups:post
       requestBody:
         content:
@@ -286,32 +278,24 @@ paths:
               schema:
                 $ref: '#/components/schemas/ClustersNodegroupsCreateResponse'
           description: Ok
+      summary: Create a node group
       tags:
         - clusters
   /v1/clusters/{cluster_ident}/nodegroups/{nodegroup_id}:
     delete:
       description: |-
-        Delete NodeGroup for a given project_id and resource.
-
-        | param cluster_id: | |
-        | --- | --- |
-        |  | cluster id. |
-        | param nodegroup_id: | |
-        |  | resource name. |
+        Delete a node group. Default node groups, created together with the
+        cluster, cannot be deleted.
       operationId: clusters/cluster_ident/nodegroups/nodegroup_id:delete
       responses:
         '204':
           description: Ok
+      summary: Delete a node group
       tags:
         - clusters
     get:
       description: |-
-        Retrieve information for the given nodegroup in a cluster.
-
-        |  |  |
-        | --- | --- |
-        | param id: | cluster id. |
-        | param resource: | nodegroup id. |
+        Get all information of a node group.
       operationId: clusters/cluster_ident/nodegroups/nodegroup_id:get
       responses:
         '200':
@@ -320,6 +304,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ClustersNodegroupShowResponse'
           description: Ok
+      summary: Show details of a node group
       tags:
         - clusters
     parameters:
@@ -327,14 +312,9 @@ paths:
       - $ref: '#/components/parameters/clusters_nodegroups_nodegroup_id'
     patch:
       description: |-
-        Update NodeGroup.
-
-        | param cluster_id: | |
-        | --- | --- |
-        |  | cluster id. |
-
-        :param : resource name.
-        :param values: a json document to update a nodegroup.
+        Update a node group using a JSON patch. Only `min_node_count`,
+        `max_node_count`, `node_labels` and `node_taints` can be updated; use
+        the cluster resize action with `nodegroup` set to change `node_count`.
       operationId: clusters/cluster_ident/nodegroups/nodegroup_id:patch
       requestBody:
         content:
@@ -348,6 +328,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ClustersNodegroupPatchResponse'
           description: Ok
+      summary: Update a node group
       tags:
         - clusters
   /v1/clustertemplates:
@@ -392,14 +373,8 @@ paths:
   /v1/clustertemplates/detail:
     get:
       description: |-
-        Retrieve a list of ClusterTemplates with detail.
-
-        |  |  |
-        | --- | --- |
-        | param marker: | pagination marker for large data sets. |
-        | param limit: | maximum number of resources to return in a single result. |
-        | param sort_key: | column to sort results by. Default: id. |
-        | param sort_dir: | direction to sort. "asc" or "desc". Default: asc. |
+        List all available cluster templates in Magnum. The response is the same as
+        for `GET /v1/clustertemplates`.
       operationId: clustertemplates/detail:get
       parameters:
         - $ref: '#/components/parameters/clustertemplates_detail_limit'
@@ -413,6 +388,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ClustertemplatesDetailResponse'
           description: Ok
+      summary: List all cluster templates with details
       tags:
         - clustertemplates
   /v1/clustertemplates/{cluster_template_ident}:
@@ -468,11 +444,11 @@ paths:
       - $ref: '#/components/parameters/credentials_cluster_ident'
     patch:
       description: |-
-        Rotate the credential in use by a cluster.
+        Rotate the credential in use by a cluster. The rotation is done
+        synchronously.
 
-        | param cluster_ident: | |
-        | --- | --- |
-        |  | UUID of a cluster or logical name of the cluster. |
+        This request requires microversion 1.12 or later, for example the
+        `OpenStack-API-Version: container-infra 1.12` header.
       operationId: credentials/cluster_ident:patch
       requestBody:
         content:
@@ -486,6 +462,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/CredentialPatchResponse'
           description: Ok
+      summary: Rotate the credentials of a cluster
       tags:
         - credentials
   /v1/mservices:
@@ -597,8 +574,11 @@ paths:
   /v1/stats:
     get:
       description: |-
-        Show overall Magnum system stats.
-        If the requester is non-admin user show self stats.
+        Show Magnum cluster stats.
+
+        An admin user gets overall system stats, or the stats of the given
+        project when `project_id` is set. A non-admin user gets the stats of
+        their own project.
       operationId: stats:get
       parameters:
         - $ref: '#/components/parameters/stats_project_id'
@@ -610,7 +590,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/StatsListResponse'
           description: Ok
-      summary: Show overall stats
+      summary: Show stats
       tags:
         - stats
 components:
@@ -744,7 +724,10 @@ components:
       schema:
         type: string
     clusters_rollback:
-      description: rollback parameter for /v1/clusters/{cluster_ident} API
+      description: |-
+        Whether to roll the cluster back if the update fails. The value is passed
+        to the cluster driver, which may ignore it. Default is `false`.
+        Available from API microversion 1.3.
       in: query
       name: rollback
       schema:
@@ -899,12 +882,19 @@ components:
         ca_cert_type:
           type: string
         cluster_uuid:
+          description: |-
+            The UUID of the cluster.
           type: string
         created_at:
           format: date-time
           readOnly: true
           type: string
         csr:
+          description: |-
+            Certificate Signing Request (CSR) for authenticating client key.
+
+            The CSR will be used by Magnum to generate a signed certificate
+            that client will use to communicate with the Bay/Cluster.
           minLength: 1
           type: string
         links:
@@ -1009,15 +999,24 @@ components:
         ca_cert_type:
           type: string
         cluster_uuid:
+          description: |-
+            The UUID of the cluster.
           type: string
         created_at:
           format: date-time
           readOnly: true
           type: string
         csr:
+          description: |-
+            Certificate Signing Request (CSR) for authenticating client key.
+
+            The CSR will be used by Magnum to generate a signed certificate
+            that client will use to communicate with the Bay/Cluster.
           minLength: 1
           type: string
         links:
+          description: |-
+            Links to the resources in question.
           items:
             description: |-
               A link representation.
@@ -1040,6 +1039,8 @@ components:
           readOnly: true
           type: array
         pem:
+          description: |-
+            CA certificate for the cluster.
           type: string
         updated_at:
           format: date-time
@@ -1355,8 +1356,9 @@ components:
           type: integer
         nodegroup:
           description: |-
-            The ID of node group. A node group is a subset of node instances within
-            a cluster that all have the same configuration.
+            The UUID or name of the node group to act on. A node group is a subset
+            of node instances within a cluster that all have the same configuration.
+            The default is the default worker node group of the cluster.
           maxLength: 255
           minLength: 1
           type: string
@@ -1961,8 +1963,9 @@ components:
           type: integer
         nodegroup:
           description: |-
-            The ID of node group. A node group is a subset of node instances within
-            a cluster that all have the same configuration.
+            The UUID or name of the node group to act on. A node group is a subset
+            of node instances within a cluster that all have the same configuration.
+            The default is the default worker node group of the cluster.
           maxLength: 255
           minLength: 1
           type: string
@@ -2008,6 +2011,8 @@ components:
       description: API representation of a collection of clusters.
       properties:
         clusters:
+          description: |-
+            The list of all clusters in Magnum.
           items:
             description: |-
               API representation of a cluster.
@@ -2016,26 +2021,52 @@ components:
               between the internal object model and the API representation of a Cluster.
             properties:
               api_address:
+                description: |-
+                  The endpoint URL of COE API exposed to end-users.
                 readOnly: true
                 type: string
               cluster_id:
                 readOnly: true
                 type: string
               cluster_template_id:
+                description: |-
+                  The UUID of the cluster template.
                 type: string
               coe_version:
+                description: |-
+                  Version info of chosen COE in cluster for helping client in picking
+                  the right version of client.
                 readOnly: true
                 type: string
               container_version:
                 readOnly: true
                 type: string
               create_timeout:
+                description: |-
+                  The timeout for cluster creation in minutes. The value expected is a
+                  positive integer and the default is 60 minutes. If the timeout is reached
+                  during cluster creation process, the operation will be aborted and the
+                  cluster status will be set to `CREATE_FAILED`.
                 type: integer
               created_at:
                 format: date-time
                 readOnly: true
                 type: string
               discovery_url:
+                description: |-
+                  The custom discovery url for node discovery. This is used by the COE to
+                  discover the servers that have been created to host the containers. The
+                  actual discovery mechanism varies with the COE. In some cases, Magnum fills
+                  in the server info in the discovery service. In other cases, if the
+                  `discovery_url` is not specified, Magnum will use the public discovery
+                  service at:
+
+                  ```
+                  https://discovery.etcd.io
+                  ```
+
+                  In this case, Magnum will generate a unique url here for each uster and
+                  store the info for the servers.
                 type: string
               docker_volume_size:
                 minimum: 1
@@ -2057,6 +2088,12 @@ components:
                 minLength: 1
                 type: string
               floating_ip_enabled:
+                description: |-
+                  Whether enable or not using the floating IP of cloud provider. Some
+                  cloud providers used floating IP, some used public IP, thus Magnum
+                  provide this option for specifying the choice of using floating IP.
+                  If it’s not set, the value of floating_ip_enabled in template
+                  will be used.
                 format: boolean
                 type: string
               health_status:
@@ -2070,6 +2107,11 @@ components:
                   type: string
                 type: object
               keypair:
+                description: |-
+                  The name of the SSH keypair to configure in the cluster servers
+                  for ssh access. Users will need the key to be able to ssh to the servers in
+                  the cluster. The login name is specific to the cluster driver, for
+                  example with fedora-atomic image, default login name is `fedora`.
                 maxLength: 255
                 minLength: 1
                 type: string
@@ -2106,11 +2148,26 @@ components:
                     - string
                 type: object
               links:
+                description: |-
+                  Links to the resources in question.
                 items:
                   description: |-
                     A link representation.
                   properties:
                     created_at:
+                      description: |-
+                        The date and time when the resource was created.
+
+                        The date and time stamp format is [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601):
+
+                        ```
+                        CCYY-MM-DDThh:mm:ss±hh:mm
+                        ```
+
+                        For example, `2015-08-27T09:49:58-05:00`.
+
+                        The `±hh:mm` value, if included, is the time zone as an offset
+                        from UTC.
                       format: date-time
                       readOnly: true
                       type: string
@@ -2121,6 +2178,22 @@ components:
                     type:
                       type: string
                     updated_at:
+                      description: |-
+                        The date and time when the resource was updated.
+
+                        The date and time stamp format is [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601):
+
+                        ```
+                        CCYY-MM-DDThh:mm:ss±hh:mm
+                        ```
+
+                        For example, `2015-08-27T09:49:58-05:00`.
+
+                        The `±hh:mm` value, if included, is the time zone as an offset
+                        from UTC. In the previous example, the offset value is `-05:00`.
+
+                        If the `updated_at` date and time stamp is not set, its value is
+                        `null`.
                       format: date-time
                       readOnly: true
                       type: string
@@ -2128,11 +2201,18 @@ components:
                 readOnly: true
                 type: array
               master_addresses:
+                description: |-
+                  List of floating IP of all master nodes.
                 items:
                   type: string
                 readOnly: true
                 type: array
               master_count:
+                description: |-
+                  The number of servers that will serve as master for the cluster. The
+                  default is 1. Set to more than 1 master to enable High Availability. If
+                  the option `master-lb-enabled` is specified in the cluster
+                  template, the master servers will be placed in a load balancer pool.
                 minimum: 1
                 type: integer
               master_flavor_id:
@@ -2140,29 +2220,48 @@ components:
                 minLength: 1
                 type: string
               master_lb_enabled:
+                description: |-
+                  Since multiple masters may exist in a cluster, a Neutron load balancer
+                  is created to provide the API endpoint for the cluster and to direct
+                  requests to the masters. In some cases, such as when the LBaaS service is
+                  not available, this option can be set to `false` to create a cluster
+                  without the load balancer. In this case, one of the masters will serve as
+                  the API endpoint. The default is `true`, i.e. to create the load
+                  balancer for the cluster.
                 format: boolean
                 type: string
               merge_labels:
                 format: boolean
                 type: string
               name:
+                description: |-
+                  Name of the resource.
                 maxLength: 242
                 minLength: 1
                 type: string
               node_addresses:
+                description: |-
+                  List of floating IP of all servers that serve as node.
                 items:
                   type: string
                 readOnly: true
                 type: array
               node_count:
+                description: |-
+                  The number of servers that will serve as node in the cluster. The
+                  default is 1.
                 type: integer
               project_id:
                 readOnly: true
                 type: string
               stack_id:
+                description: |-
+                  The reference UUID of orchestration stack from Heat orchestration service.
                 readOnly: true
                 type: string
               status:
+                description: |-
+                  The current state of the cluster.
                 enum:
                   - ADOPT_COMPLETE
                   - CHECK_COMPLETE
@@ -2184,6 +2283,8 @@ components:
                   - UPDATE_IN_PROGRESS
                 type: string
               status_reason:
+                description: |-
+                  The reason of cluster current status.
                 type: string
               updated_at:
                 format: date-time
@@ -2193,6 +2294,8 @@ components:
                 readOnly: true
                 type: string
               uuid:
+                description: |-
+                  The UUID of the cluster.
                 format: uuid
                 type: string
             required:
@@ -2454,14 +2557,22 @@ components:
           A complex type that represents a single json-patch operation.
         properties:
           op:
+            description: |-
+              The operation used to modify resource’s attributes. Supported operations
+              are following: `add`, `replace` and `remove`. In case of
+              `remove`, users only need to provide `path` for deleting attribute.
             enum:
               - add
               - remove
               - replace
             type: string
           path:
+            description: |-
+              Resource attribute’s name.
             type: string
           value:
+            description: |-
+              Resource attribute’s value.
             type:
               - integer
               - string
@@ -2476,6 +2587,8 @@ components:
         model and the API representation of NodeGroup."
       properties:
         cluster_id:
+          description: |-
+            The UUID of the cluster.
           format: uuid
           type: string
         created_at:
@@ -2483,20 +2596,38 @@ components:
           readOnly: true
           type: string
         docker_volume_size:
+          description: |-
+            The size in GB for the local storage on each server for the Docker daemon
+            to cache the images and host the containers. Cinder volumes provide the
+            storage. The default is 25 GB. For the `devicemapper` storage driver,
+            the minimum value is 3GB. For the `overlay` storage driver, the minimum
+            value is 1GB.
           minimum: 1
           type: integer
         flavor_id:
+          description: |-
+            The nova flavor ID or name for booting the node servers. The default is
+            `m1.small`.
           maxLength: 255
           minLength: 1
           type: string
         id:
+          description: |-
+            The internal ID of the node group.
           minimum: 1
           type: integer
         image_id:
+          description: |-
+            The name or UUID of the base image in Glance to boot the servers for the
+            cluster. The image must have the attribute `os_distro` defined as
+            appropriate for the cluster driver.
           maxLength: 255
           minLength: 1
           type: string
         is_default:
+          description: |-
+            Whether the node group was created together with the cluster. Default
+            node groups cannot be deleted.
           format: boolean
           type: string
         labels:
@@ -2506,6 +2637,10 @@ components:
               - integer
               - number
               - string
+          description: |-
+            Arbitrary labels in the form of `key=value` pairs. The accepted keys and
+            valid values are defined in the cluster drivers. They are used as a way
+            to pass additional parameters that are specific to a cluster driver.
           type: object
         labels_added:
           additionalProperties:
@@ -2514,6 +2649,8 @@ components:
               - integer
               - number
               - string
+          description: |-
+            Labels of the node group that the cluster does not have.
           type: object
         labels_overridden:
           additionalProperties:
@@ -2522,6 +2659,8 @@ components:
               - integer
               - number
               - string
+          description: |-
+            Labels of the node group whose value differs from the cluster label.
           type: object
         labels_skipped:
           additionalProperties:
@@ -2530,13 +2669,30 @@ components:
               - integer
               - number
               - string
+          description: |-
+            Labels of the cluster that the node group does not have.
           type: object
         links:
+          description: |-
+            Links to the resources in question.
           items:
             description: |-
               A link representation.
             properties:
               created_at:
+                description: |-
+                  The date and time when the resource was created.
+
+                  The date and time stamp format is [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601):
+
+                  ```
+                  CCYY-MM-DDThh:mm:ss±hh:mm
+                  ```
+
+                  For example, `2015-08-27T09:49:58-05:00`.
+
+                  The `±hh:mm` value, if included, is the time zone as an offset
+                  from UTC.
                 format: date-time
                 readOnly: true
                 type: string
@@ -2547,6 +2703,22 @@ components:
               type:
                 type: string
               updated_at:
+                description: |-
+                  The date and time when the resource was updated.
+
+                  The date and time stamp format is [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601):
+
+                  ```
+                  CCYY-MM-DDThh:mm:ss±hh:mm
+                  ```
+
+                  For example, `2015-08-27T09:49:58-05:00`.
+
+                  The `±hh:mm` value, if included, is the time zone as an offset
+                  from UTC. In the previous example, the offset value is `-05:00`.
+
+                  If the `updated_at` date and time stamp is not set, its value is
+                  `null`.
                 format: date-time
                 readOnly: true
                 type: string
@@ -2554,44 +2726,78 @@ components:
           readOnly: true
           type: array
         max_node_count:
+          description: |-
+            The maximum number of nodes in the node group, used by autoscaling.
           type: integer
         merge_labels:
           format: boolean
           type: string
         min_node_count:
+          description: |-
+            The minimum number of nodes in the node group, used by autoscaling. The
+            default is 0.
           type: integer
         name:
+          description: |-
+            Name of the resource.
           maxLength: 255
           minLength: 1
           type: string
         node_addresses:
+          description: |-
+            List of floating IP of all servers that serve as node.
           items:
             type: string
           readOnly: true
           type: array
         node_count:
+          description: |-
+            The number of servers that will serve as node in the cluster. The
+            default is 1.
           type: integer
         node_labels:
           additionalProperties:
             type: string
+          description: |-
+            Kubernetes node labels to apply to every node in the node group.
+            Not allowed on `master` node groups.
+
+            **New in version 1.14**
           type: object
         node_taints:
+          description: |-
+            Kubernetes node taints to apply to every node in the node group. Each
+            entry is an object with a required `key`, a required `effect` (one
+            of `NoSchedule`, `PreferNoSchedule` or `NoExecute`) and an
+            optional `value`. Not allowed on `master` node groups.
+
+            **New in version 1.14**
           items:
             additionalProperties:
               type: string
             type: object
           type: array
         project_id:
+          description: |-
+            The ID of the project that owns the resource.
           readOnly: true
           type: string
         role:
+          description: |-
+            The role of the nodes in the node group, for example `worker`. The
+            default is `worker`. Node groups with the `master` role cannot be
+            created.
           maxLength: 255
           minLength: 1
           type: string
         stack_id:
+          description: |-
+            The reference UUID of orchestration stack from Heat orchestration service.
           readOnly: true
           type: string
         status:
+          description: |-
+            The current state of the cluster.
           enum:
             - ADOPT_COMPLETE
             - CHECK_COMPLETE
@@ -2613,15 +2819,21 @@ components:
             - UPDATE_IN_PROGRESS
           type: string
         status_reason:
+          description: |-
+            The reason of cluster current status.
           type: string
         updated_at:
           format: date-time
           readOnly: true
           type: string
         uuid:
+          description: |-
+            The UUID of the node group.
           format: uuid
           type: string
         version:
+          description: |-
+            The version.
           type: string
       type: object
     ClustersNodegroupShowResponse:
@@ -2630,6 +2842,8 @@ components:
         model and the API representation of NodeGroup."
       properties:
         cluster_id:
+          description: |-
+            The UUID of the cluster.
           format: uuid
           type: string
         created_at:
@@ -2637,20 +2851,38 @@ components:
           readOnly: true
           type: string
         docker_volume_size:
+          description: |-
+            The size in GB for the local storage on each server for the Docker daemon
+            to cache the images and host the containers. Cinder volumes provide the
+            storage. The default is 25 GB. For the `devicemapper` storage driver,
+            the minimum value is 3GB. For the `overlay` storage driver, the minimum
+            value is 1GB.
           minimum: 1
           type: integer
         flavor_id:
+          description: |-
+            The nova flavor ID or name for booting the node servers. The default is
+            `m1.small`.
           maxLength: 255
           minLength: 1
           type: string
         id:
+          description: |-
+            The internal ID of the node group.
           minimum: 1
           type: integer
         image_id:
+          description: |-
+            The name or UUID of the base image in Glance to boot the servers for the
+            cluster. The image must have the attribute `os_distro` defined as
+            appropriate for the cluster driver.
           maxLength: 255
           minLength: 1
           type: string
         is_default:
+          description: |-
+            Whether the node group was created together with the cluster. Default
+            node groups cannot be deleted.
           format: boolean
           type: string
         labels:
@@ -2660,6 +2892,10 @@ components:
               - integer
               - number
               - string
+          description: |-
+            Arbitrary labels in the form of `key=value` pairs. The accepted keys and
+            valid values are defined in the cluster drivers. They are used as a way
+            to pass additional parameters that are specific to a cluster driver.
           type: object
         labels_added:
           additionalProperties:
@@ -2668,6 +2904,8 @@ components:
               - integer
               - number
               - string
+          description: |-
+            Labels of the node group that the cluster does not have.
           type: object
         labels_overridden:
           additionalProperties:
@@ -2676,6 +2914,8 @@ components:
               - integer
               - number
               - string
+          description: |-
+            Labels of the node group whose value differs from the cluster label.
           type: object
         labels_skipped:
           additionalProperties:
@@ -2684,13 +2924,30 @@ components:
               - integer
               - number
               - string
+          description: |-
+            Labels of the cluster that the node group does not have.
           type: object
         links:
+          description: |-
+            Links to the resources in question.
           items:
             description: |-
               A link representation.
             properties:
               created_at:
+                description: |-
+                  The date and time when the resource was created.
+
+                  The date and time stamp format is [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601):
+
+                  ```
+                  CCYY-MM-DDThh:mm:ss±hh:mm
+                  ```
+
+                  For example, `2015-08-27T09:49:58-05:00`.
+
+                  The `±hh:mm` value, if included, is the time zone as an offset
+                  from UTC.
                 format: date-time
                 readOnly: true
                 type: string
@@ -2701,6 +2958,22 @@ components:
               type:
                 type: string
               updated_at:
+                description: |-
+                  The date and time when the resource was updated.
+
+                  The date and time stamp format is [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601):
+
+                  ```
+                  CCYY-MM-DDThh:mm:ss±hh:mm
+                  ```
+
+                  For example, `2015-08-27T09:49:58-05:00`.
+
+                  The `±hh:mm` value, if included, is the time zone as an offset
+                  from UTC. In the previous example, the offset value is `-05:00`.
+
+                  If the `updated_at` date and time stamp is not set, its value is
+                  `null`.
                 format: date-time
                 readOnly: true
                 type: string
@@ -2708,44 +2981,78 @@ components:
           readOnly: true
           type: array
         max_node_count:
+          description: |-
+            The maximum number of nodes in the node group, used by autoscaling.
           type: integer
         merge_labels:
           format: boolean
           type: string
         min_node_count:
+          description: |-
+            The minimum number of nodes in the node group, used by autoscaling. The
+            default is 0.
           type: integer
         name:
+          description: |-
+            Name of the resource.
           maxLength: 255
           minLength: 1
           type: string
         node_addresses:
+          description: |-
+            List of floating IP of all servers that serve as node.
           items:
             type: string
           readOnly: true
           type: array
         node_count:
+          description: |-
+            The number of servers that will serve as node in the cluster. The
+            default is 1.
           type: integer
         node_labels:
           additionalProperties:
             type: string
+          description: |-
+            Kubernetes node labels to apply to every node in the node group.
+            Not allowed on `master` node groups.
+
+            **New in version 1.14**
           type: object
         node_taints:
+          description: |-
+            Kubernetes node taints to apply to every node in the node group. Each
+            entry is an object with a required `key`, a required `effect` (one
+            of `NoSchedule`, `PreferNoSchedule` or `NoExecute`) and an
+            optional `value`. Not allowed on `master` node groups.
+
+            **New in version 1.14**
           items:
             additionalProperties:
               type: string
             type: object
           type: array
         project_id:
+          description: |-
+            The ID of the project that owns the resource.
           readOnly: true
           type: string
         role:
+          description: |-
+            The role of the nodes in the node group, for example `worker`. The
+            default is `worker`. Node groups with the `master` role cannot be
+            created.
           maxLength: 255
           minLength: 1
           type: string
         stack_id:
+          description: |-
+            The reference UUID of orchestration stack from Heat orchestration service.
           readOnly: true
           type: string
         status:
+          description: |-
+            The current state of the cluster.
           enum:
             - ADOPT_COMPLETE
             - CHECK_COMPLETE
@@ -2767,15 +3074,21 @@ components:
             - UPDATE_IN_PROGRESS
           type: string
         status_reason:
+          description: |-
+            The reason of cluster current status.
           type: string
         updated_at:
           format: date-time
           readOnly: true
           type: string
         uuid:
+          description: |-
+            The UUID of the node group.
           format: uuid
           type: string
         version:
+          description: |-
+            The version.
           type: string
       type: object
     ClustersNodegroupsCreateResponse:
@@ -2784,6 +3097,8 @@ components:
         model and the API representation of NodeGroup."
       properties:
         cluster_id:
+          description: |-
+            The UUID of the cluster.
           format: uuid
           type: string
         created_at:
@@ -2794,6 +3109,9 @@ components:
           minimum: 1
           type: integer
         flavor_id:
+          description: |-
+            The nova flavor ID or name for booting the node servers. The default is
+            `m1.small`.
           maxLength: 255
           minLength: 1
           type: string
@@ -2801,10 +3119,17 @@ components:
           minimum: 1
           type: integer
         image_id:
+          description: |-
+            The name or UUID of the base image in Glance to boot the servers for the
+            cluster. The image must have the attribute `os_distro` defined as
+            appropriate for the cluster driver.
           maxLength: 255
           minLength: 1
           type: string
         is_default:
+          description: |-
+            Whether the node group was created together with the cluster. Default
+            node groups cannot be deleted.
           format: boolean
           type: string
         labels:
@@ -2814,6 +3139,10 @@ components:
               - integer
               - number
               - string
+          description: |-
+            Arbitrary labels in the form of `key=value` pairs. The accepted keys and
+            valid values are defined in the cluster drivers. They are used as a way
+            to pass additional parameters that are specific to a cluster driver.
           type: object
         labels_added:
           additionalProperties:
@@ -2822,6 +3151,8 @@ components:
               - integer
               - number
               - string
+          description: |-
+            Labels of the node group that the cluster does not have.
           type: object
         labels_overridden:
           additionalProperties:
@@ -2830,6 +3161,8 @@ components:
               - integer
               - number
               - string
+          description: |-
+            Labels of the node group whose value differs from the cluster label.
           type: object
         labels_skipped:
           additionalProperties:
@@ -2838,8 +3171,12 @@ components:
               - integer
               - number
               - string
+          description: |-
+            Labels of the cluster that the node group does not have.
           type: object
         links:
+          description: |-
+            Links to the resources in question.
           items:
             description: |-
               A link representation.
@@ -2862,13 +3199,20 @@ components:
           readOnly: true
           type: array
         max_node_count:
+          description: |-
+            The maximum number of nodes in the node group, used by autoscaling.
           type: integer
         merge_labels:
           format: boolean
           type: string
         min_node_count:
+          description: |-
+            The minimum number of nodes in the node group, used by autoscaling. The
+            default is 0.
           type: integer
         name:
+          description: |-
+            Name of the resource.
           maxLength: 255
           minLength: 1
           type: string
@@ -2878,21 +3222,42 @@ components:
           readOnly: true
           type: array
         node_count:
+          description: |-
+            The number of servers that will serve as node in the cluster. The
+            default is 1.
           type: integer
         node_labels:
           additionalProperties:
             type: string
+          description: |-
+            Kubernetes node labels to apply to every node in the node group.
+            Not allowed on `master` node groups.
+
+            **New in version 1.14**
           type: object
         node_taints:
+          description: |-
+            Kubernetes node taints to apply to every node in the node group. Each
+            entry is an object with a required `key`, a required `effect` (one
+            of `NoSchedule`, `PreferNoSchedule` or `NoExecute`) and an
+            optional `value`. Not allowed on `master` node groups.
+
+            **New in version 1.14**
           items:
             additionalProperties:
               type: string
             type: object
           type: array
         project_id:
+          description: |-
+            The ID of the project that owns the resource.
           readOnly: true
           type: string
         role:
+          description: |-
+            The role of the nodes in the node group, for example `worker`. The
+            default is `worker`. Node groups with the `master` role cannot be
+            created.
           maxLength: 255
           minLength: 1
           type: string
@@ -2927,6 +3292,8 @@ components:
           readOnly: true
           type: string
         uuid:
+          description: |-
+            The UUID of the node group.
           format: uuid
           type: string
         version:
@@ -2942,6 +3309,8 @@ components:
         next:
           type: string
         nodegroups:
+          description: |-
+            The list of node groups of the cluster.
           items:
             description: |-
               API representation of a Node group.
@@ -2960,6 +3329,9 @@ components:
                 minimum: 1
                 type: integer
               flavor_id:
+                description: |-
+                  The nova flavor ID or name for booting the node servers. The default is
+                  `m1.small`.
                 maxLength: 255
                 minLength: 1
                 type: string
@@ -2967,10 +3339,17 @@ components:
                 minimum: 1
                 type: integer
               image_id:
+                description: |-
+                  The name or UUID of the base image in Glance to boot the servers for the
+                  cluster. The image must have the attribute `os_distro` defined as
+                  appropriate for the cluster driver.
                 maxLength: 255
                 minLength: 1
                 type: string
               is_default:
+                description: |-
+                  Whether the node group was created together with the cluster. Default
+                  node groups cannot be deleted.
                 format: boolean
                 type: string
               labels:
@@ -3035,6 +3414,8 @@ components:
               min_node_count:
                 type: integer
               name:
+                description: |-
+                  Name of the resource.
                 maxLength: 255
                 minLength: 1
                 type: string
@@ -3044,6 +3425,9 @@ components:
                 readOnly: true
                 type: array
               node_count:
+                description: |-
+                  The number of servers that will serve as node in the cluster. The
+                  default is 1.
                 type: integer
               node_labels:
                 additionalProperties:
@@ -3059,13 +3443,21 @@ components:
                 readOnly: true
                 type: string
               role:
+                description: |-
+                  The role of the nodes in the node group, for example `worker`. The
+                  default is `worker`. Node groups with the `master` role cannot be
+                  created.
                 maxLength: 255
                 minLength: 1
                 type: string
               stack_id:
+                description: |-
+                  The reference UUID of orchestration stack from Heat orchestration service.
                 readOnly: true
                 type: string
               status:
+                description: |-
+                  The current state of the cluster.
                 enum:
                   - ADOPT_COMPLETE
                   - CHECK_COMPLETE
@@ -3093,6 +3485,8 @@ components:
                 readOnly: true
                 type: string
               uuid:
+                description: |-
+                  The UUID of the node group.
                 format: uuid
                 type: string
               version:
@@ -4095,6 +4489,8 @@ components:
       description: API representation of a collection of ClusterTemplates.
       properties:
         clustertemplates:
+          description: |-
+            The list of all cluster templates in Magnum.
           items:
             description: |-
               API representation of a ClusterTemplate.
@@ -4624,6 +5020,8 @@ components:
         model and the API representation of a cluster\nID."
       properties:
         uuid:
+          description: |-
+            The UUID of the cluster.
           format: uuid
           type: string
       type: object
@@ -4737,9 +5135,18 @@ components:
           readOnly: true
           type: string
         docker_volume_size:
+          description: |-
+            The size in GB for the local storage on each server for the Docker daemon
+            to cache the images and host the containers. Cinder volumes provide the
+            storage. The default is 25 GB. For the `devicemapper` storage driver,
+            the minimum value is 3GB. For the `overlay` storage driver, the minimum
+            value is 1GB.
           minimum: 1
           type: integer
         flavor_id:
+          description: |-
+            The nova flavor ID or name for booting the node servers. The default is
+            `m1.small`.
           maxLength: 255
           minLength: 1
           type: string
@@ -4747,6 +5154,10 @@ components:
           minimum: 1
           type: integer
         image_id:
+          description: |-
+            The name or UUID of the base image in Glance to boot the servers for the
+            cluster. The image must have the attribute `os_distro` defined as
+            appropriate for the cluster driver.
           maxLength: 255
           minLength: 1
           type: string
@@ -4760,6 +5171,10 @@ components:
               - integer
               - number
               - string
+          description: |-
+            Arbitrary labels in the form of `key=value` pairs. The accepted keys and
+            valid values are defined in the cluster drivers. They are used as a way
+            to pass additional parameters that are specific to a cluster driver.
           type: object
         labels_added:
           additionalProperties:
@@ -4808,13 +5223,24 @@ components:
           readOnly: true
           type: array
         max_node_count:
+          description: |-
+            The maximum number of nodes in the node group, used by autoscaling.
           type: integer
         merge_labels:
+          description: |-
+            Whether to merge the given `labels` with the labels of the cluster.
+            Without it, the node group only gets the given labels. Defaults to
+            `false`.
           format: boolean
           type: string
         min_node_count:
+          description: |-
+            The minimum number of nodes in the node group, used by autoscaling. The
+            default is 0.
           type: integer
         name:
+          description: |-
+            Name of the resource.
           maxLength: 255
           minLength: 1
           type: string
@@ -4824,12 +5250,27 @@ components:
           readOnly: true
           type: array
         node_count:
+          description: |-
+            The number of servers that will serve as node in the cluster. The
+            default is 1.
           type: integer
         node_labels:
           additionalProperties:
             type: string
+          description: |-
+            Kubernetes node labels to apply to every node in the node group.
+            Not allowed on `master` node groups.
+
+            **New in version 1.14**
           type: object
         node_taints:
+          description: |-
+            Kubernetes node taints to apply to every node in the node group. Each
+            entry is an object with a required `key`, a required `effect` (one
+            of `NoSchedule`, `PreferNoSchedule` or `NoExecute`) and an
+            optional `value`. Not allowed on `master` node groups.
+
+            **New in version 1.14**
           items:
             additionalProperties:
               type: string
@@ -4839,6 +5280,10 @@ components:
           readOnly: true
           type: string
         role:
+          description: |-
+            The role of the nodes in the node group, for example `worker`. The
+            default is `worker`. Node groups with the `master` role cannot be
+            created.
           maxLength: 255
           minLength: 1
           type: string
@@ -5123,8 +5568,12 @@ components:
             type: object
           type: array
         id:
+          description: |-
+            A common name for the version in question. Informative only, it has no real semantic meaning.
           type: string
         links:
+          description: |-
+            Links to the resources in question.
           items:
             description: |-
               A link representation.

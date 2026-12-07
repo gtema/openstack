@@ -35,11 +35,11 @@ use openstack_sdk::api::container_infrastructure_management::v1::cluster::nodegr
 use openstack_types::container_infrastructure_management::v1::cluster::nodegroup::response;
 use serde_json::Value;
 
-/// Create NodeGroup.
-///
-/// | param nodegroup: | | | --- | --- | | | a json document to create this
-/// NodeGroup. |
+/// Create a new node group in a cluster. The node group is created
+/// asynchronously. Without `flavor_id` or `image_id` the node group uses the
+/// flavor of the cluster and the image of its cluster template.
 #[derive(Args)]
+#[command(about = "Create a node group")]
 pub struct NodegroupCommand {
     /// Request Query parameters
     #[command(flatten)]
@@ -52,21 +52,35 @@ pub struct NodegroupCommand {
     #[arg(help_heading = "Body parameters", long)]
     cluster_id: Option<String>,
 
+    /// The size in GB for the local storage on each server for the Docker
+    /// daemon to cache the images and host the containers. Cinder volumes
+    /// provide the storage. The default is 25 GB. For the `devicemapper`
+    /// storage driver, the minimum value is 3GB. For the `overlay` storage
+    /// driver, the minimum value is 1GB.
     #[arg(help_heading = "Body parameters", long)]
     docker_volume_size: Option<i32>,
 
+    /// The nova flavor ID or name for booting the node servers. The default is
+    /// `m1.small`.
     #[arg(help_heading = "Body parameters", long)]
     flavor_id: Option<String>,
 
     #[arg(help_heading = "Body parameters", long)]
     id: Option<i32>,
 
+    /// The name or UUID of the base image in Glance to boot the servers for
+    /// the cluster. The image must have the attribute `os_distro` defined as
+    /// appropriate for the cluster driver.
     #[arg(help_heading = "Body parameters", long)]
     image_id: Option<String>,
 
     #[arg(help_heading = "Body parameters", long)]
     is_default: Option<String>,
 
+    /// Arbitrary labels in the form of `key=value` pairs. The accepted keys
+    /// and valid values are defined in the cluster drivers. They are used as a
+    /// way to pass additional parameters that are specific to a cluster
+    /// driver.
     #[arg(help_heading = "Body parameters", long, value_name="key=value", value_parser=parse_key_val::<String, String>)]
     labels: Option<Vec<(String, String)>>,
 
@@ -79,28 +93,51 @@ pub struct NodegroupCommand {
     #[arg(help_heading = "Body parameters", long, value_name="key=value", value_parser=parse_key_val::<String, String>)]
     labels_skipped: Option<Vec<(String, String)>>,
 
+    /// The maximum number of nodes in the node group, used by autoscaling.
     #[arg(help_heading = "Body parameters", long)]
     max_node_count: Option<i32>,
 
+    /// Whether to merge the given `labels` with the labels of the cluster.
+    /// Without it, the node group only gets the given labels. Defaults to
+    /// `false`.
     #[arg(help_heading = "Body parameters", long)]
     merge_labels: Option<String>,
 
+    /// The minimum number of nodes in the node group, used by autoscaling. The
+    /// default is 0.
     #[arg(help_heading = "Body parameters", long)]
     min_node_count: Option<i32>,
 
+    /// Name of the resource.
     #[arg(help_heading = "Body parameters", long)]
     name: Option<String>,
 
+    /// The number of servers that will serve as node in the cluster. The
+    /// default is 1.
     #[arg(help_heading = "Body parameters", long)]
     node_count: Option<i32>,
 
+    /// Kubernetes node labels to apply to every node in the node group. Not
+    /// allowed on `master` node groups.
+    ///
+    /// **New in version 1.14**
     #[arg(help_heading = "Body parameters", long, value_name="key=value", value_parser=parse_key_val::<String, String>)]
     node_labels: Option<Vec<(String, String)>>,
 
+    /// Kubernetes node taints to apply to every node in the node group. Each
+    /// entry is an object with a required `key`, a required `effect` (one of
+    /// `NoSchedule`, `PreferNoSchedule` or `NoExecute`) and an optional
+    /// `value`. Not allowed on `master` node groups.
+    ///
+    /// **New in version 1.14**
+    ///
     /// Parameter is an array, may be provided multiple times.
     #[arg(action=clap::ArgAction::Append, help_heading = "Body parameters", long, value_name="JSON", value_parser=openstack_cli_core::common::parse_json)]
     node_taints: Option<Vec<Value>>,
 
+    /// The role of the nodes in the node group, for example `worker`. The
+    /// default is `worker`. Node groups with the `master` role cannot be
+    /// created.
     #[arg(help_heading = "Body parameters", long)]
     role: Option<String>,
 

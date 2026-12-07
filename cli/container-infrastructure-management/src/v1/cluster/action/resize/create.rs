@@ -49,8 +49,10 @@ pub struct ResizeCommand {
     #[arg(help_heading = "Body parameters", long)]
     node_count: i32,
 
-    /// The ID of node group. A node group is a subset of node instances within
-    /// a cluster that all have the same configuration.
+    /// The UUID or name of the node group to act on. A node group is a subset
+    /// of node instances within a cluster that all have the same
+    /// configuration. The default is the default worker node group of the
+    /// cluster.
     #[arg(help_heading = "Body parameters", long)]
     nodegroup: Option<String>,
 

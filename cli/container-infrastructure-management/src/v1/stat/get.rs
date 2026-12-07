@@ -35,10 +35,13 @@ use openstack_sdk::api::identity::v3::project::find as find_project;
 use openstack_types::container_infrastructure_management::v1::stat::response;
 use tracing::warn;
 
-/// Show overall Magnum system stats. If the requester is non-admin user show
-/// self stats.
+/// Show Magnum cluster stats.
+///
+/// An admin user gets overall system stats, or the stats of the given project
+/// when `project_id` is set. A non-admin user gets the stats of their own
+/// project.
 #[derive(Args)]
-#[command(about = "Show overall stats")]
+#[command(about = "Show stats")]
 pub struct StatCommand {
     /// Request Query parameters
     #[command(flatten)]

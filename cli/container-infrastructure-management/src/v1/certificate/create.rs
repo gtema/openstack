@@ -31,11 +31,9 @@ use openstack_sdk::api::QueryAsync;
 use openstack_sdk::api::container_infrastructure_management::v1::certificate::create;
 use openstack_types::container_infrastructure_management::v1::certificate::response;
 
-/// Sign a new certificate by the CA.
-///
-/// | param certificate: | | | --- | --- | | | a certificate within the request
-/// body. |
+/// Sign client key and generate the CA certificate for a cluster
 #[derive(Args)]
+#[command(about = "Generate the CA certificate for a cluster")]
 pub struct CertificateCommand {
     /// Request Query parameters
     #[command(flatten)]
@@ -48,9 +46,14 @@ pub struct CertificateCommand {
     #[arg(help_heading = "Body parameters", long)]
     ca_cert_type: Option<String>,
 
+    /// The UUID of the cluster.
     #[arg(help_heading = "Body parameters", long)]
     cluster_uuid: Option<String>,
 
+    /// Certificate Signing Request (CSR) for authenticating client key.
+    ///
+    /// The CSR will be used by Magnum to generate a signed certificate that
+    /// client will use to communicate with the Bay/Cluster.
     #[arg(help_heading = "Body parameters", long)]
     csr: Option<String>,
 

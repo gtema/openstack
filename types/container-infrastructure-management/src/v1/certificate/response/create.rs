@@ -26,6 +26,7 @@ pub struct CertificateResponse {
     #[structable(optional)]
     pub ca_cert_type: Option<String>,
 
+    /// The UUID of the cluster.
     #[serde(default)]
     #[structable(optional)]
     pub cluster_uuid: Option<String>,
@@ -34,14 +35,20 @@ pub struct CertificateResponse {
     #[structable(optional)]
     pub created_at: Option<String>,
 
+    /// Certificate Signing Request (CSR) for authenticating client key.
+    ///
+    /// The CSR will be used by Magnum to generate a signed certificate that
+    /// client will use to communicate with the Bay/Cluster.
     #[serde(default)]
     #[structable(optional)]
     pub csr: Option<String>,
 
+    /// Links to the resources in question.
     #[serde(default)]
     #[structable(optional, serialize)]
     pub links: Option<Vec<Links>>,
 
+    /// CA certificate for the cluster.
     #[serde(default)]
     #[structable(optional)]
     pub pem: Option<String>,

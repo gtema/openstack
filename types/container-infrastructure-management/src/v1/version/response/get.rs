@@ -42,10 +42,13 @@ pub struct VersionResponse {
     #[structable(optional, serialize)]
     pub credentials: Option<Vec<Credentials>>,
 
+    /// A common name for the version in question. Informative only, it has no
+    /// real semantic meaning.
     #[serde(default)]
     #[structable(optional)]
     pub id: Option<String>,
 
+    /// Links to the resources in question.
     #[serde(default)]
     #[structable(optional, serialize)]
     pub links: Option<Vec<Links>>,
