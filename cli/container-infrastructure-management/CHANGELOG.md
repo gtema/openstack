@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.15.0](https://github.com/gtema/openstack/compare/openstack-cli-container-infrastructure-management-v0.14.0...openstack-cli-container-infrastructure-management-v0.15.0) - 2026-12-07
+
+### Added
+
+- Drop magnum federation cli ([#2208](https://github.com/gtema/openstack/pull/2208))
+
+### Fixed
+
+- Updates from Magnum codegen ([#2229](https://github.com/gtema/openstack/pull/2229))
+- Fix magnum pecan route extraction ([#2198](https://github.com/gtema/openstack/pull/2198))
+- Remove stale magnum nodegroup purge command ([#2197](https://github.com/gtema/openstack/pull/2197))
+- RST conversion and API-ref description merge ([#2196](https://github.com/gtema/openstack/pull/2196))
+
+### Other
+
+- Address clippy warnings ([#2133](https://github.com/gtema/openstack/pull/2133))
+
 ## [0.13.8](https://github.com/gtema/openstack/compare/openstack-cli-container-infrastructure-management-v0.13.7...openstack-cli-container-infrastructure-management-v0.13.8) - 2026-09-07
 
 ### Added
