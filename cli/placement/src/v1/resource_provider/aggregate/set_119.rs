@@ -48,10 +48,15 @@ pub struct AggregateCommand {
     #[command(flatten)]
     path: PathParameters,
 
+    /// A list of aggregate uuids. Previously nonexistent aggregates are
+    /// created automatically.
+    ///
     /// Parameter is an array, may be provided multiple times.
     #[arg(action=clap::ArgAction::Append, help_heading = "Body parameters", long)]
     aggregates: Vec<String>,
 
+    /// A consistent view marker that assists with the management of concurrent
+    /// resource provider updates.
     #[arg(help_heading = "Body parameters", long)]
     resource_provider_generation: i32,
 }

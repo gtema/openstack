@@ -37,16 +37,21 @@ use std::collections::BTreeMap;
 #[derive(Builder, Debug, Deserialize, Clone, Serialize)]
 #[builder(setter(strip_option))]
 pub struct AllocationsItem<'a> {
+    /// A consistent view marker that assists with the management of concurrent
+    /// resource provider updates. The value is ignored; it is present to
+    /// preserve symmetry between read and write representations.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(default, setter(into))]
     pub(crate) generation: Option<i32>,
 
+    /// A dictionary of resource records keyed by resource class name.
     #[serde()]
     #[builder(private, setter(into, name = "_resources"))]
     pub(crate) resources: BTreeMap<Cow<'a, str>, i32>,
 }
 
 impl<'a> AllocationsItemBuilder<'a> {
+    /// A dictionary of resource records keyed by resource class name.
     pub fn resources<I, K, V>(&mut self, iter: I) -> &mut Self
     where
         I: Iterator<Item = (K, V)>,
@@ -63,12 +68,19 @@ impl<'a> AllocationsItemBuilder<'a> {
 #[derive(Builder, Debug, Clone)]
 #[builder(setter(strip_option))]
 pub struct Request<'a> {
+    /// A list of dictionaries.
     #[builder(private, setter(into, name = "_allocations"))]
     pub(crate) allocations: BTreeMap<Cow<'a, str>, AllocationsItem<'a>>,
 
+    /// The uuid of a project.
+    ///
+    /// **New in version 1.8**
     #[builder(setter(into))]
     pub(crate) project_id: Cow<'a, str>,
 
+    /// The uuid of a user.
+    ///
+    /// **New in version 1.8**
     #[builder(setter(into))]
     pub(crate) user_id: Cow<'a, str>,
 
@@ -87,6 +99,7 @@ impl<'a> Request<'a> {
 }
 
 impl<'a> RequestBuilder<'a> {
+    /// A list of dictionaries.
     pub fn allocations<I, K, V>(&mut self, iter: I) -> &mut Self
     where
         I: Iterator<Item = (K, V)>,
@@ -181,7 +194,7 @@ impl RestEndpoint for Request<'_> {
 /// any codegen-side simplification -- keeps `required`, `oneOf`/mutex
 /// constraints, `enum`, ranges and descriptions that the generated struct's
 /// `Option<T>` fields alone do not express).
-pub const BODY_SCHEMA: &str = "{\"additionalProperties\": false, \"properties\": {\"allocations\": {\"additionalProperties\": false, \"minProperties\": 1, \"patternProperties\": {\"^[0-9a-fA-F-]{36}$\": {\"additionalProperties\": false, \"properties\": {\"generation\": {\"type\": \"integer\"}, \"resources\": {\"additionalProperties\": false, \"minProperties\": 1, \"patternProperties\": {\"^[A-Z0-9_]+$\": {\"minimum\": 1, \"type\": \"integer\"}}, \"type\": \"object\"}}, \"required\": [\"resources\"], \"type\": \"object\"}}, \"type\": \"object\"}, \"project_id\": {\"maxLength\": 255, \"minLength\": 1, \"type\": \"string\"}, \"user_id\": {\"maxLength\": 255, \"minLength\": 1, \"type\": \"string\"}}, \"required\": [\"allocations\", \"project_id\", \"user_id\"], \"type\": \"object\", \"x-openstack\": {\"max-ver\": \"1.27\", \"min-ver\": \"1.12\"}}";
+pub const BODY_SCHEMA: &str = "{\"additionalProperties\": false, \"properties\": {\"allocations\": {\"additionalProperties\": false, \"description\": \"A list of dictionaries.\", \"minProperties\": 1, \"patternProperties\": {\"^[0-9a-fA-F-]{36}$\": {\"additionalProperties\": false, \"properties\": {\"generation\": {\"description\": \"A consistent view marker that assists with the management of concurrent resource provider updates. The value is ignored; it is present to preserve symmetry between read and write representations.\", \"type\": \"integer\"}, \"resources\": {\"additionalProperties\": false, \"description\": \"A dictionary of resource records keyed by resource class name.\", \"minProperties\": 1, \"patternProperties\": {\"^[A-Z0-9_]+$\": {\"minimum\": 1, \"type\": \"integer\"}}, \"type\": \"object\"}}, \"required\": [\"resources\"], \"type\": \"object\"}}, \"type\": \"object\"}, \"project_id\": {\"description\": \"The uuid of a project.\\n\\n**New in version 1.8**\", \"maxLength\": 255, \"minLength\": 1, \"type\": \"string\"}, \"user_id\": {\"description\": \"The uuid of a user.\\n\\n**New in version 1.8**\", \"maxLength\": 255, \"minLength\": 1, \"type\": \"string\"}}, \"required\": [\"allocations\", \"project_id\", \"user_id\"], \"type\": \"object\", \"x-openstack\": {\"max-ver\": \"1.27\", \"min-ver\": \"1.12\"}}";
 
 #[cfg(test)]
 mod tests {

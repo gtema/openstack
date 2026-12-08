@@ -51,12 +51,19 @@ pub struct AllocationCommand {
     #[command(flatten)]
     path: PathParameters,
 
+    /// A list of dictionaries.
     #[arg(help_heading = "Body parameters", long, value_name="key=value", value_parser=parse_key_val::<String, Value>)]
     allocations: Vec<(String, Value)>,
 
+    /// The uuid of a project.
+    ///
+    /// **New in version 1.8**
     #[arg(help_heading = "Body parameters", long)]
     project_id: String,
 
+    /// The uuid of a user.
+    ///
+    /// **New in version 1.8**
     #[arg(help_heading = "Body parameters", long)]
     user_id: String,
 }

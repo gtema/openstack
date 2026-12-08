@@ -27,11 +27,9 @@ use openstack_cli_core::error::OpenStackCliError;
 use openstack_cli_core::output::OutputProcessor;
 use openstack_sdk::AsyncOpenStack;
 
-use openstack_cli_core::common::parse_key_val;
 use openstack_sdk::api::QueryAsync;
 use openstack_sdk::api::placement::v1::resource_provider::inventory::create;
 use openstack_types::placement::v1::resource_provider::inventory::response;
-use serde_json::Value;
 
 /// POST to create one inventory.
 ///
@@ -47,14 +45,29 @@ pub struct InventoryCommand {
     #[command(flatten)]
     path: PathParameters,
 
-    /// A dictionary of inventories keyed by resource classes.
-    #[arg(help_heading = "Body parameters", long, value_name="key=value", value_parser=parse_key_val::<String, Value>)]
-    inventories: Vec<(String, Value)>,
-
-    /// A consistent view marker that assists with the management of concurrent
-    /// resource provider updates.
     #[arg(help_heading = "Body parameters", long)]
-    resource_provider_generation: i32,
+    allocation_ratio: Option<f32>,
+
+    #[arg(help_heading = "Body parameters", long)]
+    max_unit: Option<i32>,
+
+    #[arg(help_heading = "Body parameters", long)]
+    min_unit: Option<i32>,
+
+    #[arg(help_heading = "Body parameters", long)]
+    reserved: Option<i32>,
+
+    #[arg(help_heading = "Body parameters", long)]
+    resource_class: String,
+
+    #[arg(help_heading = "Body parameters", long)]
+    resource_provider_generation: Option<i32>,
+
+    #[arg(help_heading = "Body parameters", long)]
+    step_size: Option<i32>,
+
+    #[arg(help_heading = "Body parameters", long)]
+    total: i32,
 }
 
 /// Query parameters
@@ -95,20 +108,41 @@ impl InventoryCommand {
         ep_builder.uuid(&self.path.uuid);
 
         // Set body parameters
-        // Set Request.inventories data
+        // Set Request.allocation_ratio data
+        if let Some(arg) = &self.allocation_ratio {
+            ep_builder.allocation_ratio(*arg);
+        }
 
-        ep_builder.inventories(
-            self.inventories
-                .iter()
-                .map(|(k, v)| {
-                    serde_json::from_value(v.to_owned()).map(|v: create::InventoriesItem| (k, v))
-                })
-                .collect::<Result<Vec<_>, _>>()?
-                .into_iter(),
-        );
+        // Set Request.max_unit data
+        if let Some(arg) = &self.max_unit {
+            ep_builder.max_unit(*arg);
+        }
+
+        // Set Request.min_unit data
+        if let Some(arg) = &self.min_unit {
+            ep_builder.min_unit(*arg);
+        }
+
+        // Set Request.reserved data
+        if let Some(arg) = &self.reserved {
+            ep_builder.reserved(*arg);
+        }
+
+        // Set Request.resource_class data
+        ep_builder.resource_class(&self.resource_class);
 
         // Set Request.resource_provider_generation data
-        ep_builder.resource_provider_generation(self.resource_provider_generation);
+        if let Some(arg) = &self.resource_provider_generation {
+            ep_builder.resource_provider_generation(*arg);
+        }
+
+        // Set Request.step_size data
+        if let Some(arg) = &self.step_size {
+            ep_builder.step_size(*arg);
+        }
+
+        // Set Request.total data
+        ep_builder.total(self.total);
 
         let ep = ep_builder
             .build()
