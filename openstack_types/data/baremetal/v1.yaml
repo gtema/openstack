@@ -379,6 +379,8 @@ paths:
       summary: List Deploy Templates
       tags:
         - deploy_templates
+      x-openstack:
+        min-ver: '1.55'
     post:
       description: |-
         Creates a deploy template.
@@ -402,6 +404,8 @@ paths:
       summary: Create Deploy Template
       tags:
         - deploy_templates
+      x-openstack:
+        min-ver: '1.55'
   /v1/deploy_templates/{deploy_template_id}:
     delete:
       description: |-
@@ -417,6 +421,8 @@ paths:
       summary: Delete Deploy Template
       tags:
         - deploy_templates
+      x-openstack:
+        min-ver: '1.55'
     get:
       description: |-
         Shows details for a deploy template.
@@ -437,6 +443,8 @@ paths:
       summary: Show Deploy Template Details
       tags:
         - deploy_templates
+      x-openstack:
+        min-ver: '1.55'
     parameters:
       - $ref: '#/components/parameters/deploy_templates_deploy_template_id'
     patch:
@@ -462,6 +470,8 @@ paths:
       summary: Update a Deploy Template
       tags:
         - deploy_templates
+      x-openstack:
+        min-ver: '1.55'
   /v1/drivers:
     get:
       description: |-
@@ -857,6 +867,8 @@ paths:
       summary: Show Allocation by Node
       tags:
         - nodes
+      x-openstack:
+        min-ver: '1.52'
     parameters:
       - $ref: '#/components/parameters/nodes_allocation_node_id'
   /v1/nodes/{node_id}/allocation/{allocation_id}:
@@ -869,6 +881,8 @@ paths:
           description: Ok
       tags:
         - nodes
+      x-openstack:
+        min-ver: '1.52'
     parameters:
       - $ref: '#/components/parameters/nodes_allocation_allocation_id'
       - $ref: '#/components/parameters/nodes_allocation_node_id'
