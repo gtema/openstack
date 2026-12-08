@@ -25,6 +25,7 @@ default = [
   "network",
   "object_store",
   "placement",
+  "resource_optimization",
   "shared_file_system",
 ]
 accelerator = ["dep:openstack-types-accelerator"]
@@ -40,6 +41,7 @@ load_balancer = ["dep:openstack-types-load-balancer"]
 network = ["dep:openstack-types-network"]
 object_store = ["dep:openstack-types-object-store"]
 placement = ["dep:openstack-types-placement"]
+resource_optimization = ["dep:openstack-types-resource-optimization"]
 shared_file_system = ["dep:openstack-types-shared-file-system"]
 # include openapi specs
 openapi = []
@@ -59,6 +61,7 @@ openstack-types-load-balancer = { path = "../types/load-balancer/", version = "0
 openstack-types-network = { path = "../types/network/", version = "0.24", optional = true}
 openstack-types-object-store = { path = "../types/object-store/", version = "0.24", optional = true}
 openstack-types-placement = { path = "../types/placement/", version = "0.24", optional = true}
+openstack-types-resource-optimization = { path = "../types/resource-optimization/", version = "0.1", optional = true}
 openstack-types-shared-file-system = { path = "../types/shared-file-system/", version = "0.1", optional = true}
 serde = { workspace = true }
 serde_json = { workspace = true }

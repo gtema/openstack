@@ -15,6 +15,8 @@ build = "build.rs"
 default = [
   "async",
   "sync",
+  "accelerator",
+  "baremetal",
   "block_storage",
   "compute",
   "container_infra",
@@ -25,8 +27,12 @@ default = [
   "load_balancer",
   "network",
   "object_store",
-  "placement"
+  "placement",
+  "resource_optimization",
+  "shared_file_system"
 ]
+accelerator = ["dep:openstack-sdk-accelerator"]
+baremetal = ["dep:openstack-sdk-baremetal"]
 block_storage = ["dep:openstack-sdk-block-storage"]
 compute = ["dep:openstack-sdk-compute"]
 container_infra = ["dep:openstack-sdk-container-infrastructure-management"]
@@ -38,8 +44,12 @@ load_balancer = ["dep:openstack-sdk-load-balancer"]
 network = ["dep:openstack-sdk-network"]
 object_store = ["dep:openstack-sdk-object-store"]
 placement = ["dep:openstack-sdk-placement"]
+resource_optimization = ["dep:openstack-sdk-resource-optimization"]
+shared_file_system = ["dep:openstack-sdk-shared-file-system"]
 sync = ["async",
   "openstack_sdk_core/sync",
+  "openstack-sdk-accelerator?/sync",
+  "openstack-sdk-baremetal?/sync",
   "openstack-sdk-block-storage?/sync",
   "openstack-sdk-compute?/sync",
   "openstack-sdk-container-infrastructure-management?/sync",
@@ -50,9 +60,13 @@ sync = ["async",
   "openstack-sdk-load-balancer?/sync",
   "openstack-sdk-network?/sync",
   "openstack-sdk-object-store?/sync",
-  "openstack-sdk-placement?/sync"
+  "openstack-sdk-placement?/sync",
+  "openstack-sdk-resource-optimization?/sync",
+  "openstack-sdk-shared-file-system?/sync"
 ]
 async = ["openstack_sdk_core/async",
+  "openstack-sdk-accelerator?/async",
+  "openstack-sdk-baremetal?/async",
   "openstack-sdk-block-storage?/async",
   "openstack-sdk-compute?/async",
   "openstack-sdk-container-infrastructure-management?/async",
@@ -63,7 +77,9 @@ async = ["openstack_sdk_core/async",
   "openstack-sdk-load-balancer?/async",
   "openstack-sdk-network?/async",
   "openstack-sdk-object-store?/async",
-  "openstack-sdk-placement?/async"
+  "openstack-sdk-placement?/async",
+  "openstack-sdk-resource-optimization?/async",
+  "openstack-sdk-shared-file-system?/async"
 ]
 client_der = []
 client_pem = []
@@ -105,6 +121,8 @@ openstack-sdk-auth-websso = { version = "0.24", path = "../sdk/auth-websso/" }
 openstack_sdk_core.workspace = true
 parking_lot = "0.13"
 petgraph = "0.8"
+openstack-sdk-accelerator = { path = "../sdk/accelerator/", version = "^0.1", optional = true }
+openstack-sdk-baremetal = { path = "../sdk/baremetal/", version = "^0.1", optional = true }
 openstack-sdk-block-storage = { path = "../sdk/block-storage/", version = "^0.24", optional = true }
 openstack-sdk-compute = { path = "../sdk/compute/", version = "^0.24", optional = true }
 openstack-sdk-container-infrastructure-management = { path = "../sdk/container-infrastructure-management/", version = "^0.24", optional = true }
@@ -116,6 +134,8 @@ openstack-sdk-load-balancer = { path = "../sdk/load-balancer/", version = "^0.24
 openstack-sdk-network = { path = "../sdk/network/", version = "^0.24", optional = true }
 openstack-sdk-object-store = { path = "../sdk/object-store/", version = "^0.24", optional = true }
 openstack-sdk-placement= { path = "../sdk/placement/", version = "^0.24", optional = true }
+openstack-sdk-resource-optimization = { path = "../sdk/resource-optimization/", version = "^0.1", optional = true }
+openstack-sdk-shared-file-system = { path = "../sdk/shared-file-system/", version = "^0.1", optional = true }
 reqwest = { workspace = true, features = ["rustls", "stream", "gzip", "deflate", "json", "http2",
   "socks", "system-proxy"] }
 secrecy.workspace = true

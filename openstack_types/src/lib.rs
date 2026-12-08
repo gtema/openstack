@@ -43,5 +43,7 @@ pub mod network;
 pub mod object_store;
 #[cfg(feature = "placement")]
 pub mod placement;
+#[cfg(feature = "resource_optimization")]
+pub mod resource_optimization;
 #[cfg(feature = "shared_file_system")]
 pub mod shared_file_system;

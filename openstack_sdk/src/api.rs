@@ -145,6 +145,10 @@ pub use openstack_sdk_core::api::*;
 mod client;
 mod error;
 
+#[cfg(feature = "accelerator")]
+pub mod accelerator;
+#[cfg(feature = "baremetal")]
+pub mod baremetal;
 #[cfg(feature = "block_storage")]
 pub mod block_storage;
 #[cfg(feature = "compute")]
@@ -169,6 +173,10 @@ pub mod network;
 pub mod object_store;
 #[cfg(feature = "placement")]
 pub mod placement;
+#[cfg(feature = "resource_optimization")]
+pub mod resource_optimization;
+#[cfg(feature = "shared_file_system")]
+pub mod shared_file_system;
 
 pub use self::error::ApiError;
 pub use self::error::BodyError;

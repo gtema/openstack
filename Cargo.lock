@@ -3742,6 +3742,21 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7e036b411754132fd6b74e94b74e9a13c5cf606fa93d1885c35860d3060820b1"
 
 [[package]]
+name = "openstack-cli-accelerator"
+version = "0.1.0"
+dependencies = [
+ "clap",
+ "eyre",
+ "http",
+ "openstack-cli-core",
+ "openstack_sdk",
+ "openstack_sdk_core",
+ "openstack_types",
+ "serde_json",
+ "tracing",
+]
+
+[[package]]
 name = "openstack-cli-api"
 version = "0.15.0"
 dependencies = [
@@ -3768,6 +3783,21 @@ dependencies = [
  "serde",
  "serde_json",
  "structable",
+ "tracing",
+]
+
+[[package]]
+name = "openstack-cli-baremetal"
+version = "0.1.0"
+dependencies = [
+ "clap",
+ "eyre",
+ "http",
+ "openstack-cli-core",
+ "openstack_sdk",
+ "openstack_sdk_core",
+ "openstack_types",
+ "serde_json",
  "tracing",
 ]
 
@@ -4035,6 +4065,52 @@ dependencies = [
  "serde_json",
  "structable",
  "tracing",
+]
+
+[[package]]
+name = "openstack-cli-resource-optimization"
+version = "0.1.0"
+dependencies = [
+ "clap",
+ "eyre",
+ "http",
+ "openstack-cli-core",
+ "openstack_sdk",
+ "openstack_sdk_core",
+ "openstack_types",
+ "serde_json",
+ "tracing",
+]
+
+[[package]]
+name = "openstack-cli-shared-file-system"
+version = "0.1.0"
+dependencies = [
+ "clap",
+ "eyre",
+ "http",
+ "openstack-cli-core",
+ "openstack_sdk",
+ "openstack_sdk_core",
+ "openstack_types",
+ "serde_json",
+ "tracing",
+]
+
+[[package]]
+name = "openstack-sdk-accelerator"
+version = "0.1.0"
+dependencies = [
+ "bytes",
+ "derive_builder",
+ "http",
+ "httpmock",
+ "openstack_sdk_core",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tracing",
+ "tracing-test",
 ]
 
 [[package]]
@@ -4312,6 +4388,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "openstack-sdk-baremetal"
+version = "0.1.0"
+dependencies = [
+ "bytes",
+ "derive_builder",
+ "http",
+ "httpmock",
+ "openstack_sdk_core",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tracing",
+ "tracing-test",
+]
+
+[[package]]
 name = "openstack-sdk-block-storage"
 version = "0.24.0"
 dependencies = [
@@ -4521,6 +4613,38 @@ dependencies = [
 ]
 
 [[package]]
+name = "openstack-sdk-resource-optimization"
+version = "0.1.0"
+dependencies = [
+ "bytes",
+ "derive_builder",
+ "http",
+ "httpmock",
+ "openstack_sdk_core",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tracing",
+ "tracing-test",
+]
+
+[[package]]
+name = "openstack-sdk-shared-file-system"
+version = "0.1.0"
+dependencies = [
+ "bytes",
+ "derive_builder",
+ "http",
+ "httpmock",
+ "openstack_sdk_core",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tracing",
+ "tracing-test",
+]
+
+[[package]]
 name = "openstack-sdk-websso-host"
 version = "0.1.2"
 dependencies = [
@@ -4672,6 +4796,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "openstack-types-resource-optimization"
+version = "0.1.0"
+dependencies = [
+ "openstack-types-core",
+ "serde",
+ "serde_json",
+ "structable",
+]
+
+[[package]]
 name = "openstack-types-shared-file-system"
 version = "0.1.0"
 dependencies = [
@@ -4694,8 +4828,10 @@ dependencies = [
  "futures",
  "http",
  "md5",
+ "openstack-cli-accelerator",
  "openstack-cli-api",
  "openstack-cli-auth",
+ "openstack-cli-baremetal",
  "openstack-cli-block-storage",
  "openstack-cli-catalog",
  "openstack-cli-compute",
@@ -4711,6 +4847,8 @@ dependencies = [
  "openstack-cli-object-store",
  "openstack-cli-placement",
  "openstack-cli-plugin",
+ "openstack-cli-resource-optimization",
+ "openstack-cli-shared-file-system",
  "openstack_sdk",
  "rand 0.10.4",
  "reqwest",
@@ -4737,6 +4875,7 @@ dependencies = [
  "httpmock",
  "inventory",
  "jiff 1.1.0",
+ "openstack-sdk-accelerator",
  "openstack-sdk-auth-applicationcredential",
  "openstack-sdk-auth-core",
  "openstack-sdk-auth-federation",
@@ -4749,6 +4888,7 @@ dependencies = [
  "openstack-sdk-auth-token",
  "openstack-sdk-auth-totp",
  "openstack-sdk-auth-websso",
+ "openstack-sdk-baremetal",
  "openstack-sdk-block-storage",
  "openstack-sdk-compute",
  "openstack-sdk-container-infrastructure-management",
@@ -4761,6 +4901,8 @@ dependencies = [
  "openstack-sdk-object-store",
  "openstack-sdk-placement",
  "openstack-sdk-plugin-wasm",
+ "openstack-sdk-resource-optimization",
+ "openstack-sdk-shared-file-system",
  "openstack_sdk_core",
  "parking_lot 0.13.0",
  "petgraph 0.8.3",
@@ -4890,6 +5032,7 @@ dependencies = [
  "openstack-types-network",
  "openstack-types-object-store",
  "openstack-types-placement",
+ "openstack-types-resource-optimization",
  "openstack-types-shared-file-system",
  "openstack_sdk",
  "reqwest",

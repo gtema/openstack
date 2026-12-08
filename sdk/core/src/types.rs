@@ -33,6 +33,8 @@ pub use common::{IdAndName, NameOrId};
 /// Supported Service Types
 #[derive(Debug, Clone, Eq, PartialEq)]
 pub enum ServiceType {
+    Accelerator,
+    Baremetal,
     BlockStorage,
     Compute,
     ContainerInfrastructureManagement,
@@ -44,12 +46,16 @@ pub enum ServiceType {
     Network,
     ObjectStore,
     Placement,
+    ResourceOptimization,
+    SharedFileSystem,
     Other(String),
 }
 
 impl fmt::Display for ServiceType {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
+            ServiceType::Accelerator => write!(f, "accelerator"),
+            ServiceType::Baremetal => write!(f, "baremetal"),
             ServiceType::BlockStorage => write!(f, "block-storage"),
             ServiceType::Compute => write!(f, "compute"),
             ServiceType::ContainerInfrastructureManagement => {
@@ -63,6 +69,8 @@ impl fmt::Display for ServiceType {
             ServiceType::Network => write!(f, "network"),
             ServiceType::ObjectStore => write!(f, "object-store"),
             ServiceType::Placement => write!(f, "placement"),
+            ServiceType::ResourceOptimization => write!(f, "resource-optimization"),
+            ServiceType::SharedFileSystem => write!(f, "shared-file-system"),
             ServiceType::Other(x) => write!(f, "{x}"),
         }
     }
@@ -71,6 +79,8 @@ impl fmt::Display for ServiceType {
 impl From<&str> for ServiceType {
     fn from(val: &str) -> ServiceType {
         match val {
+            "accelerator" => ServiceType::Accelerator,
+            "baremetal" => ServiceType::Baremetal,
             "block-storage" => ServiceType::BlockStorage,
             "compute" => ServiceType::Compute,
             "container-infrastructure-management" => ServiceType::ContainerInfrastructureManagement,
@@ -81,6 +91,8 @@ impl From<&str> for ServiceType {
             "load-balancer" => ServiceType::LoadBalancer,
             "network" => ServiceType::Network,
             "object-store" => ServiceType::ObjectStore,
+            "resource-optimization" => ServiceType::ResourceOptimization,
+            "shared-file-system" => ServiceType::SharedFileSystem,
             _ => ServiceType::Other(val.into()),
         }
     }
