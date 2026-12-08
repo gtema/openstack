@@ -12872,9 +12872,15 @@ components:
           additionalProperties: false
           properties:
             created_at:
+              description: |-
+                The UTC date and time when the resource was created,
+                [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
               format: date-time
               type: string
             links:
+              description: |-
+                A list of relative links. Includes the self and
+                bookmark links.
               items:
                 additionalProperties: false
                 properties:
@@ -12892,13 +12898,21 @@ components:
                 type: object
               type: array
             name:
+              description: |-
+                The name of a Bios setting for a Node, eg. `virtualization`.
               type: string
             updated_at:
+              description: |-
+                The UTC date and time when the resource was updated,
+                [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+                May be “null”.
               format: date-time
               type:
                 - 'null'
                 - string
             value:
+              description: |-
+                The value of a Bios setting for a Node, eg. “on”. May be `null`.
               type:
                 - 'null'
                 - string
@@ -12920,19 +12934,29 @@ components:
           additionalProperties: false
           properties:
             allowable_values:
+              description: |-
+                A list of allowable values. May be `null`.
               items:
                 type: string
               type:
                 - array
                 - 'null'
             attribute_type:
+              description: |-
+                A string describing the type of the Bios setting. May be `null`.
               type:
                 - 'null'
                 - string
             created_at:
+              description: |-
+                The UTC date and time when the resource was created,
+                [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
               format: date-time
               type: string
             links:
+              description: |-
+                A list of relative links. Includes the self and
+                bookmark links.
               items:
                 additionalProperties: false
                 properties:
@@ -12950,45 +12974,67 @@ components:
                 type: object
               type: array
             lower_bound:
+              description: |-
+                The lowest allowed integer value. May be `null`.
               minimum: 0
               type:
                 - integer
                 - 'null'
             max_length:
+              description: |-
+                The maximum string length of the value. May be `null`.
               minimum: 0
               type:
                 - integer
                 - 'null'
             min_length:
+              description: |-
+                The minimum string length of the value. May be `null`.
               minimum: 0
               type:
                 - integer
                 - 'null'
             name:
+              description: |-
+                The name of a Bios setting for a Node, eg. `virtualization`.
               type: string
             read_only:
+              description: |-
+                This Bios setting is read only and can’t be changed. May be `null`.
               type:
                 - boolean
                 - 'null'
             reset_required:
+              description: |-
+                After setting this Bios setting a node reboot is required. May be `null`.
               type:
                 - boolean
                 - 'null'
             unique:
+              description: |-
+                This Bios setting is unique to this node. May be `null`.
               type:
                 - boolean
                 - 'null'
             updated_at:
+              description: |-
+                The UTC date and time when the resource was updated,
+                [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+                May be “null”.
               format: date-time
               type:
                 - 'null'
                 - string
             upper_bound:
+              description: |-
+                The highest allowed integer value. May be `null`.
               minimum: 0
               type:
                 - integer
                 - 'null'
             value:
+              description: |-
+                The value of a Bios setting for a Node, eg. “on”. May be `null`.
               type:
                 - 'null'
                 - string
