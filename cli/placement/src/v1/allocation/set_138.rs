@@ -51,21 +51,47 @@ pub struct AllocationCommand {
     #[command(flatten)]
     path: PathParameters,
 
+    /// A list of dictionaries.
     #[arg(help_heading = "Body parameters", long, value_name="key=value", value_parser=parse_key_val::<String, Value>)]
     allocations: Vec<(String, Value)>,
 
+    /// The generation of the consumer. Should be set to `null` when indicating
+    /// that the caller expects the consumer does not yet exist.
+    ///
+    /// **New in version 1.28**
     #[arg(help_heading = "Body parameters", long)]
     consumer_generation: Option<i32>,
 
+    /// A string that consists of numbers, `A-Z`, and `_` describing what kind
+    /// of consumer is creating, or has created, allocations using a quantity
+    /// of inventory. The string is determined by the client when writing
+    /// allocations and it is up to the client to ensure correct choices
+    /// amongst collaborating services. For example, the compute service may
+    /// choose to type some consumers ‘INSTANCE’ and others ‘MIGRATION’.
+    ///
+    /// **New in version 1.38**
     #[arg(help_heading = "Body parameters", long)]
     consumer_type: String,
 
+    /// A dictionary associating request group suffixes with a list of uuids
+    /// identifying the resource providers that satisfied each group. The empty
+    /// string and `[a-zA-Z0-9_-]+` are valid suffixes. This field may be sent
+    /// when writing allocations back to the server but will be ignored; this
+    /// preserves symmetry between read and write representations.
+    ///
+    /// **New in version 1.34**
     #[arg(help_heading = "Body parameters", long, value_name="key=value", value_parser=parse_key_val::<String, Value>)]
     mappings: Option<Vec<(String, Value)>>,
 
+    /// The uuid of a project.
+    ///
+    /// **New in version 1.8**
     #[arg(help_heading = "Body parameters", long)]
     project_id: String,
 
+    /// The uuid of a user.
+    ///
+    /// **New in version 1.8**
     #[arg(help_heading = "Body parameters", long)]
     user_id: String,
 }

@@ -41,14 +41,12 @@ pub struct AllocationsItem<'a> {
     #[builder(default, setter(into))]
     pub(crate) generation: Option<i32>,
 
-    /// A dictionary of resource records keyed by resource class name.
     #[serde()]
     #[builder(private, setter(into, name = "_resources"))]
     pub(crate) resources: BTreeMap<Cow<'a, str>, i32>,
 }
 
 impl<'a> AllocationsItemBuilder<'a> {
-    /// A dictionary of resource records keyed by resource class name.
     pub fn resources<I, K, V>(&mut self, iter: I) -> &mut Self
     where
         I: Iterator<Item = (K, V)>,
@@ -65,43 +63,28 @@ impl<'a> AllocationsItemBuilder<'a> {
 #[derive(Builder, Debug, Deserialize, Clone, Serialize)]
 #[builder(setter(strip_option))]
 pub struct AllocationsItemStruct<'a> {
-    /// A dictionary of resource allocations keyed by resource provider uuid.
-    /// If this is an empty object, allocations for this consumer will be
-    /// removed.
     #[serde()]
     #[builder(private, setter(into, name = "_allocations"))]
     pub(crate) allocations: BTreeMap<Cow<'a, str>, AllocationsItem<'a>>,
 
-    /// The generation of the consumer. Should be set to null when indicating
-    /// that the caller expects the consumer does not yet exist.
     #[serde()]
     #[builder(default, setter(into))]
     pub(crate) consumer_generation: Option<i32>,
 
-    /// A dictionary associating request group suffixes with a list of uuids
-    /// identifying the resource providers that satisfied each group. The empty
-    /// string and [a-zA-Z0-9\_-]+ are valid suffixes. This field may be sent
-    /// when writing allocations back to the server but will be ignored; this
-    /// preserves symmetry between read and write representations.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(default, private, setter(into, name = "_mappings"))]
     pub(crate) mappings: Option<BTreeMap<Cow<'a, str>, Vec<Cow<'a, str>>>>,
 
-    /// The uuid of a project.
     #[serde()]
     #[builder(setter(into))]
     pub(crate) project_id: Cow<'a, str>,
 
-    /// The uuid of a user.
     #[serde()]
     #[builder(setter(into))]
     pub(crate) user_id: Cow<'a, str>,
 }
 
 impl<'a> AllocationsItemStructBuilder<'a> {
-    /// A dictionary of resource allocations keyed by resource provider uuid.
-    /// If this is an empty object, allocations for this consumer will be
-    /// removed.
     pub fn allocations<I, K, V>(&mut self, iter: I) -> &mut Self
     where
         I: Iterator<Item = (K, V)>,
@@ -114,11 +97,6 @@ impl<'a> AllocationsItemStructBuilder<'a> {
         self
     }
 
-    /// A dictionary associating request group suffixes with a list of uuids
-    /// identifying the resource providers that satisfied each group. The empty
-    /// string and [a-zA-Z0-9\_-]+ are valid suffixes. This field may be sent
-    /// when writing allocations back to the server but will be ignored; this
-    /// preserves symmetry between read and write representations.
     pub fn mappings<I, K, V, V1>(&mut self, iter: I) -> &mut Self
     where
         I: Iterator<Item = (K, V)>,
@@ -151,7 +129,7 @@ pub struct InventoriesItem {
 
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(default, setter(into))]
-    pub(crate) reserved: Option<u32>,
+    pub(crate) reserved: Option<i32>,
 
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(default, setter(into))]
@@ -169,20 +147,16 @@ pub struct InventoriesItem {
 #[derive(Builder, Debug, Deserialize, Clone, Serialize)]
 #[builder(setter(strip_option))]
 pub struct InventoriesItemStruct<'a> {
-    /// A dictionary of inventories keyed by resource classes.
     #[serde()]
     #[builder(private, setter(into, name = "_inventories"))]
     pub(crate) inventories: BTreeMap<Cow<'a, str>, InventoriesItem>,
 
-    /// A consistent view marker that assists with the management of concurrent
-    /// resource provider updates.
     #[serde()]
     #[builder(setter(into))]
     pub(crate) resource_provider_generation: i32,
 }
 
 impl<'a> InventoriesItemStructBuilder<'a> {
-    /// A dictionary of inventories keyed by resource classes.
     pub fn inventories<I, K, V>(&mut self, iter: I) -> &mut Self
     where
         I: Iterator<Item = (K, V)>,
@@ -339,7 +313,7 @@ impl RestEndpoint for Request<'_> {
 /// any codegen-side simplification -- keeps `required`, `oneOf`/mutex
 /// constraints, `enum`, ranges and descriptions that the generated struct's
 /// `Option<T>` fields alone do not express).
-pub const BODY_SCHEMA: &str = "{\"additionalProperties\": false, \"properties\": {\"allocations\": {\"additionalProperties\": false, \"description\": \"A dictionary of multiple allocations, keyed by consumer uuid. Each collection of allocations describes the full set of allocations for each consumer. Each consumer allocations dict is itself a dictionary of resource allocations keyed by resource provider uuid. An empty dictionary indicates no change in existing allocations, whereas an empty `allocations` dictionary **within** a consumer dictionary indicates that all allocations for that consumer should be deleted.\", \"minProperties\": 0, \"patternProperties\": {\"^[0-9a-fA-F-]{36}$\": {\"additionalProperties\": false, \"properties\": {\"allocations\": {\"additionalProperties\": false, \"description\": \"A dictionary of resource allocations keyed by resource provider uuid. If this is an empty object, allocations for this consumer will be removed.\", \"minProperties\": 0, \"patternProperties\": {\"^[0-9a-fA-F-]{36}$\": {\"additionalProperties\": false, \"properties\": {\"generation\": {\"type\": \"integer\"}, \"resources\": {\"additionalProperties\": false, \"description\": \"A dictionary of resource records keyed by resource class name.\", \"minProperties\": 1, \"patternProperties\": {\"^[A-Z0-9_]+$\": {\"minimum\": 1, \"type\": \"integer\"}}, \"type\": \"object\"}}, \"required\": [\"resources\"], \"type\": \"object\"}}, \"type\": \"object\"}, \"consumer_generation\": {\"description\": \"The generation of the consumer. Should be set to null when indicating that the caller expects the consumer does not yet exist.\", \"type\": [\"integer\", \"null\"]}, \"mappings\": {\"description\": \"A dictionary associating request group suffixes with a list of uuids identifying the resource providers that satisfied each group. The empty string and [a-zA-Z0-9_-]+ are valid suffixes. This field may be sent when writing allocations back to the server but will be ignored; this preserves symmetry between read and write representations.\", \"minProperties\": 1, \"patternProperties\": {\"[a-zA-Z0-9_-]{1,64}\": {\"items\": {\"format\": \"uuid\", \"type\": \"string\"}, \"minItems\": 1, \"type\": \"array\"}}, \"type\": \"object\"}, \"project_id\": {\"description\": \"The uuid of a project.\", \"maxLength\": 255, \"minLength\": 1, \"type\": \"string\"}, \"user_id\": {\"description\": \"The uuid of a user.\", \"maxLength\": 255, \"minLength\": 1, \"type\": \"string\"}}, \"required\": [\"allocations\", \"consumer_generation\", \"project_id\", \"user_id\"], \"type\": \"object\"}}, \"type\": \"object\"}, \"inventories\": {\"additionalProperties\": false, \"description\": \"A dictionary of multiple inventories, keyed by resource provider uuid. Each inventory describes the desired full inventory for each resource provider. An empty dictionary causes the inventory for that provider to be deleted.\", \"minProperties\": 1, \"patternProperties\": {\"^[0-9a-fA-F-]{36}$\": {\"additionalProperties\": false, \"properties\": {\"inventories\": {\"description\": \"A dictionary of inventories keyed by resource classes.\", \"patternProperties\": {\"^[A-Z0-9_]+$\": {\"additionalProperties\": false, \"properties\": {\"allocation_ratio\": {\"type\": \"number\"}, \"max_unit\": {\"minimum\": 1, \"type\": \"integer\"}, \"min_unit\": {\"minimum\": 1, \"type\": \"integer\"}, \"reserved\": {\"minimum\": 0, \"type\": \"integer\"}, \"resource_provider_generation\": {\"type\": \"integer\"}, \"step_size\": {\"minimum\": 1, \"type\": \"integer\"}, \"total\": {\"minimum\": 1, \"type\": \"integer\"}}, \"required\": [\"total\"], \"type\": \"object\"}}, \"type\": \"object\"}, \"resource_provider_generation\": {\"description\": \"A consistent view marker that assists with the management of concurrent resource provider updates.\", \"type\": \"integer\"}}, \"required\": [\"inventories\", \"resource_provider_generation\"], \"type\": \"object\"}}, \"type\": \"object\"}}, \"required\": [\"allocations\", \"inventories\"], \"type\": \"object\", \"x-openstack\": {\"max-ver\": \"1.37\", \"min-ver\": \"1.34\"}}";
+pub const BODY_SCHEMA: &str = "{\"additionalProperties\": false, \"properties\": {\"allocations\": {\"additionalProperties\": false, \"description\": \"A dictionary of multiple allocations, keyed by consumer uuid. Each collection of allocations describes the full set of allocations for each consumer. Each consumer allocations dict is itself a dictionary of resource allocations keyed by resource provider uuid. An empty dictionary indicates no change in existing allocations, whereas an empty `allocations` dictionary **within** a consumer dictionary indicates that all allocations for that consumer should be deleted.\", \"minProperties\": 0, \"patternProperties\": {\"^[0-9a-fA-F-]{36}$\": {\"additionalProperties\": false, \"properties\": {\"allocations\": {\"additionalProperties\": false, \"minProperties\": 0, \"patternProperties\": {\"^[0-9a-fA-F-]{36}$\": {\"additionalProperties\": false, \"properties\": {\"generation\": {\"type\": \"integer\"}, \"resources\": {\"additionalProperties\": false, \"minProperties\": 1, \"patternProperties\": {\"^[A-Z0-9_]+$\": {\"minimum\": 1, \"type\": \"integer\"}}, \"type\": \"object\"}}, \"required\": [\"resources\"], \"type\": \"object\"}}, \"type\": \"object\"}, \"consumer_generation\": {\"additionalProperties\": false, \"type\": [\"integer\", \"null\"]}, \"mappings\": {\"minProperties\": 1, \"patternProperties\": {\"[a-zA-Z0-9_-]{1,64}\": {\"items\": {\"format\": \"uuid\", \"type\": \"string\"}, \"minItems\": 1, \"type\": \"array\"}}, \"type\": \"object\"}, \"project_id\": {\"maxLength\": 255, \"minLength\": 1, \"type\": \"string\"}, \"user_id\": {\"maxLength\": 255, \"minLength\": 1, \"type\": \"string\"}}, \"required\": [\"allocations\", \"consumer_generation\", \"project_id\", \"user_id\"], \"type\": \"object\"}}, \"type\": \"object\"}, \"inventories\": {\"additionalProperties\": false, \"description\": \"A dictionary of multiple inventories, keyed by resource provider uuid. Each inventory describes the desired full inventory for each resource provider. An empty dictionary causes the inventory for that provider to be deleted.\", \"minProperties\": 1, \"patternProperties\": {\"^[0-9a-fA-F-]{36}$\": {\"additionalProperties\": false, \"properties\": {\"inventories\": {\"patternProperties\": {\"^[A-Z0-9_]+$\": {\"additionalProperties\": false, \"properties\": {\"allocation_ratio\": {\"maximum\": 3.40282e+38, \"type\": \"number\"}, \"max_unit\": {\"maximum\": 2147483647, \"minimum\": 1, \"type\": \"integer\"}, \"min_unit\": {\"maximum\": 2147483647, \"minimum\": 1, \"type\": \"integer\"}, \"reserved\": {\"maximum\": 2147483647, \"minimum\": 0, \"type\": \"integer\"}, \"resource_provider_generation\": {\"type\": \"integer\"}, \"step_size\": {\"maximum\": 2147483647, \"minimum\": 1, \"type\": \"integer\"}, \"total\": {\"maximum\": 2147483647, \"minimum\": 1, \"type\": \"integer\"}}, \"required\": [\"total\"], \"type\": \"object\"}}, \"type\": \"object\"}, \"resource_provider_generation\": {\"type\": \"integer\"}}, \"required\": [\"inventories\", \"resource_provider_generation\"], \"type\": \"object\"}}, \"type\": \"object\"}}, \"required\": [\"allocations\", \"inventories\"], \"type\": \"object\", \"x-openstack\": {\"max-ver\": \"1.37\", \"min-ver\": \"1.34\"}}";
 
 #[cfg(test)]
 mod tests {

@@ -70,9 +70,12 @@ pub struct InventoryCommand {
     #[arg(help_heading = "Body parameters", long)]
     min_unit: Option<i32>,
 
-    /// The amount of the resource a provider has reserved for its own use.
+    /// The amount of the resource a provider has reserved for its own use. Up
+    /// to microversion 1.25, this value has to be less than the value of
+    /// `total`. Starting from microversion 1.26, this value has to be less
+    /// than or equal to the value of `total`.
     #[arg(help_heading = "Body parameters", long)]
-    reserved: Option<u32>,
+    reserved: Option<i32>,
 
     /// A consistent view marker that assists with the management of concurrent
     /// resource provider updates.

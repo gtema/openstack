@@ -39,7 +39,9 @@ use std::borrow::Cow;
 #[derive(Builder, Debug, Clone)]
 #[builder(setter(strip_option))]
 pub struct Request<'a> {
-    /// The name of one resource class.
+    /// The name of one resource class. The name must start with the prefix
+    /// `CUSTOM_`. If not, the request returns a `Bad Request (400)` response
+    /// code.
     #[builder(setter(into))]
     pub(crate) name: Cow<'a, str>,
 
@@ -125,7 +127,7 @@ impl RestEndpoint for Request<'_> {
 /// any codegen-side simplification -- keeps `required`, `oneOf`/mutex
 /// constraints, `enum`, ranges and descriptions that the generated struct's
 /// `Option<T>` fields alone do not express).
-pub const BODY_SCHEMA: &str = "{\"additionalProperties\": false, \"properties\": {\"links\": {\"description\": \"A list of links associated with one resource class.\", \"items\": {\"properties\": {\"href\": {\"format\": \"uri\", \"type\": \"string\"}, \"rel\": {\"type\": \"string\"}}, \"type\": \"object\"}, \"readOnly\": true, \"type\": \"array\"}, \"name\": {\"description\": \"The name of one resource class.\", \"type\": \"string\"}}, \"type\": \"object\"}";
+pub const BODY_SCHEMA: &str = "{\"additionalProperties\": false, \"properties\": {\"name\": {\"description\": \"The name of one resource class. The name must start with the prefix `CUSTOM_`. If not, the request returns a `Bad Request (400)` response code.\", \"maxLength\": 255, \"pattern\": \"^CUSTOM_[A-Z0-9_]+$\", \"type\": \"string\"}}, \"required\": [\"name\"], \"type\": \"object\"}";
 
 #[cfg(test)]
 mod tests {

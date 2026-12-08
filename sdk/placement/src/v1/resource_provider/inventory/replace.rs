@@ -60,10 +60,17 @@ pub struct InventoriesItem {
     #[builder(default, setter(into))]
     pub(crate) min_unit: Option<i32>,
 
-    /// The amount of the resource a provider has reserved for its own use.
+    /// The amount of the resource a provider has reserved for its own use. Up
+    /// to microversion 1.25, this value has to be less than the value of
+    /// `total`. Starting from microversion 1.26, this value has to be less
+    /// than or equal to the value of `total`.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(default, setter(into))]
-    pub(crate) reserved: Option<u32>,
+    pub(crate) reserved: Option<i32>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(default, setter(into))]
+    pub(crate) resource_provider_generation: Option<i32>,
 
     /// A representation of the divisible amount of the resource that may be
     /// requested. For example, step_size = 5 means that only values divisible
@@ -193,7 +200,7 @@ impl RestEndpoint for Request<'_> {
 /// any codegen-side simplification -- keeps `required`, `oneOf`/mutex
 /// constraints, `enum`, ranges and descriptions that the generated struct's
 /// `Option<T>` fields alone do not express).
-pub const BODY_SCHEMA: &str = "{\"additionalProperties\": false, \"properties\": {\"inventories\": {\"description\": \"A dictionary of inventories keyed by resource classes.\", \"patternProperties\": {\"^[A-Z0-9_]+$\": {\"additionalProperties\": false, \"properties\": {\"allocation_ratio\": {\"description\": \"It is used in determining whether consumption of the resource of\\nthe provider can exceed physical constraints.\\n\\nFor example, for a vCPU resource with:\\n\\n```\\nallocation_ratio = 16.0\\ntotal = 8\\n```\\n\\nOverall capacity is equal to 128 vCPUs.\", \"type\": \"number\"}, \"max_unit\": {\"description\": \"A maximum amount any single allocation against an inventory can have.\", \"minimum\": 1, \"type\": \"integer\"}, \"min_unit\": {\"description\": \"A minimum amount any single allocation against an inventory can have.\", \"minimum\": 1, \"type\": \"integer\"}, \"reserved\": {\"description\": \"The amount of the resource a provider has reserved for its own use.\", \"minimum\": 0, \"type\": \"integer\"}, \"step_size\": {\"description\": \"A representation of the divisible amount of the resource that may be requested. For example, step_size = 5 means that only values divisible by 5 (5, 10, 15, etc.) can be requested.\", \"minimum\": 1, \"type\": \"integer\"}, \"total\": {\"description\": \"The actual amount of the resource that the provider can accommodate.\", \"minimum\": 1, \"type\": \"integer\"}}, \"required\": [\"total\"], \"type\": \"object\"}}, \"type\": \"object\"}, \"resource_provider_generation\": {\"description\": \"A consistent view marker that assists with the management of concurrent resource provider updates.\", \"type\": \"integer\"}}, \"required\": [\"inventories\", \"resource_provider_generation\"], \"type\": \"object\"}";
+pub const BODY_SCHEMA: &str = "{\"additionalProperties\": false, \"properties\": {\"inventories\": {\"description\": \"A dictionary of inventories keyed by resource classes.\", \"patternProperties\": {\"^[A-Z0-9_]+$\": {\"additionalProperties\": false, \"properties\": {\"allocation_ratio\": {\"description\": \"It is used in determining whether consumption of the resource of\\nthe provider can exceed physical constraints.\\n\\nFor example, for a vCPU resource with:\\n\\n```\\nallocation_ratio = 16.0\\ntotal = 8\\n```\\n\\nOverall capacity is equal to 128 vCPUs.\", \"maximum\": 3.40282e+38, \"type\": \"number\"}, \"max_unit\": {\"description\": \"A maximum amount any single allocation against an inventory can have.\", \"maximum\": 2147483647, \"minimum\": 1, \"type\": \"integer\"}, \"min_unit\": {\"description\": \"A minimum amount any single allocation against an inventory can have.\", \"maximum\": 2147483647, \"minimum\": 1, \"type\": \"integer\"}, \"reserved\": {\"description\": \"The amount of the resource a provider has reserved for its own use. Up to microversion 1.25, this value has to be less than the value of `total`. Starting from microversion 1.26, this value has to be less than or equal to the value of `total`.\", \"maximum\": 2147483647, \"minimum\": 0, \"type\": \"integer\"}, \"resource_provider_generation\": {\"type\": \"integer\"}, \"step_size\": {\"description\": \"A representation of the divisible amount of the resource that may be requested. For example, step_size = 5 means that only values divisible by 5 (5, 10, 15, etc.) can be requested.\", \"maximum\": 2147483647, \"minimum\": 1, \"type\": \"integer\"}, \"total\": {\"description\": \"The actual amount of the resource that the provider can accommodate.\", \"maximum\": 2147483647, \"minimum\": 1, \"type\": \"integer\"}}, \"required\": [\"total\"], \"type\": \"object\"}}, \"type\": \"object\"}, \"resource_provider_generation\": {\"description\": \"A consistent view marker that assists with the management of concurrent resource provider updates.\", \"type\": \"integer\"}}, \"required\": [\"inventories\", \"resource_provider_generation\"], \"type\": \"object\"}";
 
 #[cfg(test)]
 mod tests {

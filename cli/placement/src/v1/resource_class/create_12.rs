@@ -54,7 +54,9 @@ pub struct ResourceClassCommand {
     #[command(flatten)]
     path: PathParameters,
 
-    /// The name of one resource class.
+    /// The name of one resource class. The name must start with the prefix
+    /// `CUSTOM_`. If not, the request returns a `Bad Request (400)` response
+    /// code.
     #[arg(help_heading = "Body parameters", long)]
     name: String,
 }

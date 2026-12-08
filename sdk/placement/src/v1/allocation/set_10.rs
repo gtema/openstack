@@ -34,9 +34,11 @@ use serde::Serialize;
 use std::borrow::Cow;
 use std::collections::BTreeMap;
 
+/// A dictionary which contains the UUID of the resource provider.
 #[derive(Builder, Debug, Deserialize, Clone, Serialize)]
 #[builder(setter(strip_option))]
 pub struct ResourceProvider<'a> {
+    /// The uuid of a resource provider.
     #[serde()]
     #[builder(setter(into))]
     pub(crate) uuid: Cow<'a, str>,
@@ -45,16 +47,19 @@ pub struct ResourceProvider<'a> {
 #[derive(Builder, Debug, Deserialize, Clone, Serialize)]
 #[builder(setter(strip_option))]
 pub struct Allocations<'a> {
+    /// A dictionary which contains the UUID of the resource provider.
     #[serde()]
     #[builder(setter(into))]
     pub(crate) resource_provider: ResourceProvider<'a>,
 
+    /// A dictionary of resource records keyed by resource class name.
     #[serde()]
     #[builder(private, setter(into, name = "_resources"))]
     pub(crate) resources: BTreeMap<Cow<'a, str>, i32>,
 }
 
 impl<'a> AllocationsBuilder<'a> {
+    /// A dictionary of resource records keyed by resource class name.
     pub fn resources<I, K, V>(&mut self, iter: I) -> &mut Self
     where
         I: Iterator<Item = (K, V)>,
@@ -71,6 +76,7 @@ impl<'a> AllocationsBuilder<'a> {
 #[derive(Builder, Debug, Clone)]
 #[builder(setter(strip_option))]
 pub struct Request<'a> {
+    /// A list of dictionaries.
     #[builder(setter(into))]
     pub(crate) allocations: Vec<Allocations<'a>>,
 
@@ -169,7 +175,7 @@ impl RestEndpoint for Request<'_> {
 /// any codegen-side simplification -- keeps `required`, `oneOf`/mutex
 /// constraints, `enum`, ranges and descriptions that the generated struct's
 /// `Option<T>` fields alone do not express).
-pub const BODY_SCHEMA: &str = "{\"additionalProperties\": false, \"properties\": {\"allocations\": {\"items\": {\"additionalProperties\": false, \"properties\": {\"resource_provider\": {\"additionalProperties\": false, \"properties\": {\"uuid\": {\"format\": \"uuid\", \"type\": \"string\"}}, \"required\": [\"uuid\"], \"type\": \"object\"}, \"resources\": {\"additionalProperties\": false, \"minProperties\": 1, \"patternProperties\": {\"^[A-Z0-9_]+$\": {\"minimum\": 1, \"type\": \"integer\"}}, \"type\": \"object\"}}, \"required\": [\"resource_provider\", \"resources\"], \"type\": \"object\"}, \"minItems\": 1, \"type\": \"array\"}}, \"required\": [\"allocations\"], \"type\": \"object\", \"x-openstack\": {\"max-ver\": \"1.7\", \"min-ver\": \"1.0\"}}";
+pub const BODY_SCHEMA: &str = "{\"additionalProperties\": false, \"properties\": {\"allocations\": {\"description\": \"A list of dictionaries.\", \"items\": {\"additionalProperties\": false, \"properties\": {\"resource_provider\": {\"additionalProperties\": false, \"description\": \"A dictionary which contains the UUID of the resource provider.\", \"properties\": {\"uuid\": {\"description\": \"The uuid of a resource provider.\", \"format\": \"uuid\", \"type\": \"string\"}}, \"required\": [\"uuid\"], \"type\": \"object\"}, \"resources\": {\"additionalProperties\": false, \"description\": \"A dictionary of resource records keyed by resource class name.\", \"minProperties\": 1, \"patternProperties\": {\"^[A-Z0-9_]+$\": {\"minimum\": 1, \"type\": \"integer\"}}, \"type\": \"object\"}}, \"required\": [\"resource_provider\", \"resources\"], \"type\": \"object\"}, \"minItems\": 1, \"type\": \"array\"}}, \"required\": [\"allocations\"], \"type\": \"object\", \"x-openstack\": {\"max-ver\": \"1.7\", \"min-ver\": \"1.0\"}}";
 
 #[cfg(test)]
 mod tests {

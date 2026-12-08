@@ -25,68 +25,34 @@ use http::{HeaderMap, HeaderName, HeaderValue};
 
 use openstack_sdk_core::api::rest_endpoint_prelude::*;
 
-use serde::Deserialize;
-use serde::Serialize;
 use std::borrow::Cow;
-use std::collections::BTreeMap;
-
-#[derive(Builder, Debug, Deserialize, Clone, Serialize)]
-#[builder(setter(strip_option))]
-pub struct InventoriesItem {
-    /// It is used in determining whether consumption of the resource of the
-    /// provider can exceed physical constraints.
-    ///
-    /// For example, for a vCPU resource with:
-    ///
-    /// ```text
-    /// allocation_ratio = 16.0
-    /// total = 8
-    /// ```
-    ///
-    /// Overall capacity is equal to 128 vCPUs.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(default, setter(into))]
-    pub(crate) allocation_ratio: Option<f32>,
-
-    /// A maximum amount any single allocation against an inventory can have.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(default, setter(into))]
-    pub(crate) max_unit: Option<i32>,
-
-    /// A minimum amount any single allocation against an inventory can have.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(default, setter(into))]
-    pub(crate) min_unit: Option<i32>,
-
-    /// The amount of the resource a provider has reserved for its own use.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(default, setter(into))]
-    pub(crate) reserved: Option<u32>,
-
-    /// A representation of the divisible amount of the resource that may be
-    /// requested. For example, step_size = 5 means that only values divisible
-    /// by 5 (5, 10, 15, etc.) can be requested.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[builder(default, setter(into))]
-    pub(crate) step_size: Option<i32>,
-
-    /// The actual amount of the resource that the provider can accommodate.
-    #[serde()]
-    #[builder(setter(into))]
-    pub(crate) total: i32,
-}
 
 #[derive(Builder, Debug, Clone)]
 #[builder(setter(strip_option))]
 pub struct Request<'a> {
-    /// A dictionary of inventories keyed by resource classes.
-    #[builder(private, setter(into, name = "_inventories"))]
-    pub(crate) inventories: BTreeMap<Cow<'a, str>, InventoriesItem>,
+    #[builder(default, setter(into))]
+    pub(crate) allocation_ratio: Option<f32>,
 
-    /// A consistent view marker that assists with the management of concurrent
-    /// resource provider updates.
+    #[builder(default, setter(into))]
+    pub(crate) max_unit: Option<i32>,
+
+    #[builder(default, setter(into))]
+    pub(crate) min_unit: Option<i32>,
+
+    #[builder(default, setter(into))]
+    pub(crate) reserved: Option<i32>,
+
     #[builder(setter(into))]
-    pub(crate) resource_provider_generation: i32,
+    pub(crate) resource_class: Cow<'a, str>,
+
+    #[builder(default, setter(into))]
+    pub(crate) resource_provider_generation: Option<i32>,
+
+    #[builder(default, setter(into))]
+    pub(crate) step_size: Option<i32>,
+
+    #[builder(setter(into))]
+    pub(crate) total: i32,
 
     /// uuid parameter for
     /// /resource_providers/{uuid}/inventories/{resource_class} API
@@ -104,19 +70,6 @@ impl<'a> Request<'a> {
 }
 
 impl<'a> RequestBuilder<'a> {
-    /// A dictionary of inventories keyed by resource classes.
-    pub fn inventories<I, K, V>(&mut self, iter: I) -> &mut Self
-    where
-        I: Iterator<Item = (K, V)>,
-        K: Into<Cow<'a, str>>,
-        V: Into<InventoriesItem>,
-    {
-        self.inventories
-            .get_or_insert_with(BTreeMap::new)
-            .extend(iter.map(|(k, v)| (k.into(), v.into())));
-        self
-    }
-
     /// Add a single header to the Inventory.
     pub fn header<K, V>(&mut self, header_name: K, header_value: V) -> &mut Self
     where
@@ -164,11 +117,29 @@ impl RestEndpoint for Request<'_> {
     fn body(&self) -> Result<Option<(&'static str, Vec<u8>)>, BodyError> {
         let mut params = JsonBodyParams::default();
 
-        params.push("inventories", serde_json::to_value(&self.inventories)?);
+        if let Some(val) = &self.allocation_ratio {
+            params.push("allocation_ratio", serde_json::to_value(val)?);
+        }
+        if let Some(val) = &self.max_unit {
+            params.push("max_unit", serde_json::to_value(val)?);
+        }
+        if let Some(val) = &self.min_unit {
+            params.push("min_unit", serde_json::to_value(val)?);
+        }
+        if let Some(val) = &self.reserved {
+            params.push("reserved", serde_json::to_value(val)?);
+        }
         params.push(
-            "resource_provider_generation",
-            serde_json::to_value(self.resource_provider_generation)?,
+            "resource_class",
+            serde_json::to_value(&self.resource_class)?,
         );
+        if let Some(val) = &self.resource_provider_generation {
+            params.push("resource_provider_generation", serde_json::to_value(val)?);
+        }
+        if let Some(val) = &self.step_size {
+            params.push("step_size", serde_json::to_value(val)?);
+        }
+        params.push("total", serde_json::to_value(self.total)?);
 
         params.into_body()
     }
@@ -191,7 +162,7 @@ impl RestEndpoint for Request<'_> {
 /// any codegen-side simplification -- keeps `required`, `oneOf`/mutex
 /// constraints, `enum`, ranges and descriptions that the generated struct's
 /// `Option<T>` fields alone do not express).
-pub const BODY_SCHEMA: &str = "{\"additionalProperties\": false, \"properties\": {\"inventories\": {\"description\": \"A dictionary of inventories keyed by resource classes.\", \"patternProperties\": {\"^[A-Z0-9_]+$\": {\"additionalProperties\": false, \"properties\": {\"allocation_ratio\": {\"description\": \"It is used in determining whether consumption of the resource of\\nthe provider can exceed physical constraints.\\n\\nFor example, for a vCPU resource with:\\n\\n```\\nallocation_ratio = 16.0\\ntotal = 8\\n```\\n\\nOverall capacity is equal to 128 vCPUs.\", \"type\": \"number\"}, \"max_unit\": {\"description\": \"A maximum amount any single allocation against an inventory can have.\", \"minimum\": 1, \"type\": \"integer\"}, \"min_unit\": {\"description\": \"A minimum amount any single allocation against an inventory can have.\", \"minimum\": 1, \"type\": \"integer\"}, \"reserved\": {\"description\": \"The amount of the resource a provider has reserved for its own use.\", \"minimum\": 0, \"type\": \"integer\"}, \"step_size\": {\"description\": \"A representation of the divisible amount of the resource that may be requested. For example, step_size = 5 means that only values divisible by 5 (5, 10, 15, etc.) can be requested.\", \"minimum\": 1, \"type\": \"integer\"}, \"total\": {\"description\": \"The actual amount of the resource that the provider can accommodate.\", \"minimum\": 1, \"type\": \"integer\"}}, \"required\": [\"total\"], \"type\": \"object\"}}, \"type\": \"object\"}, \"resource_provider_generation\": {\"description\": \"A consistent view marker that assists with the management of concurrent resource provider updates.\", \"type\": \"integer\"}}, \"required\": [\"inventories\", \"resource_provider_generation\"], \"type\": \"object\"}";
+pub const BODY_SCHEMA: &str = "{\"additionalProperties\": false, \"properties\": {\"allocation_ratio\": {\"maximum\": 3.40282e+38, \"type\": \"number\"}, \"max_unit\": {\"maximum\": 2147483647, \"minimum\": 1, \"type\": \"integer\"}, \"min_unit\": {\"maximum\": 2147483647, \"minimum\": 1, \"type\": \"integer\"}, \"reserved\": {\"maximum\": 2147483647, \"minimum\": 0, \"type\": \"integer\"}, \"resource_class\": {\"pattern\": \"^[A-Z0-9_]+$\", \"type\": \"string\"}, \"resource_provider_generation\": {\"type\": \"integer\"}, \"step_size\": {\"maximum\": 2147483647, \"minimum\": 1, \"type\": \"integer\"}, \"total\": {\"maximum\": 2147483647, \"minimum\": 1, \"type\": \"integer\"}}, \"required\": [\"resource_class\", \"total\"], \"type\": \"object\"}";
 
 #[cfg(test)]
 mod tests {
@@ -208,8 +179,8 @@ mod tests {
     fn test_service_type() {
         assert_eq!(
             Request::builder()
-                .inventories(BTreeMap::<String, InventoriesItem>::new().into_iter())
-                .resource_provider_generation(123)
+                .resource_class("foo")
+                .total(123)
                 .build()
                 .unwrap()
                 .service_type(),
@@ -221,8 +192,8 @@ mod tests {
     fn test_response_key() {
         assert!(
             Request::builder()
-                .inventories(BTreeMap::<String, InventoriesItem>::new().into_iter())
-                .resource_provider_generation(123)
+                .resource_class("foo")
+                .total(123)
                 .build()
                 .unwrap()
                 .response_key()
@@ -248,8 +219,8 @@ mod tests {
 
         let endpoint = Request::builder()
             .uuid("uuid")
-            .inventories(BTreeMap::<String, InventoriesItem>::new().into_iter())
-            .resource_provider_generation(123)
+            .resource_class("foo")
+            .total(123)
             .build()
             .unwrap();
         let _: serde_json::Value = endpoint.query(&client).unwrap();
@@ -276,8 +247,8 @@ mod tests {
 
         let endpoint = Request::builder()
             .uuid("uuid")
-            .inventories(BTreeMap::<String, InventoriesItem>::new().into_iter())
-            .resource_provider_generation(123)
+            .resource_class("foo")
+            .total(123)
             .headers(
                 [(
                     Some(HeaderName::from_static("foo")),

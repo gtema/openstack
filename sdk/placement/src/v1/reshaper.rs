@@ -16,5 +16,6 @@
 // `openstack-codegenerator`.
 
 //! `/reshaper` REST operations of placement
+pub mod create_130;
 pub mod create_134;
 pub mod create_138;

@@ -50,6 +50,8 @@ pub struct AllocationCommand {
     #[command(flatten)]
     path: PathParameters,
 
+    /// A list of dictionaries.
+    ///
     /// Parameter is an array, may be provided multiple times.
     #[arg(action=clap::ArgAction::Append, help_heading = "Body parameters", long, value_name="JSON", value_parser=openstack_cli_core::common::parse_json)]
     allocations: Vec<Value>,

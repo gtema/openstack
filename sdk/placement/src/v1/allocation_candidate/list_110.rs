@@ -275,9 +275,7 @@ impl RestEndpoint for Request<'_> {
 
     fn parameters(&self) -> QueryParams<'_> {
         let mut params = QueryParams::default();
-        params.push_opt("group_policy", self.group_policy.as_ref());
         params.push_opt("in_tree", self.in_tree.as_ref());
-        params.push_opt("limit", self.limit);
         if let Some(val) = &self.member_of {
             params.extend(val.iter().map(|value| ("member_of", value)));
         }
@@ -285,6 +283,8 @@ impl RestEndpoint for Request<'_> {
             params.extend(val.iter().map(|value| ("required", value)));
         }
         params.push_opt("resources", self.resources.as_ref());
+        params.push_opt("group_policy", self.group_policy.as_ref());
+        params.push_opt("limit", self.limit);
         params.push_opt("root_required", self.root_required.as_ref());
         params.push_opt("same_subtree", self.same_subtree.as_ref());
 

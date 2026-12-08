@@ -51,15 +51,26 @@ pub struct AllocationCommand {
     #[command(flatten)]
     path: PathParameters,
 
+    /// A list of dictionaries.
     #[arg(help_heading = "Body parameters", long, value_name="key=value", value_parser=parse_key_val::<String, Value>)]
     allocations: Vec<(String, Value)>,
 
+    /// The generation of the consumer. Should be set to `null` when indicating
+    /// that the caller expects the consumer does not yet exist.
+    ///
+    /// **New in version 1.28**
     #[arg(help_heading = "Body parameters", long)]
     consumer_generation: Option<i32>,
 
+    /// The uuid of a project.
+    ///
+    /// **New in version 1.8**
     #[arg(help_heading = "Body parameters", long)]
     project_id: String,
 
+    /// The uuid of a user.
+    ///
+    /// **New in version 1.8**
     #[arg(help_heading = "Body parameters", long)]
     user_id: String,
 }
