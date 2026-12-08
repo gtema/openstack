@@ -298,7 +298,7 @@ jobs:
           for artifact in artifacts/*; do
             [ -f "$artifact" ] || continue
             [ "$(basename "$artifact")" = "dist-manifest.json" ] && continue
-            cosign sign-blob --output-file "$artifact.sigstore" "$artifact"
+            cosign sign-blob --yes --bundle "$artifact.sigstore" "$artifact"
             cosign verify-blob \
               --bundle "$artifact.sigstore" \
               --certificate-identity "https://github.com/$GITHUB_REPOSITORY/.github/workflows/release.yml@refs/tags/$GITHUB_REF_NAME" \
