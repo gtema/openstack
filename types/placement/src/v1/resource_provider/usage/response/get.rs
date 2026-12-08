@@ -17,30 +17,20 @@
 //! Response type for the GET `resource_providers/{uuid}/usages` operation
 
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
 use std::collections::BTreeMap;
 use structable::{StructTable, StructTableOptions};
 
-/// Response data as HashMap type
-#[derive(Deserialize, Serialize)]
-pub struct UsageResponse(BTreeMap<String, Value>);
+/// Usage response representation
+#[derive(Clone, Deserialize, Serialize, StructTable)]
+pub struct UsageResponse {
+    /// A consistent view marker that assists with the management of concurrent
+    /// resource provider updates.
+    #[structable()]
+    pub resource_provider_generation: i32,
 
-impl StructTable for UsageResponse {
-    fn instance_headers<O: StructTableOptions>(&self, _options: &O) -> Option<Vec<String>> {
-        Some(self.0.keys().map(Into::into).collect())
-    }
-
-    fn data<O: StructTableOptions>(&self, _options: &O) -> Vec<Option<String>> {
-        Vec::from_iter(self.0.values().map(|v| serde_json::to_string(&v).ok()))
-    }
-}
-
-impl StructTable for &UsageResponse {
-    fn instance_headers<O: StructTableOptions>(&self, _options: &O) -> Option<Vec<String>> {
-        Some(self.0.keys().map(Into::into).collect())
-    }
-
-    fn data<O: StructTableOptions>(&self, _options: &O) -> Vec<Option<String>> {
-        Vec::from_iter(self.0.values().map(|v| serde_json::to_string(&v).ok()))
-    }
+    /// The usage summary of the resource provider. This is a dictionary that
+    /// describes how much each class of resource is being consumed on this
+    /// resource provider. For example, `"VCPU": 1` means 1 VCPU is used.
+    #[structable(serialize)]
+    pub usages: BTreeMap<String, i32>,
 }

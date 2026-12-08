@@ -16,7 +16,6 @@
 // `openstack-codegenerator`.
 
 //! `resource_class` REST operations of placement
-pub mod create;
 pub mod get;
 pub mod list;
 pub mod set;

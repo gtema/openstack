@@ -49,6 +49,11 @@ pub struct TraitCommand {
     #[command(flatten)]
     path: PathParameters,
 
+    /// A consistent view marker that assists with the management of concurrent
+    /// resource provider updates.
+    #[arg(help_heading = "Body parameters", long)]
+    resource_provider_generation: i32,
+
     /// A list of traits.
     ///
     /// Parameter is an array, may be provided multiple times.
@@ -93,6 +98,9 @@ impl TraitCommand {
         ep_builder.uuid(&self.path.uuid);
 
         // Set body parameters
+        // Set Request.resource_provider_generation data
+        ep_builder.resource_provider_generation(self.resource_provider_generation);
+
         // Set Request.traits data
 
         ep_builder.traits(self.traits.iter().map(Into::into).collect::<Vec<_>>());

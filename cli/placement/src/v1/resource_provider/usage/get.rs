@@ -29,6 +29,7 @@ use openstack_sdk::AsyncOpenStack;
 
 use openstack_sdk::api::QueryAsync;
 use openstack_sdk::api::placement::v1::resource_provider::usage::get;
+use openstack_types::placement::v1::resource_provider::usage::response;
 
 /// Return a report of usage information for resources associated with the
 /// resource provider identified by {uuid}. The value is a dictionary of
@@ -89,7 +90,10 @@ impl UsageCommand {
         let ep = ep_builder
             .build()
             .map_err(|x| OpenStackCliError::EndpointBuild(x.to_string()))?;
-        openstack_sdk::api::ignore(ep).query_async(client).await?;
+
+        let data: serde_json::Value = ep.query_async(client).await?;
+
+        op.output_single::<response::get::UsageResponse>(data.clone())?;
         // Show command specific hints
         op.show_command_hint()?;
         Ok(())
