@@ -3,39 +3,51 @@ allow_dirty = true
 # dependencies_update = false # run `cargo update`
 git_release_enable = false
 git_release_latest = false
+# Do not tag individual packages by default
+git_tag_enable = false
 
 # Main packages for which we want to have tags
 [[package]]
 name = "openstack_sdk"
 changelog_include = ["openstack_sdk_core"]
 git_release_enable = true
+git_tag_enable = true
 version_group = "sdk"
 
 [[package]]
 name = "openstack_cli"
 changelog_include = ["openstack_sdk"]
 git_release_enable = true
+git_tag_enable = true
 version_group = "cli"
 
 [[package]]
 name = "openstack_tui"
-changelog_include = ["openstack_tui"]
+changelog_include = ["openstack_sdk"]
 git_release_enable = true
+git_tag_enable = true
 version_group = "cli"
 
 [[package]]
 name = "openstack_types"
 git_release_enable = true
+git_tag_enable = true
 version_group = "sdk"
 
 # remaining packages grouped for the version alignment
 
 ## CLI group
 [[package]]
+name = "openstack-cli-accelerator"
+version_group = "cli"
+[[package]]
 name = "openstack-cli-api"
 version_group = "cli"
 [[package]]
 name = "openstack-cli-auth"
+version_group = "cli"
+[[package]]
+name = "openstack-cli-baremetal"
 version_group = "cli"
 [[package]]
 name = "openstack-cli-block-storage"
@@ -65,6 +77,9 @@ version_group = "cli"
 name = "openstack-cli-image"
 version_group = "cli"
 [[package]]
+name = "openstack-cli-key-manager"
+version_group = "cli"
+[[package]]
 name = "openstack-cli-load-balancer"
 version_group = "cli"
 [[package]]
@@ -75,6 +90,15 @@ name = "openstack-cli-object-store"
 version_group = "cli"
 [[package]]
 name = "openstack-cli-placement"
+version_group = "cli"
+[[package]]
+name = "openstack-cli-plugin"
+version_group = "cli"
+[[package]]
+name = "openstack-cli-resource-optimization"
+version_group = "cli"
+[[package]]
+name = "openstack-cli-shared-file-system"
 version_group = "cli"
 
 ## SDK group
@@ -99,6 +123,7 @@ name = "openstack-sdk-auth-multifactor"
 version_group = "sdk-auth"
 [[package]]
 name = "openstack-sdk-auth-oidcaccesstoken"
+version_group = "sdk-auth"
 
 [[package]]
 name = "openstack-sdk-auth-oidcclientcredentials"
@@ -122,6 +147,12 @@ version_group = "sdk-auth"
 name = "openstack-sdk-auth-websso"
 version_group = "sdk-auth"
 [[package]]
+name = "openstack-sdk-accelerator"
+version_group = "sdk"
+[[package]]
+name = "openstack-sdk-baremetal"
+version_group = "sdk"
+[[package]]
 name = "openstack-sdk-block-storage"
 version_group = "sdk"
 [[package]]
@@ -140,6 +171,9 @@ version_group = "sdk"
 name = "openstack-sdk-image"
 version_group = "sdk"
 [[package]]
+name = "openstack-sdk-key-manager"
+version_group = "sdk"
+[[package]]
 name = "openstack-sdk-load-balancer"
 version_group = "sdk"
 [[package]]
@@ -151,12 +185,24 @@ version_group = "sdk"
 [[package]]
 name = "openstack-sdk-placement"
 version_group = "sdk"
+[[package]]
+name = "openstack-sdk-resource-optimization"
+version_group = "sdk"
+[[package]]
+name = "openstack-sdk-shared-file-system"
+version_group = "sdk"
 
 
 ## Types group
 
 [[package]]
 name = "openstack-types-core"
+version_group = "sdk"
+[[package]]
+name = "openstack-types-accelerator"
+version_group = "sdk"
+[[package]]
+name = "openstack-types-baremetal"
 version_group = "sdk"
 [[package]]
 name = "openstack-types-block-storage"
@@ -177,6 +223,9 @@ version_group = "sdk"
 name = "openstack-types-image"
 version_group = "sdk"
 [[package]]
+name = "openstack-types-key-manager"
+version_group = "sdk"
+[[package]]
 name = "openstack-types-load-balancer"
 version_group = "sdk"
 [[package]]
@@ -187,4 +236,10 @@ name = "openstack-types-object-store"
 version_group = "sdk"
 [[package]]
 name = "openstack-types-placement"
+version_group = "sdk"
+[[package]]
+name = "openstack-types-resource-optimization"
+version_group = "sdk"
+[[package]]
+name = "openstack-types-shared-file-system"
 version_group = "sdk"
