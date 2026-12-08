@@ -114,8 +114,10 @@ impl CliArgs for Cli {
 #[allow(missing_docs)]
 #[derive(Parser)]
 pub enum TopLevelCommands {
+    Accelerator(openstack_cli_accelerator::AcceleratorCommand),
     Api(openstack_cli_api::ApiCommand),
     Auth(openstack_cli_auth::AuthCommand),
+    Baremetal(openstack_cli_baremetal::BaremetalCommand),
     BlockStorage(openstack_cli_block_storage::BlockStorageCommand),
     Catalog(openstack_cli_catalog::CatalogCommand),
     Compute(openstack_cli_compute::ComputeCommand),
@@ -133,6 +135,8 @@ pub enum TopLevelCommands {
     ObjectStore(openstack_cli_object_store::ObjectStoreCommand),
     Placement(openstack_cli_placement::PlacementCommand),
     Plugin(openstack_cli_plugin::PluginCommand),
+    ResourceOptimization(openstack_cli_resource_optimization::ResourceOptimizationCommand),
+    SharedFileSystem(openstack_cli_shared_file_system::SharedFileSystemCommand),
     Completion(CompletionCommand),
 }
 
@@ -149,8 +153,10 @@ impl Cli {
     /// Perform command action.
     pub async fn take_action(&self, client: &mut AsyncOpenStack) -> Result<(), OpenStackCliError> {
         match &self.command {
+            TopLevelCommands::Accelerator(args) => args.take_action(self, client).await,
             TopLevelCommands::Api(args) => args.take_action(self, client).await,
             TopLevelCommands::Auth(args) => args.take_action(self, client).await,
+            TopLevelCommands::Baremetal(args) => args.take_action(self, client).await,
             TopLevelCommands::BlockStorage(args) => args.take_action(self, client).await,
             TopLevelCommands::Catalog(args) => args.take_action(self, client).await,
             TopLevelCommands::Compute(args) => args.take_action(self, client).await,
@@ -168,6 +174,8 @@ impl Cli {
             TopLevelCommands::ObjectStore(args) => args.take_action(self, client).await,
             TopLevelCommands::Placement(args) => args.take_action(self, client).await,
             TopLevelCommands::Plugin(_) => unimplemented!(),
+            TopLevelCommands::ResourceOptimization(args) => args.take_action(self, client).await,
+            TopLevelCommands::SharedFileSystem(args) => args.take_action(self, client).await,
             TopLevelCommands::Completion(_) => unimplemented!(),
         }
     }

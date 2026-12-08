@@ -23,6 +23,8 @@ bench = false
 [features]
 default = [
   "openstack_sdk/async",
+  "accelerator",
+  "baremetal",
   "block_storage",
   "compute",
   "container_infra",
@@ -34,7 +36,11 @@ default = [
   "network",
   "object_store",
   "placement",
+  "resource_optimization",
+  "shared_file_system",
 ]
+accelerator = []
+baremetal = []
 block_storage = []
 compute = []
 container_infra = []
@@ -46,6 +52,8 @@ load_balancer = []
 network = []
 object_store = []
 placement = []
+resource_optimization = []
+shared_file_system = []
 keystone_ng = ["openstack-cli-identity/keystone_ng"]
 passkey = ["openstack-cli-identity/passkey"]
 
@@ -65,8 +73,10 @@ clap_complete = { workspace = true, features = ["unstable-dynamic"] }
 color-eyre = { workspace = true }
 dialoguer = { workspace = true, features=["fuzzy-select"] }
 eyre = { workspace = true }
+openstack-cli-accelerator.workspace = true
 openstack-cli-api.workspace = true
 openstack-cli-auth.workspace = true
+openstack-cli-baremetal.workspace = true
 openstack-cli-block-storage.workspace = true
 openstack-cli-catalog.workspace = true
 openstack-cli-compute.workspace = true
@@ -82,6 +92,8 @@ openstack-cli-network.workspace = true
 openstack-cli-object-store.workspace = true
 openstack-cli-placement.workspace = true
 openstack-cli-plugin.workspace = true
+openstack-cli-resource-optimization.workspace = true
+openstack-cli-shared-file-system.workspace = true
 openstack_sdk = { workspace = true, features = ["async", "wasm_plugins"] }
 strip-ansi-escapes = { workspace = true }
 tokio = { workspace = true }
