@@ -161,7 +161,9 @@ impl ObjectCommand {
             .parse()
             .inspect_err(|e| warn!("content-length header mut represent u64 number: {}", e))
             .unwrap_or_default();
-        download_file(self.file.clone().unwrap_or(self.object.clone()), size, data).await?;
+        // The object name is typed by the user, so it is an explicit destination
+        let dst = self.file.clone().unwrap_or_else(|| self.object.clone());
+        download_file(Some(dst), &self.object, size, data).await?;
         op.show_command_hint()?;
         Ok(())
     }
