@@ -91,7 +91,7 @@ paths:
             schema:
               $ref: '#/components/schemas/AllocationsSet_AllocationsRequest'
       responses:
-        '201':
+        '204':
           description: Ok
       summary: Manage allocations
       tags:
@@ -150,7 +150,7 @@ paths:
             schema:
               $ref: '#/components/schemas/AllocationSet_Allocations_For_ConsumerRequest'
       responses:
-        '200':
+        '204':
           description: Ok
       summary: Update allocations
       tags:
@@ -175,7 +175,7 @@ paths:
             schema:
               $ref: '#/components/schemas/ReshaperReshapeRequest'
       responses:
-        '201':
+        '204':
           description: Ok
       summary: Reshaper
       tags:
@@ -223,10 +223,6 @@ paths:
               $ref: '#/components/schemas/Resource_ClassesCreate_Resource_ClassRequest'
       responses:
         '201':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Resource_ClassesCreate_Resource_ClassResponse'
           description: Ok
       summary: Create resource class
       tags:
@@ -738,6 +734,10 @@ paths:
       operationId: resource_providers/uuid/usages:get
       responses:
         '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resource_ProvidersUsagesList_UsagesResponse'
           description: Ok
       summary: List resource provider usages
       tags:
@@ -2077,27 +2077,6 @@ components:
             The name of one resource class.
           type: string
       type: object
-    Resource_ClassesCreate_Resource_ClassResponse:
-      additionalProperties: false
-      properties:
-        links:
-          description: |-
-            A list of links associated with one resource class.
-          items:
-            properties:
-              href:
-                format: uri
-                type: string
-              rel:
-                type: string
-            type: object
-          readOnly: true
-          type: array
-        name:
-          description: |-
-            The name of one resource class.
-          type: string
-      type: object
     Resource_ClassesList_Resource_ClassesResponse:
       additionalProperties: false
       properties:
@@ -2161,7 +2140,9 @@ components:
             The UUID of the immediate parent of the resource provider.
 
             **New in version 1.14**
-          type: string
+          type:
+            - 'null'
+            - string
           x-openstack:
             min-ver: '1.14'
         root_provider_uuid:
@@ -2264,7 +2245,9 @@ components:
             The UUID of the immediate parent of the resource provider.
 
             **New in version 1.14**
-          type: string
+          type:
+            - 'null'
+            - string
           x-openstack:
             min-ver: '1.14'
         root_provider_uuid:
@@ -2482,7 +2465,9 @@ components:
             The UUID of the immediate parent of the resource provider.
 
             **New in version 1.14**
-          type: string
+          type:
+            - 'null'
+            - string
           x-openstack:
             min-ver: '1.14'
         root_provider_uuid:
@@ -2999,7 +2984,9 @@ components:
                   The UUID of the immediate parent of the resource provider.
 
                   **New in version 1.14**
-                type: string
+                type:
+                  - 'null'
+                  - string
                 x-openstack:
                   min-ver: '1.14'
               root_provider_uuid:
@@ -3028,6 +3015,10 @@ components:
     Resource_ProvidersTraitsList_Traits_For_Resource_ProviderResponse:
       additionalProperties: false
       properties:
+        resource_provider_generation:
+          description: |-
+            A consistent view marker that assists with the management of concurrent resource provider updates.
+          type: integer
         traits:
           description: |-
             A list of traits.
@@ -3037,11 +3028,16 @@ components:
             type: string
           type: array
       required:
+        - resource_provider_generation
         - traits
       type: object
     Resource_ProvidersTraitsUpdate_Traits_For_Resource_ProviderRequest:
       additionalProperties: false
       properties:
+        resource_provider_generation:
+          description: |-
+            A consistent view marker that assists with the management of concurrent resource provider updates.
+          type: integer
         traits:
           description: |-
             A list of traits.
@@ -3051,11 +3047,16 @@ components:
             type: string
           type: array
       required:
+        - resource_provider_generation
         - traits
       type: object
     Resource_ProvidersTraitsUpdate_Traits_For_Resource_ProviderResponse:
       additionalProperties: false
       properties:
+        resource_provider_generation:
+          description: |-
+            A consistent view marker that assists with the management of concurrent resource provider updates.
+          type: integer
         traits:
           description: |-
             A list of traits.
@@ -3065,7 +3066,27 @@ components:
             type: string
           type: array
       required:
+        - resource_provider_generation
         - traits
+      type: object
+    Resource_ProvidersUsagesList_UsagesResponse:
+      additionalProperties: false
+      properties:
+        resource_provider_generation:
+          description: |-
+            A consistent view marker that assists with the management of concurrent resource provider updates.
+          type: integer
+        usages:
+          additionalProperties: false
+          description: |-
+            The usage summary of the resource provider. This is a dictionary that describes how much each class of resource is being consumed on this resource provider. For example, `"VCPU": 1` means 1 VCPU is used.
+          patternProperties:
+            ^[A-Z0-9_]+$:
+              type: integer
+          type: object
+      required:
+        - resource_provider_generation
+        - usages
       type: object
     RootHomeResponse:
       additionalProperties: false
@@ -3129,26 +3150,61 @@ components:
         - traits
       type: object
     UsagesGet_Total_UsagesResponse:
-      additionalProperties: false
-      properties:
-        usages:
-          patternProperties:
-            ^[A-Z0-9_]+$:
+      oneOf:
+        - additionalProperties: false
+          properties:
+            usages:
+              additionalProperties: false
+              maxProperties: 0
+              type: object
+          required:
+            - usages
+          type: object
+          x-openstack:
+            min-ver: '1.9'
+        - additionalProperties: false
+          properties:
+            usages:
+              additionalProperties: false
+              description: The usages per consumer type. Consumers without a 
+                type count under `unknown`; `consumer_type=all` groups every 
+                consumer under `all`.
+              minProperties: 1
+              patternProperties:
+                ^([A-Z0-9_]+|all|unknown)$:
+                  additionalProperties: false
+                  patternProperties:
+                    ^[A-Z0-9_]+$:
+                      type: integer
+                  properties:
+                    consumer_count:
+                      description: The number of consumers of a particular 
+                        consumer_type.
+                      type: integer
+                  required:
+                    - consumer_count
+                  type: object
+              type: object
+          required:
+            - usages
+          type: object
+          x-openstack:
+            min-ver: '1.38'
+        - additionalProperties: false
+          properties:
+            usages:
+              additionalProperties: false
+              minProperties: 1
               patternProperties:
                 ^[A-Z0-9_]+$:
                   type: integer
-              properties:
-                consumer_count:
-                  description: The number of consumers of a particular 
-                    consumer_type.
-                  type: integer
-                  x-openstack:
-                    min-ver: '1.38'
               type: object
+          required:
+            - usages
           type: object
-      required:
-        - usages
-      type: object
+          x-openstack:
+            max-ver: '1.37'
+            min-ver: '1.9'
   securitySchemes:
     ApiKeyAuth:
       in: header

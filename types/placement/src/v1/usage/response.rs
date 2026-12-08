@@ -16,4 +16,6 @@
 // `openstack-codegenerator`.
 
 //! `usage` REST operations of placement
-pub mod list;
+pub mod list_138_b;
+pub mod list_19_a;
+pub mod list_19_c;

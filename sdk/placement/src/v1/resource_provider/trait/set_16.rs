@@ -33,6 +33,11 @@ use std::borrow::Cow;
 #[derive(Builder, Debug, Clone)]
 #[builder(setter(strip_option))]
 pub struct Request<'a> {
+    /// A consistent view marker that assists with the management of concurrent
+    /// resource provider updates.
+    #[builder(setter(into))]
+    pub(crate) resource_provider_generation: i32,
+
     /// A list of traits.
     #[builder(setter(into))]
     pub(crate) traits: Vec<Cow<'a, str>>,
@@ -99,6 +104,10 @@ impl RestEndpoint for Request<'_> {
     fn body(&self) -> Result<Option<(&'static str, Vec<u8>)>, BodyError> {
         let mut params = JsonBodyParams::default();
 
+        params.push(
+            "resource_provider_generation",
+            serde_json::to_value(self.resource_provider_generation)?,
+        );
         params.push("traits", serde_json::to_value(&self.traits)?);
 
         params.into_body()
@@ -127,7 +136,7 @@ impl RestEndpoint for Request<'_> {
 /// any codegen-side simplification -- keeps `required`, `oneOf`/mutex
 /// constraints, `enum`, ranges and descriptions that the generated struct's
 /// `Option<T>` fields alone do not express).
-pub const BODY_SCHEMA: &str = "{\"additionalProperties\": false, \"properties\": {\"traits\": {\"description\": \"A list of traits.\", \"items\": {\"maxLength\": 255, \"minLength\": 1, \"type\": \"string\"}, \"type\": \"array\"}}, \"required\": [\"traits\"], \"type\": \"object\"}";
+pub const BODY_SCHEMA: &str = "{\"additionalProperties\": false, \"properties\": {\"resource_provider_generation\": {\"description\": \"A consistent view marker that assists with the management of concurrent resource provider updates.\", \"type\": \"integer\"}, \"traits\": {\"description\": \"A list of traits.\", \"items\": {\"maxLength\": 255, \"minLength\": 1, \"type\": \"string\"}, \"type\": \"array\"}}, \"required\": [\"resource_provider_generation\", \"traits\"], \"type\": \"object\"}";
 
 #[cfg(test)]
 mod tests {
@@ -144,6 +153,7 @@ mod tests {
     fn test_service_type() {
         assert_eq!(
             Request::builder()
+                .resource_provider_generation(123)
                 .traits(Vec::from(["foo".into()]))
                 .build()
                 .unwrap()
@@ -156,6 +166,7 @@ mod tests {
     fn test_response_key() {
         assert_eq!(
             Request::builder()
+                .resource_provider_generation(123)
                 .traits(Vec::from(["foo".into()]))
                 .build()
                 .unwrap()
@@ -181,6 +192,7 @@ mod tests {
 
         let endpoint = Request::builder()
             .uuid("uuid")
+            .resource_provider_generation(123)
             .traits(Vec::from(["foo".into()]))
             .build()
             .unwrap();
@@ -205,6 +217,7 @@ mod tests {
 
         let endpoint = Request::builder()
             .uuid("uuid")
+            .resource_provider_generation(123)
             .traits(Vec::from(["foo".into()]))
             .headers(
                 [(

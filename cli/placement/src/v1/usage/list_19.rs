@@ -28,11 +28,15 @@ use openstack_cli_core::error::OpenStackCliError;
 use openstack_cli_core::output::OutputProcessor;
 use openstack_sdk::AsyncOpenStack;
 
+use openstack_sdk::api::AsyncClient;
 use openstack_sdk::api::QueryAsync;
+use openstack_sdk::api::RestEndpoint;
 use openstack_sdk::api::find_by_name;
 use openstack_sdk::api::identity::v3::project::find as find_project;
 use openstack_sdk::api::identity::v3::user::find as find_user;
 use openstack_sdk::api::placement::v1::usage::list_19;
+use openstack_sdk::api::rest_endpoint::resolve_microversion;
+use openstack_sdk::types::ApiVersion;
 use openstack_types::placement::v1::usage::response;
 use tracing::warn;
 
@@ -220,9 +224,20 @@ impl UsagesCommand {
             .build()
             .map_err(|x| OpenStackCliError::EndpointBuild(x.to_string()))?;
 
+        let service_endpoint = client
+            .get_service_endpoint(&ep.service_type(), ep.api_version().as_ref())
+            .await?;
+        let negotiated_version =
+            resolve_microversion::<AsyncOpenStack, _>(&service_endpoint, &ep, client)?;
+
         let data: Vec<serde_json::Value> = ep.query_async(client).await?;
 
-        op.output_list::<response::list::UsageResponse>(data.clone())?;
+        if negotiated_version.is_some_and(|v| v >= ApiVersion::new(1, 38)) {
+            op.output_list::<response::list_138_b::UsageResponse>(data.clone())?;
+        } else {
+            op.output_list::<response::list_19_a::UsageResponse>(data.clone())
+                .or_else(|_| op.output_list::<response::list_19_c::UsageResponse>(data.clone()))?;
+        }
         // Show command specific hints
         op.show_command_hint()?;
         Ok(())
