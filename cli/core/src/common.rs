@@ -144,26 +144,25 @@ fn is_windows_unsafe_name(name: &str) -> bool {
 }
 
 /// Download content from the reqwests response stream.
-/// When dst_name = "-" - write content to the stdout.
-/// Otherwise write into the destination (overwriting an existing file) and
-/// display progress_bar
+///
+/// * `file` - destination explicitly chosen by the user. `-` writes to
+///   stdout, anything else is used as is and an existing file is overwritten.
+/// * `default_name` - server supplied resource name used when `file` is not
+///   given. It is untrusted: only its last path component is used (see
+///   [`sanitize_download_name`]) and an existing file or symlink is never
+///   overwritten.
+///
+/// Progress bar is displayed while downloading.
 pub async fn download_file(
-    dst_name: String,
+    file: Option<String>,
+    default_name: &str,
     size: u64,
     data: BoxedAsyncRead,
 ) -> Result<(), OpenStackCliError> {
-    download_file_inner(dst_name, size, data, false).await
-}
-
-/// Same as [`download_file`] but never overwrites (or follows a symlink at)
-/// an existing destination. Use it when the destination name is derived from
-/// server supplied data.
-pub async fn download_file_new(
-    dst_name: String,
-    size: u64,
-    data: BoxedAsyncRead,
-) -> Result<(), OpenStackCliError> {
-    download_file_inner(dst_name, size, data, true).await
+    match file {
+        Some(dst_name) => download_file_inner(dst_name, size, data, false).await,
+        None => download_file_inner(sanitize_download_name(default_name)?, size, data, true).await,
+    }
 }
 
 async fn download_file_inner(
@@ -361,13 +360,13 @@ mod tests {
         std::fs::write(&dst, "ORIGINAL").unwrap();
         let data: BoxedAsyncRead =
             BoxedAsyncRead::new(std::io::Cursor::new(b"NEW".to_vec()).compat());
-        let res = download_file_new(dst.to_str().unwrap().into(), 3, data).await;
+        let res = download_file_inner(dst.to_str().unwrap().into(), 3, data, true).await;
         assert!(res.is_err());
         assert_eq!("ORIGINAL", std::fs::read_to_string(&dst).unwrap());
 
         let data: BoxedAsyncRead =
             BoxedAsyncRead::new(std::io::Cursor::new(b"NEW".to_vec()).compat());
-        download_file(dst.to_str().unwrap().into(), 3, data)
+        download_file(Some(dst.to_str().unwrap().into()), "", 3, data)
             .await
             .unwrap();
         assert_eq!("NEW", std::fs::read_to_string(&dst).unwrap());

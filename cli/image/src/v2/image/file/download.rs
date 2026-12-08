@@ -27,7 +27,7 @@ use openstack_cli_core::error::OpenStackCliError;
 use openstack_cli_core::output::OutputProcessor;
 use openstack_sdk::AsyncOpenStack;
 
-use openstack_cli_core::common::{download_file, download_file_new, sanitize_download_name};
+use openstack_cli_core::common::download_file;
 use openstack_sdk::api::QueryAsync;
 use openstack_sdk::api::download;
 use openstack_sdk::api::find;
@@ -141,14 +141,6 @@ impl FileCommand {
             .ok_or_else(|| eyre::eyre!("image name must be a string"))?
             .to_string();
 
-        // Image name is server controlled: never use it as a path.
-        // Validate before starting the transfer.
-        // Explicit --file may overwrite, server derived name never does.
-        let (dst, overwrite) = match &self.file {
-            Some(file) => (file.clone(), true),
-            None => (sanitize_download_name(&image_name)?, false),
-        };
-
         let ep = download::Request::builder()
             .image_id(image_id)
             .build()
@@ -170,11 +162,7 @@ impl FileCommand {
                 tracing::warn!("content-length header mut represent u64 number: {}", e)
             })
             .unwrap_or_default();
-        if overwrite {
-            download_file(dst, size, data).await?;
-        } else {
-            download_file_new(dst, size, data).await?;
-        }
+        download_file(self.file.clone(), &image_name, size, data).await?;
         // Show command specific hints
         op.show_command_hint()?;
         Ok(())
