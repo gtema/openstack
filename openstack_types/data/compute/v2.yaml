@@ -96131,11 +96131,15 @@ components:
             additionalProperties: false
             properties:
               addr:
+                description: |-
+                  The IP address.
                 oneOf:
                   - format: ipv4
                   - format: ipv6
                 type: string
               version:
+                description: |-
+                  The IP version of the address associated with server.
                 enum:
                   - 4
                   - 6
@@ -96158,11 +96162,15 @@ components:
                 additionalProperties: false
                 properties:
                   addr:
+                    description: |-
+                      The IP address.
                     oneOf:
                       - format: ipv4
                       - format: ipv6
                     type: string
                   version:
+                    description: |-
+                      The IP version of the address associated with server.
                     enum:
                       - 4
                       - 6
