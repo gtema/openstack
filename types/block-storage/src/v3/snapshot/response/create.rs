@@ -115,6 +115,13 @@ pub struct SnapshotResponse {
     #[structable(optional)]
     pub updated_at: Option<String>,
 
+    /// The UUID of the user.
+    ///
+    /// **New in version 3.41**
+    #[serde(default)]
+    #[structable(optional)]
+    pub user_id: Option<String>,
+
     /// The UUID of the volume.
     #[serde(default)]
     #[structable(optional)]

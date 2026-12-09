@@ -38,11 +38,17 @@ pub struct BlockStorageSnapshotList {
     #[builder(default)]
     pub all_tenants: Option<bool>,
     #[builder(default)]
+    pub availability_zone: Option<String>,
+    #[builder(default)]
     pub consumes_quota: Option<bool>,
     #[builder(default)]
     pub limit: Option<i32>,
     #[builder(default)]
     pub marker: Option<String>,
+    #[builder(default)]
+    pub metadata: Option<String>,
+    #[builder(default)]
+    pub name: Option<String>,
     #[builder(default)]
     pub offset: Option<i32>,
     #[builder(default)]
@@ -52,11 +58,27 @@ pub struct BlockStorageSnapshotList {
     #[builder(default)]
     pub sort_key: Option<String>,
     #[builder(default)]
+    pub status: Option<String>,
+    #[builder(default)]
+    pub volume_id: Option<String>,
+    #[builder(default)]
+    pub volume_name: Option<String>,
+    #[builder(default)]
     pub with_count: Option<bool>,
 }
 impl fmt::Display for BlockStorageSnapshotList {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        let parts: Vec<String> = Vec::new();
+        let mut parts: Vec<String> = Vec::new();
+        if self.volume_id.is_some() || self.volume_name.is_some() {
+            parts.push(format!(
+                "volume: {}",
+                self.volume_name
+                    .as_ref()
+                    .or(self.volume_id.as_ref())
+                    .unwrap_or(&String::default())
+            ));
+        }
+
         write!(f, "{}", parts.join(","))
     }
 }
@@ -70,6 +92,21 @@ impl TryFrom<&BlockStorageSnapshotList> for RequestBuilder<'_> {
         }
         if let Some(val) = &value.consumes_quota {
             ep_builder.consumes_quota(*val);
+        }
+        if let Some(val) = &value.availability_zone {
+            ep_builder.availability_zone(val.clone());
+        }
+        if let Some(val) = &value.metadata {
+            ep_builder.metadata(val.clone());
+        }
+        if let Some(val) = &value.name {
+            ep_builder.name(val.clone());
+        }
+        if let Some(val) = &value.status {
+            ep_builder.status(val.clone());
+        }
+        if let Some(val) = &value.volume_id {
+            ep_builder.volume_id(val.clone());
         }
         if let Some(val) = &value.limit {
             ep_builder.limit(*val);

@@ -175,7 +175,11 @@ paths:
         returns: A summary list of any attachments sharing this connection
       operationId: attachments/id:delete
       responses:
-        '204':
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttachmentDeleteResponse'
           description: Ok
       tags:
         - attachments
@@ -2487,6 +2491,11 @@ paths:
       parameters:
         - $ref: '#/components/parameters/all_tenants'
         - $ref: '#/components/parameters/consumes_quota'
+        - $ref: '#/components/parameters/filter_availability_zone'
+        - $ref: '#/components/parameters/filter_metadata'
+        - $ref: '#/components/parameters/filter_name'
+        - $ref: '#/components/parameters/filter_status'
+        - $ref: '#/components/parameters/filter_volume_id'
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/marker'
         - $ref: '#/components/parameters/offset'
@@ -2529,6 +2538,11 @@ paths:
       parameters:
         - $ref: '#/components/parameters/all_tenants'
         - $ref: '#/components/parameters/consumes_quota'
+        - $ref: '#/components/parameters/filter_availability_zone'
+        - $ref: '#/components/parameters/filter_metadata'
+        - $ref: '#/components/parameters/filter_name'
+        - $ref: '#/components/parameters/filter_status'
+        - $ref: '#/components/parameters/filter_volume_id'
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/marker'
         - $ref: '#/components/parameters/offset'
@@ -2710,6 +2724,14 @@ paths:
       description: |-
         Returns the list of volume types.
       operationId: types:get
+      parameters:
+        - $ref: '#/components/parameters/type_is_public'
+        - $ref: '#/components/parameters/type_limit'
+        - $ref: '#/components/parameters/type_marker'
+        - $ref: '#/components/parameters/type_offset'
+        - $ref: '#/components/parameters/type_sort'
+        - $ref: '#/components/parameters/type_sort_dir'
+        - $ref: '#/components/parameters/type_sort_key'
       responses:
         '200':
           content:
@@ -3095,6 +3117,14 @@ paths:
         - $ref: '#/components/parameters/all_tenants'
         - $ref: '#/components/parameters/consumes_quota'
         - $ref: '#/components/parameters/created_at'
+        - $ref: '#/components/parameters/filter_availability_zone'
+        - $ref: '#/components/parameters/filter_bootable'
+        - $ref: '#/components/parameters/filter_group_id'
+        - $ref: '#/components/parameters/filter_metadata'
+        - $ref: '#/components/parameters/filter_migration_status'
+        - $ref: '#/components/parameters/filter_name'
+        - $ref: '#/components/parameters/filter_size'
+        - $ref: '#/components/parameters/filter_status'
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/marker'
         - $ref: '#/components/parameters/offset'
@@ -3149,6 +3179,14 @@ paths:
         - $ref: '#/components/parameters/all_tenants'
         - $ref: '#/components/parameters/consumes_quota'
         - $ref: '#/components/parameters/created_at'
+        - $ref: '#/components/parameters/filter_availability_zone'
+        - $ref: '#/components/parameters/filter_bootable'
+        - $ref: '#/components/parameters/filter_group_id'
+        - $ref: '#/components/parameters/filter_metadata'
+        - $ref: '#/components/parameters/filter_migration_status'
+        - $ref: '#/components/parameters/filter_name'
+        - $ref: '#/components/parameters/filter_size'
+        - $ref: '#/components/parameters/filter_status'
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/marker'
         - $ref: '#/components/parameters/offset'
@@ -3187,6 +3225,9 @@ paths:
       description: |-
         Delete a volume.
       operationId: volumes/id:delete
+      parameters:
+        - $ref: '#/components/parameters/volume_delete_cascade'
+        - $ref: '#/components/parameters/volume_delete_force'
       responses:
         '204':
           description: Ok
@@ -3694,7 +3735,11 @@ paths:
         returns: A summary list of any attachments sharing this connection
       operationId: project_id/attachments/id:delete
       responses:
-        '204':
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttachmentDeleteResponse'
           description: Ok
       tags:
         - attachments
@@ -6014,6 +6059,11 @@ paths:
       parameters:
         - $ref: '#/components/parameters/all_tenants'
         - $ref: '#/components/parameters/consumes_quota'
+        - $ref: '#/components/parameters/filter_availability_zone'
+        - $ref: '#/components/parameters/filter_metadata'
+        - $ref: '#/components/parameters/filter_name'
+        - $ref: '#/components/parameters/filter_status'
+        - $ref: '#/components/parameters/filter_volume_id'
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/marker'
         - $ref: '#/components/parameters/offset'
@@ -6069,6 +6119,11 @@ paths:
       parameters:
         - $ref: '#/components/parameters/all_tenants'
         - $ref: '#/components/parameters/consumes_quota'
+        - $ref: '#/components/parameters/filter_availability_zone'
+        - $ref: '#/components/parameters/filter_metadata'
+        - $ref: '#/components/parameters/filter_name'
+        - $ref: '#/components/parameters/filter_status'
+        - $ref: '#/components/parameters/filter_volume_id'
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/marker'
         - $ref: '#/components/parameters/offset'
@@ -6701,6 +6756,14 @@ paths:
         - $ref: '#/components/parameters/all_tenants'
         - $ref: '#/components/parameters/consumes_quota'
         - $ref: '#/components/parameters/created_at'
+        - $ref: '#/components/parameters/filter_availability_zone'
+        - $ref: '#/components/parameters/filter_bootable'
+        - $ref: '#/components/parameters/filter_group_id'
+        - $ref: '#/components/parameters/filter_metadata'
+        - $ref: '#/components/parameters/filter_migration_status'
+        - $ref: '#/components/parameters/filter_name'
+        - $ref: '#/components/parameters/filter_size'
+        - $ref: '#/components/parameters/filter_status'
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/marker'
         - $ref: '#/components/parameters/offset'
@@ -6771,6 +6834,14 @@ paths:
         - $ref: '#/components/parameters/all_tenants'
         - $ref: '#/components/parameters/consumes_quota'
         - $ref: '#/components/parameters/created_at'
+        - $ref: '#/components/parameters/filter_availability_zone'
+        - $ref: '#/components/parameters/filter_bootable'
+        - $ref: '#/components/parameters/filter_group_id'
+        - $ref: '#/components/parameters/filter_metadata'
+        - $ref: '#/components/parameters/filter_migration_status'
+        - $ref: '#/components/parameters/filter_name'
+        - $ref: '#/components/parameters/filter_size'
+        - $ref: '#/components/parameters/filter_status'
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/marker'
         - $ref: '#/components/parameters/offset'
@@ -6818,6 +6889,9 @@ paths:
       description: |-
         Delete a volume.
       operationId: project_id/volumes/id:delete
+      parameters:
+        - $ref: '#/components/parameters/volume_delete_cascade'
+        - $ref: '#/components/parameters/volume_delete_force'
       responses:
         '204':
           description: Ok
@@ -7722,6 +7796,63 @@ components:
         type: string
       x-openstack:
         resource_link: identity/v3/project.id
+    filter_availability_zone:
+      description: Filters results by availability zone.
+      in: query
+      name: availability_zone
+      schema:
+        type: string
+    filter_bootable:
+      description: Filters results by bootable flag.
+      in: query
+      name: bootable
+      schema:
+        type: boolean
+    filter_group_id:
+      description: Filters results by group ID.
+      in: query
+      name: group_id
+      schema:
+        format: uuid
+        type: string
+    filter_metadata:
+      description: Filters results by metadata, as a url encoded dictionary of 
+        strings.
+      in: query
+      name: metadata
+      schema:
+        type: string
+    filter_migration_status:
+      description: Filters results by migration status.
+      in: query
+      name: migration_status
+      schema:
+        type: string
+    filter_name:
+      description: Filters results by name.
+      in: query
+      name: name
+      schema:
+        type: string
+    filter_size:
+      description: Filters results by size, in gibibytes (GiB).
+      in: query
+      name: size
+      schema:
+        type: integer
+    filter_status:
+      description: Filters results by status.
+      in: query
+      name: status
+      schema:
+        type: string
+    filter_volume_id:
+      description: Filters results by volume ID.
+      in: query
+      name: volume_id
+      schema:
+        format: uuid
+        type: string
     group_all_tenants:
       description: Shows details for all project. Admin only.
       in: query
@@ -9547,6 +9678,21 @@ components:
         type: string
       x-openstack:
         min-ver: '3.60'
+    volume_delete_cascade:
+      description: Remove any snapshots along with the volume. Default=False.
+      in: query
+      name: cascade
+      schema:
+        type: boolean
+    volume_delete_force:
+      description: Indicates whether to force delete a volume even if the volume
+        is in deleting or error_deleting. Default is False.
+      in: query
+      name: force
+      schema:
+        type: boolean
+      x-openstack:
+        min-ver: '3.23'
     volume_transfers_accept_id:
       description: id parameter for /v3/volume-transfers/{id}/accept API
       in: path
@@ -9893,6 +10039,40 @@ components:
       x-openstack:
         resource_link: identity/v3/project.id
   schemas:
+    AttachmentDeleteResponse:
+      properties:
+        attachments:
+          items:
+            properties:
+              id:
+                description: The ID of attachment.
+                format: uuid
+                type: string
+              instance:
+                description: The UUID of the attaching instance.
+                format: uuid
+                type:
+                  - 'null'
+                  - string
+              status:
+                description: The status of the attachment.
+                enum:
+                  - attached
+                  - attaching
+                  - deleted
+                  - detached
+                  - error_attaching
+                  - error_detaching
+                  - reserved
+                type: string
+              volume_id:
+                description: The UUID of the volume which the attachment belongs
+                  to.
+                format: uuid
+                type: string
+            type: object
+          type: array
+      type: object
     AttachmentShowResponse:
       properties:
         attachment:
@@ -9904,10 +10084,13 @@ components:
                 The attach mode of attachment, read-only (‘ro’) or
                 read-and-write (‘rw’), default is ‘rw’.
               enum:
+                - 
                 - 'null'
                 - ro
                 - rw
-              type: string
+              type:
+                - 'null'
+                - string
               x-openstack:
                 min-ver: '3.54'
             attached_at:
@@ -9957,7 +10140,6 @@ components:
           required:
             - id
             - instance
-            - name
             - status
             - volume_id
           type: object
@@ -9973,10 +10155,13 @@ components:
                 The attach mode of attachment, read-only (‘ro’) or
                 read-and-write (‘rw’), default is ‘rw’.
               enum:
+                - 
                 - 'null'
                 - ro
                 - rw
-              type: string
+              type:
+                - 'null'
+                - string
               x-openstack:
                 min-ver: '3.54'
             attached_at:
@@ -10026,7 +10211,6 @@ components:
           required:
             - id
             - instance
-            - name
             - status
             - volume_id
           type: object
@@ -10075,10 +10259,13 @@ components:
                 The attach mode of attachment, read-only (‘ro’) or
                 read-and-write (‘rw’), default is ‘rw’.
               enum:
+                - 
                 - 'null'
                 - ro
                 - rw
-              type: string
+              type:
+                - 'null'
+                - string
               x-openstack:
                 min-ver: '3.54'
             attached_at:
@@ -10128,7 +10315,6 @@ components:
           required:
             - id
             - instance
-            - name
             - status
             - volume_id
           type: object
@@ -10222,10 +10408,13 @@ components:
                   The attach mode of attachment, read-only (‘ro’) or
                   read-and-write (‘rw’), default is ‘rw’.
                 enum:
+                  - 
                   - 'null'
                   - ro
                   - rw
-                type: string
+                type:
+                  - 'null'
+                  - string
                 x-openstack:
                   min-ver: '3.54'
               attached_at:
@@ -10275,7 +10464,6 @@ components:
             required:
               - id
               - instance
-              - name
               - status
               - volume_id
             type: object
@@ -13591,7 +13779,9 @@ components:
 
                 **New in version 3.14**
               format: uuid
-              type: string
+              type:
+                - 'null'
+                - string
               x-openstack:
                 min-ver: '3.14'
             id:
@@ -13662,6 +13852,14 @@ components:
               type:
                 - 'null'
                 - string
+            user_id:
+              description: |-
+                The UUID of the user.
+
+                **New in version 3.41**
+              type: string
+              x-openstack:
+                min-ver: '3.41'
             volume_id:
               description: |-
                 The UUID of the volume.
@@ -13860,14 +14058,18 @@ components:
           type: string
         cluster_name:
           description: The cluster name of volume backend.
-          type: string
+          type:
+            - 'null'
+            - string
           x-openstack:
             min-ver: '3.61'
         consistencygroup_id:
           description: |-
             The UUID of the consistency group.
           format: uuid
-          type: string
+          type:
+            - 'null'
+            - string
         consumes_quota:
           description: Whether this resource consumes quota or not. Resources 
             that not counted for quota usage are usually temporary internal 
@@ -13904,7 +14106,9 @@ components:
         group_id:
           description: The ID of the group.
           format: uuid
-          type: string
+          type:
+            - 'null'
+            - string
           x-openstack:
             min-ver: '3.63'
         id:
@@ -13940,7 +14144,9 @@ components:
         migration_status:
           description: |-
             The volume migration status. Admin only.
-          type: string
+          type:
+            - 'null'
+            - string
         multiattach:
           description: |-
             If true, this volume can attach to more than one
@@ -13972,7 +14178,9 @@ components:
           description: A unique identifier that’s used to indicate what node the
             volume-service for a particular volume is being serviced by.
           format: uuid
-          type: string
+          type:
+            - 'null'
+            - string
           x-openstack:
             min-ver: '3.48'
         shared_targets:
@@ -13982,7 +14190,9 @@ components:
             scans, false means never use locks, and null means to always use 
             locks. Look at os-brick’s guard_connection context manager. 
             Default=True.
-          type: boolean
+          type:
+            - boolean
+            - 'null'
           x-openstack:
             min-ver: '3.48'
         size:
@@ -13996,13 +14206,17 @@ components:
             specify the UUID of the volume snapshot. The volume is created in
             same availability zone and with same size as the snapshot.
           format: uuid
-          type: string
+          type:
+            - 'null'
+            - string
         source_volid:
           description: |-
             The UUID of the source volume. The API creates a new volume with the same
             size as the source volume unless a larger size is requested.
           format: uuid
-          type: string
+          type:
+            - 'null'
+            - string
         status:
           description: |-
             The volume status.
@@ -14025,7 +14239,9 @@ components:
             If the `updated_at` date and time stamp is not set, its value is
             `null`.
           format: date-time
-          type: string
+          type:
+            - 'null'
+            - string
         user_id:
           description: |-
             The UUID of the user.
@@ -15619,6 +15835,22 @@ components:
       type: object
     Qos_SpecShowResponse:
       properties:
+        links:
+          description: |-
+            The QoS specification links.
+          items:
+            description: Links to the resources in question. See [API Guide / 
+              Links and 
+              References](https://docs.openstack.org/api-guide/compute/links_and_references.html)
+              for more info.
+            properties:
+              href:
+                format: uri
+                type: string
+              rel:
+                type: string
+            type: object
+          type: array
         qos_specs:
           description: |-
             A `qos_specs` object.
@@ -15626,6 +15858,8 @@ components:
             consumer:
               description: |-
                 The consumer type.
+              type: string
+            delay:
               type: string
             id:
               description: |-
@@ -15673,6 +15907,8 @@ components:
             consumer:
               description: |-
                 The consumer type.
+              type: string
+            delay:
               type: string
             id:
               description: |-
@@ -15744,6 +15980,22 @@ components:
       type: object
     Qos_SpecsCreateResponse:
       properties:
+        links:
+          description: |-
+            The QoS specification links.
+          items:
+            description: Links to the resources in question. See [API Guide / 
+              Links and 
+              References](https://docs.openstack.org/api-guide/compute/links_and_references.html)
+              for more info.
+            properties:
+              href:
+                format: uri
+                type: string
+              rel:
+                type: string
+            type: object
+          type: array
         qos_specs:
           description: |-
             A `qos_specs` object.
@@ -15751,6 +16003,8 @@ components:
             consumer:
               description: |-
                 The consumer type.
+              type: string
+            delay:
               type: string
             id:
               description: |-
@@ -15811,6 +16065,8 @@ components:
               consumer:
                 description: |-
                   The consumer type.
+                type: string
+              delay:
                 type: string
               id:
                 description: |-
@@ -15981,7 +16237,9 @@ components:
 
                 **New in version 3.14**
               format: uuid
-              type: string
+              type:
+                - 'null'
+                - string
               x-openstack:
                 min-ver: '3.14'
             id:
@@ -16052,6 +16310,14 @@ components:
               type:
                 - 'null'
                 - string
+            user_id:
+              description: |-
+                The UUID of the user.
+
+                **New in version 3.41**
+              type: string
+              x-openstack:
+                min-ver: '3.41'
             volume_id:
               description: |-
                 The UUID of the volume.
@@ -16171,7 +16437,9 @@ components:
 
                 **New in version 3.14**
               format: uuid
-              type: string
+              type:
+                - 'null'
+                - string
               x-openstack:
                 min-ver: '3.14'
             id:
@@ -16242,6 +16510,14 @@ components:
               type:
                 - 'null'
                 - string
+            user_id:
+              description: |-
+                The UUID of the user.
+
+                **New in version 3.41**
+              type: string
+              x-openstack:
+                min-ver: '3.41'
             volume_id:
               description: |-
                 The UUID of the volume.
@@ -16468,7 +16744,9 @@ components:
 
                 **New in version 3.14**
               format: uuid
-              type: string
+              type:
+                - 'null'
+                - string
               x-openstack:
                 min-ver: '3.14'
             id:
@@ -16539,6 +16817,14 @@ components:
               type:
                 - 'null'
                 - string
+            user_id:
+              description: |-
+                The UUID of the user.
+
+                **New in version 3.41**
+              type: string
+              x-openstack:
+                min-ver: '3.41'
             volume_id:
               description: |-
                 The UUID of the volume.
@@ -16613,7 +16899,9 @@ components:
 
                   **New in version 3.14**
                 format: uuid
-                type: string
+                type:
+                  - 'null'
+                  - string
                 x-openstack:
                   min-ver: '3.14'
               id:
@@ -16686,6 +16974,14 @@ components:
                 type:
                   - 'null'
                   - string
+              user_id:
+                description: |-
+                  The UUID of the user.
+
+                  **New in version 3.41**
+                type: string
+                x-openstack:
+                  min-ver: '3.41'
               volume_id:
                 description: |-
                   If the snapshot was created from a volume, the
@@ -16976,7 +17272,9 @@ components:
             description:
               description: |-
                 The volume type description.
-              type: string
+              type:
+                - 'null'
+                - string
             extra_specs:
               additionalProperties: false
               description: |-
@@ -17013,7 +17311,9 @@ components:
               description: |-
                 The QoS specifications ID.
               format: uuid
-              type: string
+              type:
+                - 'null'
+                - string
           required:
             - id
             - name
@@ -17028,7 +17328,9 @@ components:
             description:
               description: |-
                 The volume type description.
-              type: string
+              type:
+                - 'null'
+                - string
             extra_specs:
               additionalProperties: false
               description: |-
@@ -17065,7 +17367,9 @@ components:
               description: |-
                 The QoS specifications ID.
               format: uuid
-              type: string
+              type:
+                - 'null'
+                - string
           required:
             - id
             - name
@@ -17318,7 +17622,9 @@ components:
             description:
               description: |-
                 The volume type description.
-              type: string
+              type:
+                - 'null'
+                - string
             extra_specs:
               additionalProperties: false
               description: |-
@@ -17355,7 +17661,9 @@ components:
               description: |-
                 The QoS specifications ID.
               format: uuid
-              type: string
+              type:
+                - 'null'
+                - string
           required:
             - id
             - name
@@ -17442,6 +17750,9 @@ components:
               type:
                 - 'null'
                 - string
+            volume_type_id:
+              description: The UUID of the volume type.
+              type: string
           type: object
       type: object
     TypesEncryptionListResponse:
@@ -17488,6 +17799,9 @@ components:
           type:
             - 'null'
             - string
+        volume_type_id:
+          description: The UUID of the volume type.
+          type: string
       type: object
     TypesEncryptionShowResponse:
       properties:
@@ -17575,6 +17889,9 @@ components:
               type:
                 - 'null'
                 - string
+            volume_type_id:
+              description: The UUID of the volume type.
+              type: string
           type: object
       type: object
     TypesExtra_SpecShowResponse:
@@ -17675,7 +17992,9 @@ components:
               description:
                 description: |-
                   The volume type description.
-                type: string
+                type:
+                  - 'null'
+                  - string
               extra_specs:
                 additionalProperties: false
                 description: |-
@@ -17712,7 +18031,9 @@ components:
                 description: |-
                   The QoS specifications ID.
                 format: uuid
-                type: string
+                type:
+                  - 'null'
+                  - string
             required:
               - id
               - name
@@ -17900,14 +18221,18 @@ components:
                 The cluster name of volume backend.
 
                 **New in version 3.61**
-              type: string
+              type:
+                - 'null'
+                - string
               x-openstack:
                 min-ver: '3.61'
             consistencygroup_id:
               description: |-
                 The UUID of the consistency group.
               format: uuid
-              type: string
+              type:
+                - 'null'
+                - string
             consumes_quota:
               description: |-
                 Whether this resource consumes quota or not. Resources that not counted
@@ -17950,7 +18275,9 @@ components:
 
                 **New in version 3.13**
               format: uuid
-              type: string
+              type:
+                - 'null'
+                - string
               x-openstack:
                 min-ver: '3.63'
             id:
@@ -17986,7 +18313,9 @@ components:
             migration_status:
               description: |-
                 The volume migration status. Admin only.
-              type: string
+              type:
+                - 'null'
+                - string
             multiattach:
               description: |-
                 If true, this volume can attach to more than one
@@ -18024,7 +18353,9 @@ components:
 
                 **New in version 3.48**
               format: uuid
-              type: string
+              type:
+                - 'null'
+                - string
               x-openstack:
                 min-ver: '3.48'
             shared_targets:
@@ -18036,7 +18367,9 @@ components:
                 `guard_connection` context manager. Default=True.
 
                 **New in version 3.69**
-              type: boolean
+              type:
+                - boolean
+                - 'null'
               x-openstack:
                 min-ver: '3.48'
             size:
@@ -18050,13 +18383,17 @@ components:
                 specify the UUID of the volume snapshot. The volume is created in
                 same availability zone and with same size as the snapshot.
               format: uuid
-              type: string
+              type:
+                - 'null'
+                - string
             source_volid:
               description: |-
                 The UUID of the source volume. The API creates a new volume with the same
                 size as the source volume unless a larger size is requested.
               format: uuid
-              type: string
+              type:
+                - 'null'
+                - string
             status:
               description: |-
                 The volume status.
@@ -18079,7 +18416,9 @@ components:
                 If the `updated_at` date and time stamp is not set, its value is
                 `null`.
               format: date-time
-              type: string
+              type:
+                - 'null'
+                - string
             user_id:
               description: |-
                 The UUID of the user.
@@ -18201,14 +18540,18 @@ components:
                 The cluster name of volume backend.
 
                 **New in version 3.61**
-              type: string
+              type:
+                - 'null'
+                - string
               x-openstack:
                 min-ver: '3.61'
             consistencygroup_id:
               description: |-
                 The UUID of the consistency group.
               format: uuid
-              type: string
+              type:
+                - 'null'
+                - string
             consumes_quota:
               description: |-
                 Whether this resource consumes quota or not. Resources that not counted
@@ -18251,7 +18594,9 @@ components:
 
                 **New in version 3.13**
               format: uuid
-              type: string
+              type:
+                - 'null'
+                - string
               x-openstack:
                 min-ver: '3.63'
             id:
@@ -18287,7 +18632,9 @@ components:
             migration_status:
               description: |-
                 The volume migration status. Admin only.
-              type: string
+              type:
+                - 'null'
+                - string
             multiattach:
               description: |-
                 If true, this volume can attach to more than one
@@ -18325,7 +18672,9 @@ components:
 
                 **New in version 3.48**
               format: uuid
-              type: string
+              type:
+                - 'null'
+                - string
               x-openstack:
                 min-ver: '3.48'
             shared_targets:
@@ -18337,7 +18686,9 @@ components:
                 `guard_connection` context manager. Default=True.
 
                 **New in version 3.69**
-              type: boolean
+              type:
+                - boolean
+                - 'null'
               x-openstack:
                 min-ver: '3.48'
             size:
@@ -18351,13 +18702,17 @@ components:
                 specify the UUID of the volume snapshot. The volume is created in
                 same availability zone and with same size as the snapshot.
               format: uuid
-              type: string
+              type:
+                - 'null'
+                - string
             source_volid:
               description: |-
                 The UUID of the source volume. The API creates a new volume with the same
                 size as the source volume unless a larger size is requested.
               format: uuid
-              type: string
+              type:
+                - 'null'
+                - string
             status:
               description: |-
                 The volume status.
@@ -18380,7 +18735,9 @@ components:
                 If the `updated_at` date and time stamp is not set, its value is
                 `null`.
               format: date-time
-              type: string
+              type:
+                - 'null'
+                - string
             user_id:
               description: |-
                 The UUID of the user.
@@ -20034,14 +20391,18 @@ components:
                 The cluster name of volume backend.
 
                 **New in version 3.61**
-              type: string
+              type:
+                - 'null'
+                - string
               x-openstack:
                 min-ver: '3.61'
             consistencygroup_id:
               description: |-
                 The UUID of the consistency group.
               format: uuid
-              type: string
+              type:
+                - 'null'
+                - string
             consumes_quota:
               description: |-
                 Whether this resource consumes quota or not. Resources that not counted
@@ -20084,7 +20445,9 @@ components:
 
                 **New in version 3.13**
               format: uuid
-              type: string
+              type:
+                - 'null'
+                - string
               x-openstack:
                 min-ver: '3.63'
             id:
@@ -20120,7 +20483,9 @@ components:
             migration_status:
               description: |-
                 The volume migration status. Admin only.
-              type: string
+              type:
+                - 'null'
+                - string
             multiattach:
               description: |-
                 If true, this volume can attach to more than one
@@ -20158,7 +20523,9 @@ components:
 
                 **New in version 3.48**
               format: uuid
-              type: string
+              type:
+                - 'null'
+                - string
               x-openstack:
                 min-ver: '3.48'
             shared_targets:
@@ -20170,7 +20537,9 @@ components:
                 `guard_connection` context manager. Default=True.
 
                 **New in version 3.69**
-              type: boolean
+              type:
+                - boolean
+                - 'null'
               x-openstack:
                 min-ver: '3.48'
             size:
@@ -20184,13 +20553,17 @@ components:
                 specify the UUID of the volume snapshot. The volume is created in
                 same availability zone and with same size as the snapshot.
               format: uuid
-              type: string
+              type:
+                - 'null'
+                - string
             source_volid:
               description: |-
                 The UUID of the source volume. The API creates a new volume with the same
                 size as the source volume unless a larger size is requested.
               format: uuid
-              type: string
+              type:
+                - 'null'
+                - string
             status:
               description: |-
                 The volume status.
@@ -20213,7 +20586,9 @@ components:
                 If the `updated_at` date and time stamp is not set, its value is
                 `null`.
               format: date-time
-              type: string
+              type:
+                - 'null'
+                - string
             user_id:
               description: |-
                 The UUID of the user.
@@ -21038,14 +21413,18 @@ components:
                   The cluster name of volume backend.
 
                   **New in version 3.61**
-                type: string
+                type:
+                  - 'null'
+                  - string
                 x-openstack:
                   min-ver: '3.61'
               consistencygroup_id:
                 description: |-
                   The UUID of the consistency group.
                 format: uuid
-                type: string
+                type:
+                  - 'null'
+                  - string
               consumes_quota:
                 description: |-
                   Whether this resource consumes quota or not. Resources that not counted
@@ -21088,7 +21467,9 @@ components:
 
                   **New in version 3.13**
                 format: uuid
-                type: string
+                type:
+                  - 'null'
+                  - string
                 x-openstack:
                   min-ver: '3.63'
               id:
@@ -21124,7 +21505,9 @@ components:
               migration_status:
                 description: |-
                   The volume migration status. Admin only.
-                type: string
+                type:
+                  - 'null'
+                  - string
               multiattach:
                 description: |-
                   If true, this volume can attach to more than one
@@ -21162,7 +21545,9 @@ components:
 
                   **New in version 3.48**
                 format: uuid
-                type: string
+                type:
+                  - 'null'
+                  - string
                 x-openstack:
                   min-ver: '3.48'
               shared_targets:
@@ -21174,7 +21559,9 @@ components:
                   `guard_connection` context manager. Default=True.
 
                   **New in version 3.69**
-                type: boolean
+                type:
+                  - boolean
+                  - 'null'
                 x-openstack:
                   min-ver: '3.48'
               size:
@@ -21188,13 +21575,17 @@ components:
                   specify the UUID of the volume snapshot. The volume is created in
                   same availability zone and with same size as the snapshot.
                 format: uuid
-                type: string
+                type:
+                  - 'null'
+                  - string
               source_volid:
                 description: |-
                   The UUID of the source volume. The API creates a new volume with the same
                   size as the source volume unless a larger size is requested.
                 format: uuid
-                type: string
+                type:
+                  - 'null'
+                  - string
               status:
                 description: |-
                   The volume status.
@@ -21217,7 +21608,9 @@ components:
                   If the `updated_at` date and time stamp is not set, its value is
                   `null`.
                 format: date-time
-                type: string
+                type:
+                  - 'null'
+                  - string
               user_id:
                 description: |-
                   The UUID of the user.

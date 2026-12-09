@@ -32,6 +32,10 @@ pub struct Request<'a> {
     #[builder(default)]
     all_tenants: Option<bool>,
 
+    /// Filters results by availability zone.
+    #[builder(default, setter(into))]
+    availability_zone: Option<Cow<'a, str>>,
+
     /// Filters results by consumes_quota field. Resources that don’t use
     /// quotas are usually temporary internal resources created to perform an
     /// operation. Default is to not filter by it. Filtering by this option may
@@ -52,6 +56,14 @@ pub struct Request<'a> {
     /// response as the marker parameter value in a subsequent limited request.
     #[builder(default, setter(into))]
     marker: Option<Cow<'a, str>>,
+
+    /// Filters results by metadata, as a url encoded dictionary of strings.
+    #[builder(default, setter(into))]
+    metadata: Option<Cow<'a, str>>,
+
+    /// Filters results by name.
+    #[builder(default, setter(into))]
+    name: Option<Cow<'a, str>>,
 
     /// Used in conjunction with limit to return a slice of items. offset is
     /// where to start in the list.
@@ -76,6 +88,14 @@ pub struct Request<'a> {
     /// attribute value. Deprecated in favour of the combined sort parameter.
     #[builder(default, setter(into))]
     sort_key: Option<Cow<'a, str>>,
+
+    /// Filters results by status.
+    #[builder(default, setter(into))]
+    status: Option<Cow<'a, str>>,
+
+    /// Filters results by volume ID.
+    #[builder(default, setter(into))]
+    volume_id: Option<Cow<'a, str>>,
 
     /// Whether to show count in API response or not, default is False.
     #[builder(default)]
@@ -132,6 +152,11 @@ impl RestEndpoint for Request<'_> {
         let mut params = QueryParams::default();
         params.push_opt("all_tenants", self.all_tenants);
         params.push_opt("consumes_quota", self.consumes_quota);
+        params.push_opt("availability_zone", self.availability_zone.as_ref());
+        params.push_opt("metadata", self.metadata.as_ref());
+        params.push_opt("name", self.name.as_ref());
+        params.push_opt("status", self.status.as_ref());
+        params.push_opt("volume_id", self.volume_id.as_ref());
         params.push_opt("limit", self.limit);
         params.push_opt("marker", self.marker.as_ref());
         params.push_opt("offset", self.offset);

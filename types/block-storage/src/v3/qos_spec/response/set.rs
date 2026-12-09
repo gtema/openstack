@@ -28,6 +28,10 @@ pub struct QosSpecResponse {
     #[structable(optional)]
     pub consumer: Option<String>,
 
+    #[serde(default)]
+    #[structable(optional)]
+    pub delay: Option<String>,
+
     /// The generated ID for the QoS specification.
     #[serde(default)]
     #[structable(optional)]

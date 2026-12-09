@@ -27,6 +27,15 @@ use std::borrow::Cow;
 #[derive(Builder, Debug, Clone)]
 #[builder(setter(strip_option))]
 pub struct Request<'a> {
+    /// Remove any snapshots along with the volume. Default=False.
+    #[builder(default)]
+    cascade: Option<bool>,
+
+    /// Indicates whether to force delete a volume even if the volume is in
+    /// deleting or error_deleting. Default is False.
+    #[builder(default)]
+    force: Option<bool>,
+
     /// id parameter for /v3/volumes/{id} API
     #[builder(default, setter(into))]
     id: Cow<'a, str>,
@@ -79,7 +88,11 @@ impl RestEndpoint for Request<'_> {
     }
 
     fn parameters(&self) -> QueryParams<'_> {
-        QueryParams::default()
+        let mut params = QueryParams::default();
+        params.push_opt("cascade", self.cascade);
+        params.push_opt("force", self.force);
+
+        params
     }
 
     fn service_type(&self) -> ServiceType {

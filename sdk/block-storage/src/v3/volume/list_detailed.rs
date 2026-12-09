@@ -32,6 +32,14 @@ pub struct Request<'a> {
     #[builder(default)]
     all_tenants: Option<bool>,
 
+    /// Filters results by availability zone.
+    #[builder(default, setter(into))]
+    availability_zone: Option<Cow<'a, str>>,
+
+    /// Filters results by bootable flag.
+    #[builder(default)]
+    bootable: Option<bool>,
+
     /// Filters results by consumes_quota field. Resources that don’t use
     /// quotas are usually temporary internal resources created to perform an
     /// operation. Default is to not filter by it. Filtering by this option may
@@ -44,6 +52,10 @@ pub struct Request<'a> {
     /// comparison operators: gt/gte/eq/neq/lt/lte.
     #[builder(default, setter(into))]
     created_at: Option<Cow<'a, str>>,
+
+    /// Filters results by group ID.
+    #[builder(default, setter(into))]
+    group_id: Option<Cow<'a, str>>,
 
     /// Requests a page size of items. Returns a number of items up to a limit
     /// value. Use the limit parameter to make an initial limited request and
@@ -58,10 +70,26 @@ pub struct Request<'a> {
     #[builder(default, setter(into))]
     marker: Option<Cow<'a, str>>,
 
+    /// Filters results by metadata, as a url encoded dictionary of strings.
+    #[builder(default, setter(into))]
+    metadata: Option<Cow<'a, str>>,
+
+    /// Filters results by migration status.
+    #[builder(default, setter(into))]
+    migration_status: Option<Cow<'a, str>>,
+
+    /// Filters results by name.
+    #[builder(default, setter(into))]
+    name: Option<Cow<'a, str>>,
+
     /// Used in conjunction with limit to return a slice of items. offset is
     /// where to start in the list.
     #[builder(default)]
     offset: Option<i32>,
+
+    /// Filters results by size, in gibibytes (GiB).
+    #[builder(default)]
+    size: Option<i32>,
 
     /// Comma-separated list of sort keys and optional sort directions in the
     /// form of < key > [: < direction > ]. A valid direction is asc
@@ -81,6 +109,10 @@ pub struct Request<'a> {
     /// attribute value. Deprecated in favour of the combined sort parameter.
     #[builder(default, setter(into))]
     sort_key: Option<Cow<'a, str>>,
+
+    /// Filters results by status.
+    #[builder(default, setter(into))]
+    status: Option<Cow<'a, str>>,
 
     /// Filters results by a time that resources are updated at with time
     /// comparison operators: gt/gte/eq/neq/lt/lte.
@@ -143,6 +175,14 @@ impl RestEndpoint for Request<'_> {
         params.push_opt("all_tenants", self.all_tenants);
         params.push_opt("consumes_quota", self.consumes_quota);
         params.push_opt("created_at", self.created_at.as_ref());
+        params.push_opt("availability_zone", self.availability_zone.as_ref());
+        params.push_opt("bootable", self.bootable);
+        params.push_opt("group_id", self.group_id.as_ref());
+        params.push_opt("metadata", self.metadata.as_ref());
+        params.push_opt("migration_status", self.migration_status.as_ref());
+        params.push_opt("name", self.name.as_ref());
+        params.push_opt("size", self.size);
+        params.push_opt("status", self.status.as_ref());
         params.push_opt("limit", self.limit);
         params.push_opt("marker", self.marker.as_ref());
         params.push_opt("offset", self.offset);

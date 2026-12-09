@@ -69,6 +69,11 @@ pub struct EncryptionResponse {
     #[serde(default)]
     #[structable(optional)]
     pub updated_at: Option<String>,
+
+    /// The UUID of the volume type.
+    #[serde(default)]
+    #[structable(optional)]
+    pub volume_type_id: Option<String>,
 }
 
 #[derive(Debug, Deserialize, Clone, Serialize)]

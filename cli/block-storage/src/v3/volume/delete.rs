@@ -54,7 +54,16 @@ pub struct VolumeCommand {
 
 /// Query parameters
 #[derive(Args)]
-struct QueryParameters {}
+struct QueryParameters {
+    /// Remove any snapshots along with the volume. Default=False.
+    #[arg(action=clap::ArgAction::Set, help_heading = "Query parameters", long)]
+    cascade: Option<bool>,
+
+    /// Indicates whether to force delete a volume even if the volume is in
+    /// deleting or error_deleting. Default is False.
+    #[arg(action=clap::ArgAction::Set, help_heading = "Query parameters", long)]
+    force: Option<bool>,
+}
 
 /// Path parameters
 #[derive(Args)]
@@ -84,6 +93,13 @@ impl VolumeCommand {
         let mut ep_builder = delete::Request::builder();
 
         ep_builder.id(&self.path.id);
+        // Set query parameters
+        if let Some(val) = &self.query.cascade {
+            ep_builder.cascade(*val);
+        }
+        if let Some(val) = &self.query.force {
+            ep_builder.force(*val);
+        }
 
         let ep = ep_builder
             .build()

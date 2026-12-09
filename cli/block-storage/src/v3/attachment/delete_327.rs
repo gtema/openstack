@@ -96,6 +96,7 @@ impl AttachmentCommand {
         let ep = ep_builder
             .build()
             .map_err(|x| OpenStackCliError::EndpointBuild(x.to_string()))?;
+
         openstack_sdk::api::ignore(ep).query_async(client).await?;
         if self.wait {
             let mut wait_ep_builder = get::Request::builder();
