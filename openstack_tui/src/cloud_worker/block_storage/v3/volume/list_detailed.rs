@@ -38,15 +38,31 @@ pub struct BlockStorageVolumeList {
     #[builder(default)]
     pub all_tenants: Option<bool>,
     #[builder(default)]
+    pub availability_zone: Option<String>,
+    #[builder(default)]
+    pub bootable: Option<bool>,
+    #[builder(default)]
     pub consumes_quota: Option<bool>,
     #[builder(default)]
     pub created_at: Option<String>,
+    #[builder(default)]
+    pub group_id: Option<String>,
+    #[builder(default)]
+    pub group_name: Option<String>,
     #[builder(default)]
     pub limit: Option<i32>,
     #[builder(default)]
     pub marker: Option<String>,
     #[builder(default)]
+    pub metadata: Option<String>,
+    #[builder(default)]
+    pub migration_status: Option<String>,
+    #[builder(default)]
+    pub name: Option<String>,
+    #[builder(default)]
     pub offset: Option<i32>,
+    #[builder(default)]
+    pub size: Option<i32>,
     #[builder(default)]
     pub sort: Option<String>,
     #[builder(default)]
@@ -54,13 +70,25 @@ pub struct BlockStorageVolumeList {
     #[builder(default)]
     pub sort_key: Option<String>,
     #[builder(default)]
+    pub status: Option<String>,
+    #[builder(default)]
     pub updated_at: Option<String>,
     #[builder(default)]
     pub with_count: Option<bool>,
 }
 impl fmt::Display for BlockStorageVolumeList {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        let parts: Vec<String> = Vec::new();
+        let mut parts: Vec<String> = Vec::new();
+        if self.group_id.is_some() || self.group_name.is_some() {
+            parts.push(format!(
+                "group: {}",
+                self.group_name
+                    .as_ref()
+                    .or(self.group_id.as_ref())
+                    .unwrap_or(&String::default())
+            ));
+        }
+
         write!(f, "{}", parts.join(","))
     }
 }
@@ -77,6 +105,30 @@ impl TryFrom<&BlockStorageVolumeList> for RequestBuilder<'_> {
         }
         if let Some(val) = &value.created_at {
             ep_builder.created_at(val.clone());
+        }
+        if let Some(val) = &value.availability_zone {
+            ep_builder.availability_zone(val.clone());
+        }
+        if let Some(val) = &value.bootable {
+            ep_builder.bootable(*val);
+        }
+        if let Some(val) = &value.group_id {
+            ep_builder.group_id(val.clone());
+        }
+        if let Some(val) = &value.metadata {
+            ep_builder.metadata(val.clone());
+        }
+        if let Some(val) = &value.migration_status {
+            ep_builder.migration_status(val.clone());
+        }
+        if let Some(val) = &value.name {
+            ep_builder.name(val.clone());
+        }
+        if let Some(val) = &value.size {
+            ep_builder.size(*val);
+        }
+        if let Some(val) = &value.status {
+            ep_builder.status(val.clone());
         }
         if let Some(val) = &value.limit {
             ep_builder.limit(*val);

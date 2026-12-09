@@ -33,6 +33,10 @@ use openstack_sdk::{AsyncOpenStack, api::QueryAsync};
 #[derive(Builder, Clone, Debug, Default, Deserialize, PartialEq, Eq, Serialize)]
 #[builder(setter(strip_option))]
 pub struct BlockStorageVolumeDelete {
+    #[builder(default)]
+    pub cascade: Option<bool>,
+    #[builder(default)]
+    pub force: Option<bool>,
     pub id: String,
     #[builder(default)]
     pub name: Option<String>,
@@ -53,6 +57,12 @@ impl TryFrom<&BlockStorageVolumeDelete> for RequestBuilder<'_> {
     fn try_from(value: &BlockStorageVolumeDelete) -> Result<Self, Self::Error> {
         let mut ep_builder = Self::default();
         ep_builder.id(value.id.clone());
+        if let Some(val) = &value.cascade {
+            ep_builder.cascade(*val);
+        }
+        if let Some(val) = &value.force {
+            ep_builder.force(*val);
+        }
 
         Ok(ep_builder)
     }

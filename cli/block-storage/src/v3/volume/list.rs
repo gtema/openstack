@@ -55,6 +55,14 @@ struct QueryParameters {
     #[arg(action=clap::ArgAction::Set, help_heading = "Query parameters", long)]
     all_tenants: Option<bool>,
 
+    /// Filters results by availability zone.
+    #[arg(help_heading = "Query parameters", long)]
+    availability_zone: Option<String>,
+
+    /// Filters results by bootable flag.
+    #[arg(action=clap::ArgAction::Set, help_heading = "Query parameters", long)]
+    bootable: Option<bool>,
+
     /// Filters results by consumes_quota field. Resources that don’t use
     /// quotas are usually temporary internal resources created to perform an
     /// operation. Default is to not filter by it. Filtering by this option may
@@ -67,6 +75,10 @@ struct QueryParameters {
     /// comparison operators: gt/gte/eq/neq/lt/lte.
     #[arg(help_heading = "Query parameters", long)]
     created_at: Option<String>,
+
+    /// Filters results by group ID.
+    #[arg(help_heading = "Query parameters", long)]
+    group_id: Option<String>,
 
     /// Requests a page size of items. Returns a number of items up to a limit
     /// value. Use the limit parameter to make an initial limited request and
@@ -85,10 +97,26 @@ struct QueryParameters {
     #[arg(help_heading = "Query parameters", long)]
     marker: Option<String>,
 
+    /// Filters results by metadata, as a url encoded dictionary of strings.
+    #[arg(help_heading = "Query parameters", long)]
+    metadata: Option<String>,
+
+    /// Filters results by migration status.
+    #[arg(help_heading = "Query parameters", long)]
+    migration_status: Option<String>,
+
+    /// Filters results by name.
+    #[arg(help_heading = "Query parameters", long)]
+    name: Option<String>,
+
     /// Used in conjunction with limit to return a slice of items. offset is
     /// where to start in the list.
     #[arg(help_heading = "Query parameters", long)]
     offset: Option<i32>,
+
+    /// Filters results by size, in gibibytes (GiB).
+    #[arg(help_heading = "Query parameters", long)]
+    size: Option<i32>,
 
     /// Comma-separated list of sort keys and optional sort directions in the
     /// form of < key > [: < direction > ]. A valid direction is asc
@@ -108,6 +136,10 @@ struct QueryParameters {
     /// attribute value. Deprecated in favour of the combined sort parameter.
     #[arg(help_heading = "Query parameters", long)]
     sort_key: Option<String>,
+
+    /// Filters results by status.
+    #[arg(help_heading = "Query parameters", long)]
+    status: Option<String>,
 
     /// Filters results by a time that resources are updated at with time
     /// comparison operators: gt/gte/eq/neq/lt/lte.
@@ -147,6 +179,30 @@ impl VolumesCommand {
         }
         if let Some(val) = &self.query.created_at {
             ep_builder.created_at(val);
+        }
+        if let Some(val) = &self.query.availability_zone {
+            ep_builder.availability_zone(val);
+        }
+        if let Some(val) = &self.query.bootable {
+            ep_builder.bootable(*val);
+        }
+        if let Some(val) = &self.query.group_id {
+            ep_builder.group_id(val);
+        }
+        if let Some(val) = &self.query.metadata {
+            ep_builder.metadata(val);
+        }
+        if let Some(val) = &self.query.migration_status {
+            ep_builder.migration_status(val);
+        }
+        if let Some(val) = &self.query.name {
+            ep_builder.name(val);
+        }
+        if let Some(val) = &self.query.size {
+            ep_builder.size(*val);
+        }
+        if let Some(val) = &self.query.status {
+            ep_builder.status(val);
         }
         if let Some(val) = &self.query.limit {
             ep_builder.limit(*val);

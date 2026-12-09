@@ -55,6 +55,10 @@ struct QueryParameters {
     #[arg(action=clap::ArgAction::Set, help_heading = "Query parameters", long)]
     all_tenants: Option<bool>,
 
+    /// Filters results by availability zone.
+    #[arg(help_heading = "Query parameters", long)]
+    availability_zone: Option<String>,
+
     /// Filters results by consumes_quota field. Resources that don’t use
     /// quotas are usually temporary internal resources created to perform an
     /// operation. Default is to not filter by it. Filtering by this option may
@@ -80,6 +84,14 @@ struct QueryParameters {
     #[arg(help_heading = "Query parameters", long)]
     marker: Option<String>,
 
+    /// Filters results by metadata, as a url encoded dictionary of strings.
+    #[arg(help_heading = "Query parameters", long)]
+    metadata: Option<String>,
+
+    /// Filters results by name.
+    #[arg(help_heading = "Query parameters", long)]
+    name: Option<String>,
+
     /// Used in conjunction with limit to return a slice of items. offset is
     /// where to start in the list.
     #[arg(help_heading = "Query parameters", long)]
@@ -103,6 +115,14 @@ struct QueryParameters {
     /// attribute value. Deprecated in favour of the combined sort parameter.
     #[arg(help_heading = "Query parameters", long)]
     sort_key: Option<String>,
+
+    /// Filters results by status.
+    #[arg(help_heading = "Query parameters", long)]
+    status: Option<String>,
+
+    /// Filters results by volume ID.
+    #[arg(help_heading = "Query parameters", long)]
+    volume_id: Option<String>,
 
     /// Whether to show count in API response or not, default is False.
     #[arg(action=clap::ArgAction::Set, help_heading = "Query parameters", long)]
@@ -134,6 +154,21 @@ impl SnapshotsCommand {
         }
         if let Some(val) = &self.query.consumes_quota {
             ep_builder.consumes_quota(*val);
+        }
+        if let Some(val) = &self.query.availability_zone {
+            ep_builder.availability_zone(val);
+        }
+        if let Some(val) = &self.query.metadata {
+            ep_builder.metadata(val);
+        }
+        if let Some(val) = &self.query.name {
+            ep_builder.name(val);
+        }
+        if let Some(val) = &self.query.status {
+            ep_builder.status(val);
+        }
+        if let Some(val) = &self.query.volume_id {
+            ep_builder.volume_id(val);
         }
         if let Some(val) = &self.query.limit {
             ep_builder.limit(*val);

@@ -72,7 +72,7 @@ impl<'a> RequestBuilder<'a> {
 
 impl<'a> Findable for Request<'a> {
     type G = Get::Request<'a>;
-    type L = List::Request;
+    type L = List::Request<'a>;
     fn get_ep<C: RestClient>(&self) -> Result<Get::Request<'a>, ApiError<C::Error>> {
         let mut ep = Get::Request::builder();
         ep.id(self.id.clone());
@@ -82,7 +82,7 @@ impl<'a> Findable for Request<'a> {
         ep.build().map_err(ApiError::endpoint_builder)
     }
 
-    fn list_ep<C: RestClient>(&self) -> Result<List::Request, ApiError<C::Error>> {
+    fn list_ep<C: RestClient>(&self) -> Result<List::Request<'a>, ApiError<C::Error>> {
         let mut ep = List::Request::builder();
         if let Some(headers) = &self._headers {
             ep.headers(headers.iter().map(|(k, v)| (Some(k.clone()), v.clone())));

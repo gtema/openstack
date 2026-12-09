@@ -29,6 +29,7 @@ use openstack_sdk::AsyncOpenStack;
 
 use openstack_sdk::api::QueryAsync;
 use openstack_sdk::api::block_storage::v3::r#type::list;
+use openstack_sdk::api::{Pagination, paged};
 use openstack_types::block_storage::v3::r#type::response;
 
 /// Returns the list of volume types.
@@ -41,11 +42,60 @@ pub struct TypesCommand {
     /// Path parameters
     #[command(flatten)]
     path: PathParameters,
+
+    /// Total limit of entities count to return. Use this when there are too many entries.
+    #[arg(long, default_value_t = 10000)]
+    max_items: usize,
 }
 
 /// Query parameters
 #[derive(Args)]
-struct QueryParameters {}
+struct QueryParameters {
+    /// Filter the volume type by public visibility.
+    #[arg(action=clap::ArgAction::Set, help_heading = "Query parameters", long)]
+    is_public: Option<bool>,
+
+    /// Requests a page size of items. Returns a number of items up to a limit
+    /// value. Use the limit parameter to make an initial limited request and
+    /// use the ID of the last-seen item from the response as the marker
+    /// parameter value in a subsequent limited request.
+    #[arg(
+        help_heading = "Query parameters",
+        long("page-size"),
+        visible_alias("limit")
+    )]
+    limit: Option<i32>,
+
+    /// The ID of the last-seen item. Use the limit parameter to make an
+    /// initial limited request and use the ID of the last-seen item from the
+    /// response as the marker parameter value in a subsequent limited request.
+    #[arg(help_heading = "Query parameters", long)]
+    marker: Option<String>,
+
+    /// Used in conjunction with limit to return a slice of items. offset is
+    /// where to start in the list.
+    #[arg(help_heading = "Query parameters", long)]
+    offset: Option<i32>,
+
+    /// Comma-separated list of sort keys and optional sort directions in the
+    /// form of < key > [: < direction > ]. A valid direction is asc
+    /// (ascending) or desc (descending).
+    #[arg(help_heading = "Query parameters", long)]
+    sort: Option<String>,
+
+    /// Sorts by one or more sets of attribute and sort direction combinations.
+    /// If you omit the sort direction in a set, default is desc. Deprecated in
+    /// favour of the combined sort parameter.
+    #[arg(help_heading = "Query parameters", long)]
+    sort_dir: Option<String>,
+
+    /// Sorts by an attribute. A valid value is name, status, container_format,
+    /// disk_format, size, id, created_at, or updated_at. Default is
+    /// created_at. The API uses the natural sorting direction of the sort_key
+    /// attribute value. Deprecated in favour of the combined sort parameter.
+    #[arg(help_heading = "Query parameters", long)]
+    sort_key: Option<String>,
+}
 
 /// Path parameters
 #[derive(Args)]
@@ -63,13 +113,38 @@ impl TypesCommand {
         let op = OutputProcessor::from_args(parsed_args, Some("block-storage.type"), Some("list"));
         op.validate_args(parsed_args)?;
 
-        let ep_builder = list::Request::builder();
+        let mut ep_builder = list::Request::builder();
+
+        // Set query parameters
+        if let Some(val) = &self.query.is_public {
+            ep_builder.is_public(*val);
+        }
+        if let Some(val) = &self.query.limit {
+            ep_builder.limit(*val);
+        }
+        if let Some(val) = &self.query.marker {
+            ep_builder.marker(val);
+        }
+        if let Some(val) = &self.query.offset {
+            ep_builder.offset(*val);
+        }
+        if let Some(val) = &self.query.sort {
+            ep_builder.sort(val);
+        }
+        if let Some(val) = &self.query.sort_dir {
+            ep_builder.sort_dir(val);
+        }
+        if let Some(val) = &self.query.sort_key {
+            ep_builder.sort_key(val);
+        }
 
         let ep = ep_builder
             .build()
             .map_err(|x| OpenStackCliError::EndpointBuild(x.to_string()))?;
 
-        let data: Vec<serde_json::Value> = ep.query_async(client).await?;
+        let data: Vec<serde_json::Value> = paged(ep, Pagination::Limit(self.max_items))
+            .query_async(client)
+            .await?;
 
         op.output_list::<response::list::TypeResponse>(data.clone())?;
         // Show command specific hints

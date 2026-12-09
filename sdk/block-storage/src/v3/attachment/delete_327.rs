@@ -92,7 +92,7 @@ impl RestEndpoint for Request<'_> {
     }
 
     fn response_key(&self) -> Option<Cow<'static, str>> {
-        None
+        Some("attachments".into())
     }
 
     /// Returns headers to be set into the request
@@ -103,6 +103,23 @@ impl RestEndpoint for Request<'_> {
     /// Returns minimum API version this variant requires
     fn min_version(&self) -> Option<ApiVersion> {
         Some(ApiVersion::new(3, 27))
+    }
+}
+
+/// (min_version_inclusive, max_version_exclusive, json_pointer)
+pub const STATUS_POINTER: &[(
+    openstack_sdk_core::types::ApiVersion,
+    openstack_sdk_core::types::ApiVersion,
+    &str,
+)] = &[(
+    openstack_sdk_core::types::ApiVersion { major: 0, minor: 0 },
+    openstack_sdk_core::types::ApiVersion { major: 0, minor: 0 },
+    "/attachments/status",
+)];
+
+impl openstack_sdk_core::api::HasStatusPointer for Request<'_> {
+    fn status_pointer(_negotiated: Option<openstack_sdk_core::types::ApiVersion>) -> &'static str {
+        STATUS_POINTER[0].2
     }
 }
 
@@ -127,7 +144,10 @@ mod tests {
 
     #[test]
     fn test_response_key() {
-        assert!(Request::builder().build().unwrap().response_key().is_none())
+        assert_eq!(
+            Request::builder().build().unwrap().response_key().unwrap(),
+            "attachments"
+        );
     }
 
     #[cfg(feature = "sync")]
@@ -141,7 +161,7 @@ mod tests {
 
             then.status(200)
                 .header("content-type", "application/json")
-                .json_body(json!({ "dummy": {} }));
+                .json_body(json!({ "attachments": {} }));
         });
 
         let endpoint = Request::builder().id("id").build().unwrap();
@@ -161,7 +181,7 @@ mod tests {
                 .header("not_foo", "not_bar");
             then.status(200)
                 .header("content-type", "application/json")
-                .json_body(json!({ "dummy": {} }));
+                .json_body(json!({ "attachments": {} }));
         });
 
         let endpoint = Request::builder()
