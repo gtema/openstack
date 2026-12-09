@@ -198,6 +198,7 @@ enum ContainerFormat {
     Bare,
     Compressed,
     Docker,
+    Luks,
     Ova,
     Ovf,
 }
@@ -249,6 +250,7 @@ impl ImageCommand {
                 ContainerFormat::Bare => create::ContainerFormat::Bare,
                 ContainerFormat::Compressed => create::ContainerFormat::Compressed,
                 ContainerFormat::Docker => create::ContainerFormat::Docker,
+                ContainerFormat::Luks => create::ContainerFormat::Luks,
                 ContainerFormat::Ova => create::ContainerFormat::Ova,
                 ContainerFormat::Ovf => create::ContainerFormat::Ovf,
             };

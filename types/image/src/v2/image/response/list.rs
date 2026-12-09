@@ -180,6 +180,10 @@ pub enum ContainerFormatStringEnum {
     #[serde(rename = "docker")]
     Docker,
 
+    // Luks
+    #[serde(rename = "luks")]
+    Luks,
+
     // Ova
     #[serde(rename = "ova")]
     Ova,
@@ -201,6 +205,7 @@ impl std::str::FromStr for ContainerFormatStringEnum {
             "bare" => Ok(Self::Bare),
             "compressed" => Ok(Self::Compressed),
             "docker" => Ok(Self::Docker),
+            "luks" => Ok(Self::Luks),
             "ova" => Ok(Self::Ova),
             "ovf" => Ok(Self::Ovf),
             other => Ok(Self::Other(Some(other.into()))),
