@@ -2374,6 +2374,7 @@ components:
                 - bare
                 - compressed
                 - docker
+                - luks
                 - ova
                 - ovf
             - type:
@@ -2703,6 +2704,7 @@ components:
                 - bare
                 - compressed
                 - docker
+                - luks
                 - ova
                 - ovf
             - type:
@@ -3045,6 +3047,7 @@ components:
             - bare
             - compressed
             - docker
+            - luks
             - ova
             - ovf
           type:
@@ -3295,6 +3298,7 @@ components:
                 - bare
                 - compressed
                 - docker
+                - luks
                 - ova
                 - ovf
             - type:
@@ -3706,6 +3710,7 @@ components:
                       - bare
                       - compressed
                       - docker
+                      - luks
                       - ova
                       - ovf
                   - type:
