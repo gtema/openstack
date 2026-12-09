@@ -17,34 +17,54 @@
 //! Response type for the POST `resource_providers/{uuid}/inventories` operation
 
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
 use structable::{StructTable, StructTableOptions};
 
 /// Inventory response representation
 #[derive(Clone, Deserialize, Serialize, StructTable)]
 pub struct InventoryResponse {
-    /// A dictionary of inventories keyed by resource classes.
-    #[structable(serialize)]
-    pub inventories: BTreeMap<String, InventoriesItem>,
+    /// It is used in determining whether consumption of the resource of the
+    /// provider can exceed physical constraints.
+    ///
+    /// For example, for a vCPU resource with:
+    ///
+    /// ```text
+    /// allocation_ratio = 16.0
+    /// total = 8
+    /// ```
+    ///
+    /// Overall capacity is equal to 128 vCPUs.
+    #[serde(default)]
+    #[structable(optional)]
+    pub allocation_ratio: Option<f32>,
+
+    /// A maximum amount any single allocation against an inventory can have.
+    #[serde(default)]
+    #[structable(optional)]
+    pub max_unit: Option<i32>,
+
+    /// A minimum amount any single allocation against an inventory can have.
+    #[serde(default)]
+    #[structable(optional)]
+    pub min_unit: Option<i32>,
+
+    /// The amount of the resource a provider has reserved for its own use.
+    #[serde(default)]
+    #[structable(optional)]
+    pub reserved: Option<u32>,
 
     /// A consistent view marker that assists with the management of concurrent
     /// resource provider updates.
     #[structable()]
     pub resource_provider_generation: i32,
-}
 
-/// `InventoriesItem` type
-#[derive(Clone, Debug, Deserialize, Serialize)]
-pub struct InventoriesItem {
+    /// A representation of the divisible amount of the resource that may be
+    /// requested. For example, step_size = 5 means that only values divisible
+    /// by 5 (5, 10, 15, etc.) can be requested.
     #[serde(default)]
-    pub allocation_ratio: Option<f32>,
-    #[serde(default)]
-    pub max_unit: Option<i32>,
-    #[serde(default)]
-    pub min_unit: Option<i32>,
-    #[serde(default)]
-    pub reserved: Option<u32>,
-    #[serde(default)]
+    #[structable(optional)]
     pub step_size: Option<i32>,
+
+    /// The actual amount of the resource that the provider can accommodate.
+    #[structable()]
     pub total: i32,
 }

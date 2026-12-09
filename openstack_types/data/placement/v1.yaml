@@ -2885,6 +2885,13 @@ components:
               description: A dictionary of allocation records keyed by consumer 
                 uuid.
               properties:
+                consumer_generation:
+                  description: The generation of the consumer.
+                  type:
+                    - integer
+                    - 'null'
+                  x-openstack:
+                    min-ver: '1.28'
                 resources:
                   additionalProperties: false
                   description: |-
@@ -3064,63 +3071,52 @@ components:
     Resource_ProvidersInventoriesCreate_InventoryResponse:
       additionalProperties: false
       properties:
-        inventories:
+        allocation_ratio:
           description: |-
-            A dictionary of inventories keyed by resource classes.
-          patternProperties:
-            ^[A-Z0-9_]+$:
-              additionalProperties: false
-              properties:
-                allocation_ratio:
-                  description: |-
-                    It is used in determining whether consumption of the resource of
-                    the provider can exceed physical constraints.
+            It is used in determining whether consumption of the resource of
+            the provider can exceed physical constraints.
 
-                    For example, for a vCPU resource with:
+            For example, for a vCPU resource with:
 
-                    ```
-                    allocation_ratio = 16.0
-                    total = 8
-                    ```
+            ```
+            allocation_ratio = 16.0
+            total = 8
+            ```
 
-                    Overall capacity is equal to 128 vCPUs.
-                  type: number
-                max_unit:
-                  description: |-
-                    A maximum amount any single allocation against an inventory can have.
-                  minimum: 1
-                  type: integer
-                min_unit:
-                  description: |-
-                    A minimum amount any single allocation against an inventory can have.
-                  minimum: 1
-                  type: integer
-                reserved:
-                  description: |-
-                    The amount of the resource a provider has reserved for its own use.
-                  minimum: 0
-                  type: integer
-                step_size:
-                  description: |-
-                    A representation of the divisible amount of the resource that may be requested. For example, step_size = 5 means that only values divisible by 5 (5, 10, 15, etc.) can be requested.
-                  minimum: 1
-                  type: integer
-                total:
-                  description: |-
-                    The actual amount of the resource that the provider can accommodate.
-                  minimum: 1
-                  type: integer
-              required:
-                - total
-              type: object
-          type: object
+            Overall capacity is equal to 128 vCPUs.
+          type: number
+        max_unit:
+          description: |-
+            A maximum amount any single allocation against an inventory can have.
+          minimum: 1
+          type: integer
+        min_unit:
+          description: |-
+            A minimum amount any single allocation against an inventory can have.
+          minimum: 1
+          type: integer
+        reserved:
+          description: |-
+            The amount of the resource a provider has reserved for its own use.
+          minimum: 0
+          type: integer
         resource_provider_generation:
           description: |-
             A consistent view marker that assists with the management of concurrent resource provider updates.
           type: integer
+        step_size:
+          description: |-
+            A representation of the divisible amount of the resource that may be requested. For example, step_size = 5 means that only values divisible by 5 (5, 10, 15, etc.) can be requested.
+          minimum: 1
+          type: integer
+        total:
+          description: |-
+            The actual amount of the resource that the provider can accommodate.
+          minimum: 1
+          type: integer
       required:
-        - inventories
         - resource_provider_generation
+        - total
       type: object
     Resource_ProvidersInventoriesGet_InventoriesResponse:
       additionalProperties: false
