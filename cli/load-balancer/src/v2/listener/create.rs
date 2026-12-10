@@ -470,9 +470,9 @@ impl ListenerCommand {
         let data: serde_json::Value = ep.query_async(client).await?;
         if self.wait {
             let wait_id = data
-                .pointer("/listener/id")
+                .pointer("/id")
                 .and_then(serde_json::Value::as_str)
-                .ok_or_eyre("create response is missing /listener/id, cannot wait")?
+                .ok_or_eyre("create response is missing /id, cannot wait")?
                 .to_string();
             let wait_ep = get::Request::builder()
                 .id(&wait_id)
