@@ -25,9 +25,9 @@ use std::borrow::Cow;
 #[derive(Builder, Debug, Clone)]
 #[builder(setter(strip_option))]
 pub struct Request<'a> {
-    /// secret-store_id parameter for /v1/secret-stores/{secret-store_id} API
+    /// secret_store_id parameter for /v1/secret-stores/{secret_store_id} API
     #[builder(default, setter(into))]
-    secret_store_id: Cow<'a, str>,
+    id: Cow<'a, str>,
 
     #[builder(setter(name = "_headers"), default, private)]
     _headers: Option<HeaderMap>,
@@ -73,11 +73,7 @@ impl RestEndpoint for Request<'_> {
     }
 
     fn endpoint(&self) -> Cow<'static, str> {
-        format!(
-            "secret-stores/{secret_store_id}",
-            secret_store_id = self.secret_store_id.as_ref(),
-        )
-        .into()
+        format!("secret-stores/{id}", id = self.id.as_ref(),).into()
     }
 
     fn parameters(&self) -> QueryParams<'_> {
@@ -133,20 +129,15 @@ mod tests {
         let server = MockServer::start();
         let client = FakeOpenStackClient::new(server.base_url());
         let mock = server.mock(|when, then| {
-            when.method(httpmock::Method::GET).path(format!(
-                "/secret-stores/{secret_store_id}",
-                secret_store_id = "secret_store_id",
-            ));
+            when.method(httpmock::Method::GET)
+                .path(format!("/secret-stores/{id}", id = "id",));
 
             then.status(200)
                 .header("content-type", "application/json")
                 .json_body(json!({ "dummy": {} }));
         });
 
-        let endpoint = Request::builder()
-            .secret_store_id("secret_store_id")
-            .build()
-            .unwrap();
+        let endpoint = Request::builder().id("id").build().unwrap();
         let _: serde_json::Value = endpoint.query(&client).unwrap();
         mock.assert();
     }
@@ -158,10 +149,7 @@ mod tests {
         let client = FakeOpenStackClient::new(server.base_url());
         let mock = server.mock(|when, then| {
             when.method(httpmock::Method::GET)
-                .path(format!(
-                    "/secret-stores/{secret_store_id}",
-                    secret_store_id = "secret_store_id",
-                ))
+                .path(format!("/secret-stores/{id}", id = "id",))
                 .header("foo", "bar")
                 .header("not_foo", "not_bar");
             then.status(200)
@@ -170,7 +158,7 @@ mod tests {
         });
 
         let endpoint = Request::builder()
-            .secret_store_id("secret_store_id")
+            .id("id")
             .headers(
                 [(
                     Some(HeaderName::from_static("foo")),

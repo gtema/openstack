@@ -17,7 +17,7 @@
 
 //! Show SecretStore command
 //!
-//! Wraps invoking of the `v1/secret-stores/{secret-store_id}` with `GET` method
+//! Wraps invoking of the `v1/secret-stores/{secret_store_id}` with `GET` method
 
 use clap::Args;
 use tracing::info;
@@ -50,13 +50,13 @@ struct QueryParameters {}
 /// Path parameters
 #[derive(Args)]
 struct PathParameters {
-    /// secret-store_id parameter for /v1/secret-stores/{secret-store_id} API
+    /// secret_store_id parameter for /v1/secret-stores/{secret_store_id} API
     #[arg(
         help_heading = "Path parameters",
-        id = "path_param_secret_store_id",
-        value_name = "SECRET_STORE_ID"
+        id = "path_param_id",
+        value_name = "ID"
     )]
-    secret_store_id: String,
+    id: String,
 }
 
 impl SecretStoreCommand {
@@ -74,7 +74,7 @@ impl SecretStoreCommand {
 
         let mut ep_builder = get::Request::builder();
 
-        ep_builder.secret_store_id(&self.path.secret_store_id);
+        ep_builder.id(&self.path.id);
 
         let ep = ep_builder
             .build()

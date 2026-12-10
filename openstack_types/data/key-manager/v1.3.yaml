@@ -381,25 +381,22 @@ paths:
           description: Ok
       tags:
         - project-quotas
-  /v1/project-quotas/{project-quota_id}:
+  /v1/project-quotas/{project_id}:
+    delete:
+      operationId: project-quotas/project_id:delete
+      responses:
+        '204':
+          description: Ok
+      tags:
+        - project-quotas
     get:
-      operationId: project-quotas/project-quota_id:get
+      operationId: project-quotas/project_id:get
       responses:
         '200':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Project_QuotaShowResponse'
-          description: Ok
-      tags:
-        - project-quotas
-    parameters:
-      - $ref: '#/components/parameters/project_quotas_project-quota_id'
-  /v1/project-quotas/{project_id}:
-    delete:
-      operationId: project-quotas/project_id:delete
-      responses:
-        '204':
           description: Ok
       tags:
         - project-quotas
@@ -465,9 +462,9 @@ paths:
           description: Ok
       tags:
         - secret-stores
-  /v1/secret-stores/{secret-store_id}:
+  /v1/secret-stores/{secret_store_id}:
     get:
-      operationId: secret-stores/secret-store_id:get
+      operationId: secret-stores/secret_store_id:get
       responses:
         '200':
           content:
@@ -478,7 +475,7 @@ paths:
       tags:
         - secret-stores
     parameters:
-      - $ref: '#/components/parameters/secret_stores_secret-store_id'
+      - $ref: '#/components/parameters/secret_stores_secret_store_id'
   /v1/secret-stores/{secret_store_id}/preferred:
     delete:
       operationId: secret-stores/secret_store_id/preferred:delete
@@ -1086,14 +1083,6 @@ components:
       required: true
       schema:
         type: string
-    project_quotas_project-quota_id:
-      description: project-quota_id parameter for 
-        /v1/project-quotas/{project-quota_id} API
-      in: path
-      name: project-quota_id
-      required: true
-      schema:
-        type: string
     project_quotas_project_id:
       description: project_id parameter for /v1/project-quotas/{project_id} API
       in: path
@@ -1125,11 +1114,11 @@ components:
       required: true
       schema:
         type: string
-    secret_stores_secret-store_id:
-      description: secret-store_id parameter for 
-        /v1/secret-stores/{secret-store_id} API
+    secret_stores_secret_store_id:
+      description: secret_store_id parameter for 
+        /v1/secret-stores/{secret_store_id} API
       in: path
-      name: secret-store_id
+      name: secret_store_id
       required: true
       schema:
         type: string
