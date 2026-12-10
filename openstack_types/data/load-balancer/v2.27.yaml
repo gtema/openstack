@@ -1226,11 +1226,6 @@ paths:
         This operation is only available to users with load balancer administrative
         rights.
       operationId: lbaas/loadbalancers/loadbalancer_id/failover:put
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/LbaasLoadbalancersFailoverFailoverRequest'
       responses:
         '202':
           description: Ok
@@ -1850,6 +1845,22 @@ paths:
       summary: Update a Quota
       tags:
         - quotas
+  /v2/lbaas/quotas/{project_id}/default:
+    get:
+      description: |-
+        Get a project's default quota details.
+      operationId: lbaas/quotas/project_id/default:get
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LbaasQuotasDefaultResponse'
+          description: Ok
+      tags:
+        - quotas
+    parameters:
+      - $ref: '#/components/parameters/lbaas_quotas_default_project_id'
   /v2/octavia:
     get:
       operationId: octavia:get
@@ -1963,11 +1974,6 @@ paths:
 
         **New in version 2.7**
       operationId: octavia/amphorae/amphora_id/config:put
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/OctaviaAmphoraeConfigConfigRequest'
       responses:
         '202':
           description: Ok
@@ -1986,11 +1992,6 @@ paths:
 
         This operation does not require a request body.
       operationId: octavia/amphorae/amphora_id/failover:put
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/OctaviaAmphoraeFailoverFailoverRequest'
       responses:
         '202':
           description: Ok
@@ -3667,6 +3668,16 @@ components:
       schema:
         description: The page direction.
         type: boolean
+    lbaas_quotas_default_project_id:
+      description: project_id parameter for 
+        /v2/lbaas/quotas/{project_id}/default API
+      in: path
+      name: project_id
+      required: true
+      schema:
+        type: string
+      x-openstack:
+        resource_link: identity/v3/project.id
     lbaas_quotas_project_id:
       description: project_id parameter for /v2/lbaas/quotas/{project_id} API
       in: path
@@ -8180,10 +8191,6 @@ components:
               type: string
           type: object
       type: object
-    LbaasLoadbalancersFailoverFailoverRequest:
-      type: 'null'
-      x-openstack:
-        action-name: failover
     LbaasLoadbalancersListResponse:
       description: Base type for complex types
       properties:
@@ -9893,6 +9900,56 @@ components:
               description: |-
                 The configured pool quota limit. A setting of `null` means it is using
                 the deployment default quota. A setting of `-1` means unlimited.
+              maximum: 2000000000
+              minimum: -1
+              type: integer
+            project_id:
+              type: string
+            tenant_id:
+              maxLength: 36
+              type: string
+          type: object
+      type: object
+    LbaasQuotasDefaultResponse:
+      description: Base type for complex types
+      properties:
+        quota:
+          description: |-
+            Base type for complex types
+          properties:
+            health_monitor:
+              maximum: 2000000000
+              minimum: -1
+              type: integer
+            healthmonitor:
+              maximum: 2000000000
+              minimum: -1
+              type: integer
+            l7policy:
+              maximum: 2000000000
+              minimum: -1
+              type: integer
+            l7rule:
+              maximum: 2000000000
+              minimum: -1
+              type: integer
+            listener:
+              maximum: 2000000000
+              minimum: -1
+              type: integer
+            load_balancer:
+              maximum: 2000000000
+              minimum: -1
+              type: integer
+            loadbalancer:
+              maximum: 2000000000
+              minimum: -1
+              type: integer
+            member:
+              maximum: 2000000000
+              minimum: -1
+              type: integer
+            pool:
               maximum: 2000000000
               minimum: -1
               type: integer
@@ -12078,14 +12135,6 @@ components:
             type: object
           type: array
       type: object
-    OctaviaAmphoraeConfigConfigRequest:
-      type: 'null'
-      x-openstack:
-        action-name: config
-    OctaviaAmphoraeFailoverFailoverRequest:
-      type: 'null'
-      x-openstack:
-        action-name: failover
     OctaviaAmphoraeListResponse:
       description: Base type for complex types
       properties:
