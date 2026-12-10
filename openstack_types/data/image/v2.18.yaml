@@ -4347,10 +4347,9 @@ components:
       additionalProperties: false
       properties:
         usage:
-          items:
-            additionalProperties: true
-            type: object
-            validation_data:
+          additionalProperties: false
+          properties:
+            image_count_total:
               additionalProperties: false
               properties:
                 limit:
@@ -4358,7 +4357,31 @@ components:
                 usage:
                   type: integer
               type: object
-          type: array
+            image_count_uploading:
+              additionalProperties: false
+              properties:
+                limit:
+                  type: integer
+                usage:
+                  type: integer
+              type: object
+            image_size_total:
+              additionalProperties: false
+              properties:
+                limit:
+                  type: integer
+                usage:
+                  type: integer
+              type: object
+            image_stage_total:
+              additionalProperties: false
+              properties:
+                limit:
+                  type: integer
+                usage:
+                  type: integer
+              type: object
+          type: object
       type: object
     InfoImportGet_Image_ImportResponse:
       properties:
@@ -4481,10 +4504,9 @@ components:
       additionalProperties: false
       properties:
         usage:
-          items:
-            additionalProperties: true
-            type: object
-            validation_data:
+          additionalProperties: false
+          properties:
+            image_count_total:
               additionalProperties: false
               properties:
                 limit:
@@ -4492,7 +4514,31 @@ components:
                 usage:
                   type: integer
               type: object
-          type: array
+            image_count_uploading:
+              additionalProperties: false
+              properties:
+                limit:
+                  type: integer
+                usage:
+                  type: integer
+              type: object
+            image_size_total:
+              additionalProperties: false
+              properties:
+                limit:
+                  type: integer
+                usage:
+                  type: integer
+              type: object
+            image_stage_total:
+              additionalProperties: false
+              properties:
+                limit:
+                  type: integer
+                usage:
+                  type: integer
+              type: object
+          type: object
       type: object
     MetadefsNamespaceDeleteRequest:
       additionalProperties: false
