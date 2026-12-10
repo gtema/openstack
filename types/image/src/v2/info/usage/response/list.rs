@@ -17,30 +17,60 @@
 //! Response type for the GET `info/usage` operation
 
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
-use std::collections::BTreeMap;
 use structable::{StructTable, StructTableOptions};
 
-/// Response data as HashMap type
-#[derive(Deserialize, Serialize)]
-pub struct UsageResponse(BTreeMap<String, Value>);
+/// Usage response representation
+#[derive(Clone, Deserialize, Serialize, StructTable)]
+pub struct UsageResponse {
+    #[serde(default)]
+    #[structable(optional, serialize)]
+    pub image_count_total: Option<ImageCountTotal>,
 
-impl StructTable for UsageResponse {
-    fn instance_headers<O: StructTableOptions>(&self, _options: &O) -> Option<Vec<String>> {
-        Some(self.0.keys().map(Into::into).collect())
-    }
+    #[serde(default)]
+    #[structable(optional, serialize)]
+    pub image_count_uploading: Option<ImageCountUploading>,
 
-    fn data<O: StructTableOptions>(&self, _options: &O) -> Vec<Option<String>> {
-        Vec::from_iter(self.0.values().map(|v| serde_json::to_string(&v).ok()))
-    }
+    #[serde(default)]
+    #[structable(optional, serialize)]
+    pub image_size_total: Option<ImageSizeTotal>,
+
+    #[serde(default)]
+    #[structable(optional, serialize)]
+    pub image_stage_total: Option<ImageStageTotal>,
 }
 
-impl StructTable for &UsageResponse {
-    fn instance_headers<O: StructTableOptions>(&self, _options: &O) -> Option<Vec<String>> {
-        Some(self.0.keys().map(Into::into).collect())
-    }
+/// `ImageCountTotal` type
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct ImageCountTotal {
+    #[serde(default)]
+    pub limit: Option<i32>,
+    #[serde(default)]
+    pub usage: Option<i32>,
+}
 
-    fn data<O: StructTableOptions>(&self, _options: &O) -> Vec<Option<String>> {
-        Vec::from_iter(self.0.values().map(|v| serde_json::to_string(&v).ok()))
-    }
+/// `ImageCountUploading` type
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct ImageCountUploading {
+    #[serde(default)]
+    pub limit: Option<i32>,
+    #[serde(default)]
+    pub usage: Option<i32>,
+}
+
+/// `ImageSizeTotal` type
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct ImageSizeTotal {
+    #[serde(default)]
+    pub limit: Option<i32>,
+    #[serde(default)]
+    pub usage: Option<i32>,
+}
+
+/// `ImageStageTotal` type
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct ImageStageTotal {
+    #[serde(default)]
+    pub limit: Option<i32>,
+    #[serde(default)]
+    pub usage: Option<i32>,
 }
