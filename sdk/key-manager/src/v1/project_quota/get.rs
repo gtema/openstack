@@ -25,10 +25,9 @@ use std::borrow::Cow;
 #[derive(Builder, Debug, Clone)]
 #[builder(setter(strip_option))]
 pub struct Request<'a> {
-    /// project-quota_id parameter for /v1/project-quotas/{project-quota_id}
-    /// API
+    /// project_id parameter for /v1/project-quotas/{project_id} API
     #[builder(default, setter(into))]
-    project_quota_id: Cow<'a, str>,
+    project_id: Cow<'a, str>,
 
     #[builder(setter(name = "_headers"), default, private)]
     _headers: Option<HeaderMap>,
@@ -75,8 +74,8 @@ impl RestEndpoint for Request<'_> {
 
     fn endpoint(&self) -> Cow<'static, str> {
         format!(
-            "project-quotas/{project_quota_id}",
-            project_quota_id = self.project_quota_id.as_ref(),
+            "project-quotas/{project_id}",
+            project_id = self.project_id.as_ref(),
         )
         .into()
     }
@@ -138,8 +137,8 @@ mod tests {
         let client = FakeOpenStackClient::new(server.base_url());
         let mock = server.mock(|when, then| {
             when.method(httpmock::Method::GET).path(format!(
-                "/project-quotas/{project_quota_id}",
-                project_quota_id = "project_quota_id",
+                "/project-quotas/{project_id}",
+                project_id = "project_id",
             ));
 
             then.status(200)
@@ -147,10 +146,7 @@ mod tests {
                 .json_body(json!({ "project_quotas": {} }));
         });
 
-        let endpoint = Request::builder()
-            .project_quota_id("project_quota_id")
-            .build()
-            .unwrap();
+        let endpoint = Request::builder().project_id("project_id").build().unwrap();
         let _: serde_json::Value = endpoint.query(&client).unwrap();
         mock.assert();
     }
@@ -163,8 +159,8 @@ mod tests {
         let mock = server.mock(|when, then| {
             when.method(httpmock::Method::GET)
                 .path(format!(
-                    "/project-quotas/{project_quota_id}",
-                    project_quota_id = "project_quota_id",
+                    "/project-quotas/{project_id}",
+                    project_id = "project_id",
                 ))
                 .header("foo", "bar")
                 .header("not_foo", "not_bar");
@@ -174,7 +170,7 @@ mod tests {
         });
 
         let endpoint = Request::builder()
-            .project_quota_id("project_quota_id")
+            .project_id("project_id")
             .headers(
                 [(
                     Some(HeaderName::from_static("foo")),
