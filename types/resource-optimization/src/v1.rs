@@ -16,3 +16,13 @@
 // `openstack-codegenerator`.
 
 //! `Resource-optimization` Service bindings
+pub mod action;
+pub mod action_plan;
+pub mod audit;
+pub mod audit_template;
+pub mod data_model;
+pub mod goal;
+pub mod scoring_engine;
+pub mod service;
+pub mod strategy;
+pub mod version;
