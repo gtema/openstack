@@ -846,6 +846,11 @@ paths:
 
         Error codes: 400,403,404,406,409
       operationId: nodes/node_id:patch
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NodePatch'
       responses:
         '200':
           description: Ok
@@ -1310,6 +1315,11 @@ paths:
         | param patch: | a json PATCH document to apply to this port. |
         | raises: | NotAcceptable, HTTPNotFound |
       operationId: nodes/node_id/portgroups/portgroup_id/ports/port_id:patch
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NodePortgroupPortPatch'
       responses:
         '200':
           description: Ok
@@ -1411,6 +1421,11 @@ paths:
         | param patch: | a json PATCH document to apply to this port. |
         | raises: | NotAcceptable, HTTPNotFound |
       operationId: nodes/node_id/ports/port_id:patch
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NodePortPatch'
       responses:
         '200':
           description: Ok
@@ -2139,6 +2154,11 @@ paths:
         | param patch: | a json PATCH document to apply to this port. |
         | raises: | NotAcceptable, HTTPNotFound |
       operationId: portgroups/portgroup_id/ports/port_id:patch
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PortgroupPortPatch'
       responses:
         '200':
           description: Ok
@@ -2226,6 +2246,11 @@ paths:
 
         Normal response code: 200
       operationId: ports/port_id:patch
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PortPatch'
       responses:
         '200':
           description: Ok
@@ -2305,6 +2330,11 @@ paths:
 
         Error response codes: 400, 401, 403, 404, 409
       operationId: runbooks/runbook_id:patch
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RunbookPatch'
       responses:
         '200':
           description: Ok
@@ -12864,6 +12894,63 @@ components:
       required:
         - actions
       type: object
+    NodePatch:
+      items:
+        additionalProperties: false
+        properties:
+          op:
+            enum:
+              - add
+              - remove
+              - replace
+            type: string
+          path:
+            pattern: ^(/[\w-]+)+$
+            type: string
+          value: {}
+        required:
+          - op
+          - path
+        type: object
+      type: array
+    NodePortPatch:
+      items:
+        additionalProperties: false
+        properties:
+          op:
+            enum:
+              - add
+              - remove
+              - replace
+            type: string
+          path:
+            pattern: ^(/[\w-]+)+$
+            type: string
+          value: {}
+        required:
+          - op
+          - path
+        type: object
+      type: array
+    NodePortgroupPortPatch:
+      items:
+        additionalProperties: false
+        properties:
+          op:
+            enum:
+              - add
+              - remove
+              - replace
+            type: string
+          path:
+            pattern: ^(/[\w-]+)+$
+            type: string
+          value: {}
+        required:
+          - op
+          - path
+        type: object
+      type: array
     NodesBioGet_OneResponse:
       maxProperties: 1
       minProperties: 1
@@ -14697,6 +14784,25 @@ components:
           type: string
       required: []
       type: object
+    PortPatch:
+      items:
+        additionalProperties: false
+        properties:
+          op:
+            enum:
+              - add
+              - remove
+              - replace
+            type: string
+          path:
+            pattern: ^(/[\w-]+)+$
+            type: string
+          value: {}
+        required:
+          - op
+          - path
+        type: object
+      type: array
     PortgroupGet_OneResponse:
       additionalProperties: false
       properties:
@@ -14990,6 +15096,25 @@ components:
           type: string
       required: []
       type: object
+    PortgroupPortPatch:
+      items:
+        additionalProperties: false
+        properties:
+          op:
+            enum:
+              - add
+              - remove
+              - replace
+            type: string
+          path:
+            pattern: ^(/[\w-]+)+$
+            type: string
+          value: {}
+        required:
+          - op
+          - path
+        type: object
+      type: array
     PortgroupsDetailDetailResponse:
       additionalProperties: false
       properties:
@@ -15610,6 +15735,25 @@ components:
       required:
         - address
       type: object
+    RunbookPatch:
+      items:
+        additionalProperties: false
+        properties:
+          op:
+            enum:
+              - add
+              - remove
+              - replace
+            type: string
+          path:
+            pattern: ^(/[\w-]+)+$
+            type: string
+          value: {}
+        required:
+          - op
+          - path
+        type: object
+      type: array
     RunbooksCreateRequest:
       description: Request of the runbooks:post operation
       type: object
