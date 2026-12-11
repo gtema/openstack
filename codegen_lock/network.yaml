@@ -1,6 +1,6 @@
-codegenerator_rev: 8d6636582d6dbacf4fff8b468beb1dd766419f29
+codegenerator_rev: b49dea95123377ab981d76252d83a1595de3571f
 metadata_sha256: f8cdeb42db99b388c309e6c1857d196cd102b57fb0c0587276db4c8fe8b0dcd0
-spec_sha256: ccd121e06712953aed0cfb3963db863f20c471a397439eaff134bf50a24eb374
+spec_sha256: 05c3530f940d89868c967e1363ad64ece77d32e2447b2fadc73f6eb6180363a0
 targets:
 - rust-cli
 - rust-sdk
