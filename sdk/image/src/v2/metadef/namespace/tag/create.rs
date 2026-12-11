@@ -25,9 +25,6 @@ use std::borrow::Cow;
 #[derive(Builder, Debug, Clone)]
 #[builder(setter(strip_option))]
 pub struct Request<'a> {
-    #[builder(setter(into))]
-    pub(crate) name: Cow<'a, str>,
-
     /// namespace_name parameter for
     /// /v2/metadefs/namespaces/{namespace_name}/tags/{tag_name} API
     #[builder(default, setter(into))]
@@ -94,14 +91,6 @@ impl RestEndpoint for Request<'_> {
         QueryParams::default()
     }
 
-    fn body(&self) -> Result<Option<(&'static str, Vec<u8>)>, BodyError> {
-        let mut params = JsonBodyParams::default();
-
-        params.push("name", serde_json::to_value(&self.name)?);
-
-        params.into_body()
-    }
-
     fn service_type(&self) -> ServiceType {
         ServiceType::Image
     }
@@ -121,12 +110,6 @@ impl RestEndpoint for Request<'_> {
     }
 }
 
-/// JSON Schema of the request body (verbatim from the OpenAPI spec, before
-/// any codegen-side simplification -- keeps `required`, `oneOf`/mutex
-/// constraints, `enum`, ranges and descriptions that the generated struct's
-/// `Option<T>` fields alone do not express).
-pub const BODY_SCHEMA: &str = "{\"additionalProperties\": false, \"properties\": {\"created_at\": {\"description\": \"Date and time of tag creation\", \"format\": \"date-time\", \"readOnly\": true, \"type\": \"string\"}, \"name\": {\"maxLength\": 80, \"type\": \"string\"}, \"updated_at\": {\"description\": \"Date and time of the last tag modification\", \"format\": \"date-time\", \"readOnly\": true, \"type\": \"string\"}}, \"required\": [\"name\"], \"type\": \"object\"}";
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -141,25 +124,14 @@ mod tests {
     #[test]
     fn test_service_type() {
         assert_eq!(
-            Request::builder()
-                .name("foo")
-                .build()
-                .unwrap()
-                .service_type(),
+            Request::builder().build().unwrap().service_type(),
             ServiceType::Image
         );
     }
 
     #[test]
     fn test_response_key() {
-        assert!(
-            Request::builder()
-                .name("foo")
-                .build()
-                .unwrap()
-                .response_key()
-                .is_none()
-        )
+        assert!(Request::builder().build().unwrap().response_key().is_none())
     }
 
     #[cfg(feature = "sync")]
@@ -182,7 +154,6 @@ mod tests {
         let endpoint = Request::builder()
             .namespace_name("namespace_name")
             .tag_name("tag_name")
-            .name("foo")
             .build()
             .unwrap();
         let _: serde_json::Value = endpoint.query(&client).unwrap();
@@ -211,7 +182,6 @@ mod tests {
         let endpoint = Request::builder()
             .namespace_name("namespace_name")
             .tag_name("tag_name")
-            .name("foo")
             .headers(
                 [(
                     Some(HeaderName::from_static("foo")),

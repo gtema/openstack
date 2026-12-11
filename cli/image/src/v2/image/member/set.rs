@@ -27,11 +27,10 @@ use openstack_cli_core::error::OpenStackCliError;
 use openstack_cli_core::output::OutputProcessor;
 use openstack_sdk::AsyncOpenStack;
 
-use openstack_cli_core::common::parse_key_val;
+use clap::ValueEnum;
 use openstack_sdk::api::QueryAsync;
 use openstack_sdk::api::image::v2::image::member::set;
 use openstack_types::image::v2::image::member::response;
-use serde_json::Value;
 
 /// Sets the status for an image member. *(Since Image API v2.1)*
 ///
@@ -62,9 +61,10 @@ pub struct MemberCommand {
     #[command(flatten)]
     path: PathParameters,
 
-    #[arg(long="property", value_name="key=value", value_parser=parse_key_val::<String, Value>)]
-    #[arg(help_heading = "Body parameters")]
-    properties: Option<Vec<(String, Value)>>,
+    /// The status of this image member. Value is one of `pending`, `accepted`,
+    /// `rejected`.
+    #[arg(help_heading = "Body parameters", long)]
+    status: Status,
 }
 
 /// Query parameters
@@ -91,6 +91,13 @@ struct PathParameters {
     id: String,
 }
 
+#[derive(Clone, Eq, Ord, PartialEq, PartialOrd, ValueEnum)]
+enum Status {
+    Accepted,
+    Pending,
+    Rejected,
+}
+
 impl MemberCommand {
     /// Perform command action
     pub async fn take_action<C: CliArgs>(
@@ -109,9 +116,13 @@ impl MemberCommand {
         ep_builder.id(&self.path.id);
 
         // Set body parameters
-        if let Some(properties) = &self.properties {
-            ep_builder.properties(properties.iter().cloned());
-        }
+        // Set Request.status data
+        let tmp = match &self.status {
+            Status::Accepted => set::Status::Accepted,
+            Status::Pending => set::Status::Pending,
+            Status::Rejected => set::Status::Rejected,
+        };
+        ep_builder.status(tmp);
 
         let ep = ep_builder
             .build()

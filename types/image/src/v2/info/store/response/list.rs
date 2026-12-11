@@ -24,13 +24,23 @@ use structable::{StructTable, StructTableOptions};
 pub struct StoreResponse {
     #[serde(default, rename = "default")]
     #[structable(optional, title = "default", wide)]
-    pub _default: Option<bool>,
+    pub _default: Option<String>,
 
     #[serde(default)]
     #[structable(optional, wide)]
     pub description: Option<String>,
 
+    #[structable()]
+    pub id: String,
+
     #[serde(default)]
-    #[structable(optional)]
-    pub id: Option<String>,
+    #[structable(optional, wide)]
+    pub max_concurrent_range_requests: Option<i32>,
+
+    #[serde(default, rename = "read-only")]
+    #[structable(optional, title = "read-only", wide)]
+    pub read_only: Option<String>,
+
+    #[structable(wide)]
+    pub read_random: bool,
 }
