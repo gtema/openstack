@@ -27,10 +27,8 @@ use openstack_cli_core::error::OpenStackCliError;
 use openstack_cli_core::output::OutputProcessor;
 use openstack_sdk::AsyncOpenStack;
 
-use openstack_cli_core::common::parse_key_val;
 use openstack_sdk::api::QueryAsync;
 use openstack_sdk::api::image::v2::image::tag::set;
-use serde_json::Value;
 
 /// Command without description in OpenAPI
 #[derive(Args)]
@@ -42,10 +40,6 @@ pub struct TagCommand {
     /// Path parameters
     #[command(flatten)]
     path: PathParameters,
-
-    #[arg(long="property", value_name="key=value", value_parser=parse_key_val::<String, Value>)]
-    #[arg(help_heading = "Body parameters")]
-    properties: Option<Vec<(String, Value)>>,
 }
 
 /// Query parameters
@@ -88,11 +82,6 @@ impl TagCommand {
 
         ep_builder.image_id(&self.path.image_id);
         ep_builder.tag_value(&self.path.tag_value);
-
-        // Set body parameters
-        if let Some(properties) = &self.properties {
-            ep_builder.properties(properties.iter().cloned());
-        }
 
         let ep = ep_builder
             .build()

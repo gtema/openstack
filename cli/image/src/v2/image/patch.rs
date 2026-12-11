@@ -73,6 +73,10 @@ pub struct ImageCommand {
     #[command(flatten)]
     query: QueryParameters,
 
+    /// Request Headers parameters
+    #[command(flatten)]
+    headers: HeaderParameters,
+
     /// Path parameters
     #[command(flatten)]
     path: PathParameters,
@@ -179,6 +183,14 @@ pub struct ImageCommand {
 #[derive(Args)]
 struct QueryParameters {}
 
+/// Header parameters
+#[derive(Args)]
+struct HeaderParameters {
+    /// The media type descriptor of the body, namely application/octet-stream
+    #[arg(long)]
+    content_type: Option<String>,
+}
+
 /// Path parameters
 #[derive(Args)]
 struct PathParameters {
@@ -215,6 +227,12 @@ impl ImageCommand {
 
         find_builder.id(&self.path.id);
 
+        if let Some(val) = &self.headers.content_type {
+            find_builder.header(
+                http::header::HeaderName::from_static("content-type"),
+                http::header::HeaderValue::from_str(val)?,
+            );
+        }
         let find_ep = find_builder
             .build()
             .map_err(|x| OpenStackCliError::EndpointBuild(x.to_string()))?;

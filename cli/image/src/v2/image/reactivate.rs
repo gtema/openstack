@@ -27,12 +27,21 @@ use openstack_cli_core::error::OpenStackCliError;
 use openstack_cli_core::output::OutputProcessor;
 use openstack_sdk::AsyncOpenStack;
 
-use openstack_cli_core::common::parse_key_val;
 use openstack_sdk::api::QueryAsync;
 use openstack_sdk::api::image::v2::image::reactivate;
-use serde_json::Value;
 
-/// Request of the images/image_id/actions/reactivate:post operation
+/// Reactivates an image. *(Since Image API v2.3)*
+///
+/// By default, this operation is restricted to administrators only.
+///
+/// The reactivate operation returns an error if the image status is not
+/// `active` or `deactivated`.
+///
+/// Preconditions
+///
+/// Normal response codes: 204
+///
+/// Error response codes: 400, 403, 404
 #[derive(Args)]
 #[command(about = "Reactivate image")]
 pub struct ImageCommand {
@@ -43,10 +52,6 @@ pub struct ImageCommand {
     /// Path parameters
     #[command(flatten)]
     path: PathParameters,
-
-    #[arg(long="property", value_name="key=value", value_parser=parse_key_val::<String, Value>)]
-    #[arg(help_heading = "Body parameters")]
-    properties: Option<Vec<(String, Value)>>,
 }
 
 /// Query parameters
@@ -80,11 +85,6 @@ impl ImageCommand {
         let mut ep_builder = reactivate::Request::builder();
 
         ep_builder.id(&self.path.id);
-
-        // Set body parameters
-        if let Some(properties) = &self.properties {
-            ep_builder.properties(properties.iter().cloned());
-        }
 
         let ep = ep_builder
             .build()

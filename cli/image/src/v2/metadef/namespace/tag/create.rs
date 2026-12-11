@@ -41,9 +41,6 @@ pub struct TagCommand {
     /// Path parameters
     #[command(flatten)]
     path: PathParameters,
-
-    #[arg(help_heading = "Body parameters", long)]
-    name: String,
 }
 
 /// Query parameters
@@ -92,10 +89,6 @@ impl TagCommand {
 
         ep_builder.namespace_name(&self.path.namespace_name);
         ep_builder.tag_name(&self.path.tag_name);
-
-        // Set body parameters
-        // Set Request.name data
-        ep_builder.name(&self.name);
 
         let ep = ep_builder
             .build()

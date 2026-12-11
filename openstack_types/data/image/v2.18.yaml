@@ -135,11 +135,6 @@ paths:
 
         Error response codes: 400, 401, 403, 404
       operationId: cache/image_id:put
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CacheQueue_Image_From_ApiRequest'
       responses:
         '202':
           description: Ok
@@ -397,6 +392,8 @@ paths:
 
         Error response codes: 400, 401, 403, 404, 409, 413, 415
       operationId: images/image_id:patch
+      parameters:
+        - $ref: '#/components/parameters/content-type'
       requestBody:
         content:
           application/openstack-images-v2.1-json-patch:
@@ -435,11 +432,6 @@ paths:
 
         Error response codes: 400, 403, 404
       operationId: images/image_id/actions/deactivate:post
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ImagesActionsDeactivateDeactivateRequest'
       responses:
         '204':
           description: Ok
@@ -465,11 +457,6 @@ paths:
 
         Error response codes: 400, 403, 404
       operationId: images/image_id/actions/reactivate:post
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ImagesActionsReactivateReactivateRequest'
       responses:
         '204':
           description: Ok
@@ -967,11 +954,6 @@ paths:
       - $ref: '#/components/parameters/images_tags_tag_value'
     put:
       operationId: images/image_id/tags/tag_value:put
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ImagesTagUpdateRequest'
       responses:
         '204':
           description: Ok
@@ -1438,11 +1420,6 @@ paths:
       - $ref: '#/components/parameters/metadefs_namespaces_tags_tag_name'
     post:
       operationId: metadefs/namespaces/namespace_name/tags/tag_name:post
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/MetadefsNamespacesTagCreateRequest'
       responses:
         '201':
           content:
@@ -2345,9 +2322,6 @@ components:
     CachePrunePrune_CacheRequest:
       description: Request of the cache/prune:post operation
       type: object
-    CacheQueue_Image_From_ApiRequest:
-      description: Request of the cache/image_id:put operation
-      type: object
     ImageShowResponse:
       additionalProperties:
         type: string
@@ -2676,8 +2650,33 @@ components:
           type: string
       type: object
     ImageUpdateRequest:
-      format: RFC 6902
-      type: string
+      description: Array of RFC 6902 JSON Patch objects
+      items:
+        description: RFC 6902 JSON Patch operation object
+        properties:
+          from:
+            description: A JSON-Pointer to the source path (for move/copy)
+            type: string
+          op:
+            description: The operation to be performed
+            enum:
+              - add
+              - copy
+              - move
+              - remove
+              - replace
+              - test
+            type: string
+          path:
+            description: A JSON-Pointer to the field being operated on
+            type: string
+          value:
+            description: The value to add, replace, or test
+        required:
+          - op
+          - path
+        type: object
+      type: array
     ImageUpdateResponse:
       additionalProperties:
         type: string
@@ -3002,14 +3001,6 @@ components:
             - public
             - shared
           type: string
-      type: object
-    ImagesActionsDeactivateDeactivateRequest:
-      description: Request of the images/image_id/actions/deactivate:post 
-        operation
-      type: object
-    ImagesActionsReactivateReactivateRequest:
-      description: Request of the images/image_id/actions/reactivate:post 
-        operation
       type: object
     ImagesCreateRequest:
       additionalProperties:
@@ -4068,8 +4059,19 @@ components:
           type: string
       type: object
     ImagesMemberUpdateRequest:
-      description: Request of the images/image_id/members/member_id:put 
-        operation
+      additionalProperties: false
+      properties:
+        status:
+          description: |-
+            The status of this image member. Value is one of `pending`,
+            `accepted`, `rejected`.
+          enum:
+            - accepted
+            - pending
+            - rejected
+          type: string
+      required:
+        - status
       type: object
     ImagesMemberUpdateResponse:
       additionalProperties: false
@@ -4134,7 +4136,15 @@ components:
           type: string
       type: object
     ImagesMembersCreateRequest:
-      description: Request of the images/image_id/members:post operation
+      additionalProperties: false
+      properties:
+        member:
+          description: |-
+            The ID of the image member. An image member is usually a project (also
+            called the “tenant”) with whom the image is shared.
+          type: string
+      required:
+        - member
       type: object
     ImagesMembersCreateResponse:
       additionalProperties: false
@@ -4245,9 +4255,6 @@ components:
     ImagesStageStageRequest:
       format: binary
       type: string
-    ImagesTagUpdateRequest:
-      description: Request of the images/image_id/tags/tag_value:put operation
-      type: object
     ImagesTasksGet_Task_InfoResponse:
       deprecated: true
       description: Deprecated. The task API was deprecated in the Mitaka release
@@ -4442,20 +4449,36 @@ components:
             `properties`
             :   Contains store specific properties
           items:
+            additionalProperties: false
             properties:
               default:
-                type: boolean
+                const: 'true'
+                type: string
               description:
                 type: string
               id:
                 type: string
+              max_concurrent_range_requests:
+                type: integer
               properties:
                 additionalProperties: true
                 type: object
+              read-only:
+                const: 'true'
+                type: string
+              read_random:
+                type: boolean
               type:
                 type: string
               weight:
+                default: 0
                 type: number
+            required:
+              - id
+              - properties
+              - read_random
+              - type
+              - weight
             type: object
           type: array
       type: object
@@ -4490,13 +4513,25 @@ components:
                 maximum number of concurrent range requests that clients should
                 use.
           items:
+            additionalProperties: false
             properties:
               default:
-                type: boolean
+                const: 'true'
+                type: string
               description:
                 type: string
               id:
                 type: string
+              max_concurrent_range_requests:
+                type: integer
+              read-only:
+                const: 'true'
+                type: string
+              read_random:
+                type: boolean
+            required:
+              - id
+              - read_random
             type: object
           type: array
       type: object
@@ -9227,64 +9262,7 @@ components:
         schema:
           type: string
       type: object
-    MetadefsNamespacesTagCreateRequest:
-      additionalProperties: false
-      properties:
-        created_at:
-          description: Date and time of tag creation
-          format: date-time
-          readOnly: true
-          type: string
-        name:
-          maxLength: 80
-          type: string
-        updated_at:
-          description: Date and time of the last tag modification
-          format: date-time
-          readOnly: true
-          type: string
-      required:
-        - name
-      type: object
     MetadefsNamespacesTagCreateResponse:
-      additionalProperties: false
-      properties:
-        created_at:
-          description: Date and time of tag creation
-          format: date-time
-          readOnly: true
-          type: string
-        name:
-          maxLength: 80
-          type: string
-        updated_at:
-          description: Date and time of the last tag modification
-          format: date-time
-          readOnly: true
-          type: string
-      required:
-        - name
-      type: object
-    MetadefsNamespacesTagDeleteRequest:
-      additionalProperties: false
-      properties:
-        created_at:
-          description: Date and time of tag creation
-          format: date-time
-          readOnly: true
-          type: string
-        name:
-          maxLength: 80
-          type: string
-        updated_at:
-          description: Date and time of the last tag modification
-          format: date-time
-          readOnly: true
-          type: string
-      required:
-        - name
-      type: object
-    MetadefsNamespacesTagShowRequest:
       additionalProperties: false
       properties:
         created_at:
@@ -9363,303 +9341,46 @@ components:
     MetadefsNamespacesTagsCreate_TagsRequest:
       additionalProperties: false
       properties:
-        created_at:
-          description: Date and time of tag creation
-          format: date-time
-          readOnly: true
-          type: string
-        name:
-          maxLength: 80
-          type: string
-        updated_at:
-          description: Date and time of the last tag modification
-          format: date-time
-          readOnly: true
-          type: string
-      required:
-        - name
+        tags:
+          items:
+            additionalProperties: false
+            properties:
+              name:
+                type: string
+            required:
+              - name
+            type: object
+          type: array
       type: object
     MetadefsNamespacesTagsCreate_TagsResponse:
-      additionalProperties: false
       properties:
-        created_at:
-          description: Date and time of tag creation
-          format: date-time
-          readOnly: true
+        first:
           type: string
-        name:
-          maxLength: 80
+        next:
           type: string
-        updated_at:
-          description: Date and time of the last tag modification
-          format: date-time
-          readOnly: true
-          type: string
-      required:
-        - name
-      type: object
-    MetadefsNamespacesTagsDelete_TagsRequest:
-      additionalProperties: false
-      properties:
-        created_at:
-          description: Date and time of namespace creation
-          format: date-time
-          readOnly: true
-          type: string
-        description:
-          description: Provides a user friendly description of the namespace.
-          maxLength: 500
-          type: string
-        display_name:
-          description: The user friendly name for the namespace. Used by UI if 
-            available.
-          maxLength: 80
-          type: string
-        namespace:
-          description: The unique namespace text.
-          maxLength: 80
-          type: string
-        objects:
-          items:
-            properties:
-              description:
-                type: string
-              name:
-                type: string
-              properties:
-                additionalProperties:
-                  properties:
-                    additionalItems:
-                      type: boolean
-                    default: {}
-                    description:
-                      type: string
-                    enum:
-                      type: array
-                    items:
-                      properties:
-                        enum:
-                          type: array
-                        type:
-                          enum:
-                            - 
-                            - array
-                            - boolean
-                            - integer
-                            - number
-                            - object
-                            - string
-                          type: string
-                      type: object
-                    maxItems:
-                      minimum: 0
-                      type: integer
-                    maxLength:
-                      minimum: 0
-                      type: integer
-                    maximum:
-                      type: number
-                    minItems:
-                      allOf:
-                        - default: 0
-                        - minimum: 0
-                          type: integer
-                    minLength:
-                      allOf:
-                        - default: 0
-                        - minimum: 0
-                          type: integer
-                    minimum:
-                      type: number
-                    name:
-                      maxLength: 80
-                      type: string
-                    operators:
-                      items:
-                        type: string
-                      type: array
-                    pattern:
-                      format: regex
-                      type: string
-                    readonly:
-                      type: boolean
-                    required:
-                      items:
-                        type: string
-                      type: array
-                      uniqueItems: true
-                    title:
-                      type: string
-                    type:
-                      enum:
-                        - 
-                        - array
-                        - boolean
-                        - integer
-                        - number
-                        - object
-                        - string
-                      type: string
-                    uniqueItems:
-                      default: false
-                      type: boolean
-                  required:
-                    - title
-                    - type
-                  type: object
-                type: object
-              required:
-                items:
-                  type: string
-                type: array
-                uniqueItems: true
-            type: object
-          type: array
-        owner:
-          description: Owner of the namespace.
-          maxLength: 255
-          type: string
-        properties:
-          additionalProperties:
-            properties:
-              additionalItems:
-                type: boolean
-              default: {}
-              description:
-                type: string
-              enum:
-                type: array
-              items:
-                properties:
-                  enum:
-                    type: array
-                  type:
-                    enum:
-                      - 
-                      - array
-                      - boolean
-                      - integer
-                      - number
-                      - object
-                      - string
-                    type: string
-                type: object
-              maxItems:
-                minimum: 0
-                type: integer
-              maxLength:
-                minimum: 0
-                type: integer
-              maximum:
-                type: number
-              minItems:
-                allOf:
-                  - default: 0
-                  - minimum: 0
-                    type: integer
-              minLength:
-                allOf:
-                  - default: 0
-                  - minimum: 0
-                    type: integer
-              minimum:
-                type: number
-              name:
-                maxLength: 80
-                type: string
-              operators:
-                items:
-                  type: string
-                type: array
-              pattern:
-                format: regex
-                type: string
-              readonly:
-                type: boolean
-              required:
-                items:
-                  type: string
-                type: array
-                uniqueItems: true
-              title:
-                type: string
-              type:
-                enum:
-                  - 
-                  - array
-                  - boolean
-                  - integer
-                  - number
-                  - object
-                  - string
-                type: string
-              uniqueItems:
-                default: false
-                type: boolean
-            required:
-              - title
-              - type
-            type: object
-          type: object
-        protected:
-          description: If true, namespace will not be deletable.
-          type: boolean
-        resource_type_associations:
-          items:
-            properties:
-              name:
-                type: string
-              prefix:
-                type: string
-              properties_target:
-                type: string
-            type: object
-          type: array
         schema:
-          readOnly: true
-          type: string
-        self:
-          readOnly: true
           type: string
         tags:
           items:
+            additionalProperties: false
+            name: tag
             properties:
-              name:
+              created_at:
+                description: Date and time of tag creation
+                format: date-time
+                readOnly: true
                 type: string
-            type: object
+              name:
+                maxLength: 80
+                type: string
+              updated_at:
+                description: Date and time of the last tag modification
+                format: date-time
+                readOnly: true
+                type: string
+            required:
+              - name
           type: array
-        updated_at:
-          description: Date and time of the last namespace modification
-          format: date-time
-          readOnly: true
-          type: string
-        visibility:
-          description: Scope of namespace accessibility.
-          enum:
-            - private
-            - public
-          type: string
-      required:
-        - namespace
-      type: object
-    MetadefsNamespacesTagsIndexRequest:
-      additionalProperties: false
-      properties:
-        created_at:
-          description: Date and time of tag creation
-          format: date-time
-          readOnly: true
-          type: string
-        name:
-          maxLength: 80
-          type: string
-        updated_at:
-          description: Date and time of the last tag modification
-          format: date-time
-          readOnly: true
-          type: string
-      required:
-        - name
       type: object
     MetadefsNamespacesTagsListResponse:
       properties:

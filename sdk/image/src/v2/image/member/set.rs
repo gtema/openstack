@@ -39,13 +39,28 @@ use http::{HeaderMap, HeaderName, HeaderValue};
 
 use openstack_sdk_core::api::rest_endpoint_prelude::*;
 
-use serde_json::Value;
+use serde::Deserialize;
+use serde::Serialize;
 use std::borrow::Cow;
-use std::collections::BTreeMap;
+
+#[derive(Debug, Deserialize, Clone, Serialize)]
+pub enum Status {
+    #[serde(rename = "accepted")]
+    Accepted,
+    #[serde(rename = "pending")]
+    Pending,
+    #[serde(rename = "rejected")]
+    Rejected,
+}
 
 #[derive(Builder, Debug, Clone)]
 #[builder(setter(strip_option))]
 pub struct Request<'a> {
+    /// The status of this image member. Value is one of `pending`, `accepted`,
+    /// `rejected`.
+    #[builder()]
+    pub(crate) status: Status,
+
     /// member_id parameter for /v2/images/{image_id}/members/{member_id} API
     #[builder(default, setter(into))]
     id: Cow<'a, str>,
@@ -56,9 +71,6 @@ pub struct Request<'a> {
 
     #[builder(setter(name = "_headers"), default, private)]
     _headers: Option<HeaderMap>,
-
-    #[builder(setter(name = "_properties"), default, private)]
-    _properties: BTreeMap<Cow<'a, str>, Value>,
 }
 impl<'a> Request<'a> {
     /// Create a builder for the endpoint.
@@ -93,18 +105,6 @@ impl<'a> RequestBuilder<'a> {
             .extend(iter.map(Into::into));
         self
     }
-
-    pub fn properties<I, K, V>(&mut self, iter: I) -> &mut Self
-    where
-        I: Iterator<Item = (K, V)>,
-        K: Into<Cow<'a, str>>,
-        V: Into<Value>,
-    {
-        self._properties
-            .get_or_insert_with(BTreeMap::new)
-            .extend(iter.map(|(k, v)| (k.into(), v.into())));
-        self
-    }
 }
 
 impl RestEndpoint for Request<'_> {
@@ -128,9 +128,7 @@ impl RestEndpoint for Request<'_> {
     fn body(&self) -> Result<Option<(&'static str, Vec<u8>)>, BodyError> {
         let mut params = JsonBodyParams::default();
 
-        for (key, val) in &self._properties {
-            params.push(key.clone(), val.clone());
-        }
+        params.push("status", serde_json::to_value(&self.status)?);
 
         params.into_body()
     }
@@ -158,7 +156,7 @@ impl RestEndpoint for Request<'_> {
 /// any codegen-side simplification -- keeps `required`, `oneOf`/mutex
 /// constraints, `enum`, ranges and descriptions that the generated struct's
 /// `Option<T>` fields alone do not express).
-pub const BODY_SCHEMA: &str = "{\"description\": \"Request of the images/image_id/members/member_id:put operation\", \"type\": \"object\"}";
+pub const BODY_SCHEMA: &str = "{\"additionalProperties\": false, \"properties\": {\"status\": {\"description\": \"The status of this image member. Value is one of `pending`,\\n`accepted`, `rejected`.\", \"enum\": [\"accepted\", \"pending\", \"rejected\"], \"type\": \"string\"}}, \"required\": [\"status\"], \"type\": \"object\"}";
 
 /// (min_version_inclusive, max_version_exclusive, json_pointer)
 pub const STATUS_POINTER: &[(
@@ -191,14 +189,25 @@ mod tests {
     #[test]
     fn test_service_type() {
         assert_eq!(
-            Request::builder().build().unwrap().service_type(),
+            Request::builder()
+                .status(Status::Accepted)
+                .build()
+                .unwrap()
+                .service_type(),
             ServiceType::Image
         );
     }
 
     #[test]
     fn test_response_key() {
-        assert!(Request::builder().build().unwrap().response_key().is_none())
+        assert!(
+            Request::builder()
+                .status(Status::Accepted)
+                .build()
+                .unwrap()
+                .response_key()
+                .is_none()
+        )
     }
 
     #[cfg(feature = "sync")]
@@ -221,6 +230,7 @@ mod tests {
         let endpoint = Request::builder()
             .image_id("image_id")
             .id("id")
+            .status(Status::Accepted)
             .build()
             .unwrap();
         let _: serde_json::Value = endpoint.query(&client).unwrap();
@@ -249,6 +259,7 @@ mod tests {
         let endpoint = Request::builder()
             .image_id("image_id")
             .id("id")
+            .status(Status::Accepted)
             .headers(
                 [(
                     Some(HeaderName::from_static("foo")),

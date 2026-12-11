@@ -27,10 +27,8 @@ use openstack_cli_core::error::OpenStackCliError;
 use openstack_cli_core::output::OutputProcessor;
 use openstack_sdk::AsyncOpenStack;
 
-use openstack_cli_core::common::parse_key_val;
 use openstack_sdk::api::QueryAsync;
 use openstack_sdk::api::image::v2::cache::set;
-use serde_json::Value;
 
 /// Queues image for caching. *(Since Image API v2.14)*
 ///
@@ -47,10 +45,6 @@ pub struct CacheCommand {
     /// Path parameters
     #[command(flatten)]
     path: PathParameters,
-
-    #[arg(long="property", value_name="key=value", value_parser=parse_key_val::<String, Value>)]
-    #[arg(help_heading = "Body parameters")]
-    properties: Option<Vec<(String, Value)>>,
 }
 
 /// Query parameters
@@ -84,11 +78,6 @@ impl CacheCommand {
         let mut ep_builder = set::Request::builder();
 
         ep_builder.image_id(&self.path.image_id);
-
-        // Set body parameters
-        if let Some(properties) = &self.properties {
-            ep_builder.properties(properties.iter().cloned());
-        }
 
         let ep = ep_builder
             .build()
