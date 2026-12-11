@@ -1,0 +1,5700 @@
+openapi: 3.1.0
+info:
+  description: |-
+    Resource Optimization API provided by Watcher service
+  title: OpenStack Resource Optimization API
+  version: '1.7'
+paths:
+  /v1:
+    get:
+      operationId: :get
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RootGetResponse'
+          description: Ok
+      tags:
+        - v1
+  /v1/action_plans:
+    get:
+      description: |-
+        Returns a list of Action Plan resources.
+
+        Normal response codes: 200
+
+        Error codes: 400,401
+      operationId: action_plans:get
+      parameters:
+        - $ref: '#/components/parameters/action_plans_audit_uuid'
+        - $ref: '#/components/parameters/action_plans_limit'
+        - $ref: '#/components/parameters/action_plans_marker'
+        - $ref: '#/components/parameters/action_plans_sort_dir'
+        - $ref: '#/components/parameters/action_plans_sort_key'
+        - $ref: '#/components/parameters/action_plans_strategy'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Action_PlansListResponse'
+          description: Ok
+      summary: List Action Plan
+      tags:
+        - action_plans
+  /v1/action_plans/detail:
+    get:
+      description: |-
+        Returns a list of Action Plan resources with complete details.
+
+        Normal response codes: 200
+
+        Error codes: 400,401
+      operationId: action_plans/detail:get
+      parameters:
+        - $ref: '#/components/parameters/action_plans_detail_audit_uuid'
+        - $ref: '#/components/parameters/action_plans_detail_limit'
+        - $ref: '#/components/parameters/action_plans_detail_marker'
+        - $ref: '#/components/parameters/action_plans_detail_sort_dir'
+        - $ref: '#/components/parameters/action_plans_detail_sort_key'
+        - $ref: '#/components/parameters/action_plans_detail_strategy'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Action_PlansDetailResponse'
+          description: Ok
+      summary: List Action Plan detailed
+      tags:
+        - action_plans
+  /v1/action_plans/{action_plan_uuid}:
+    delete:
+      description: |-
+        Deletes an Action Plan. Action Plan can be deleted only from SUCCEEDED, RECOMMENDED, FAILED, SUPERSEDED, CANCELLED states.
+
+        Normal response codes: 204
+
+        Error codes: 404
+      operationId: action_plans/action_plan_uuid:delete
+      responses:
+        '204':
+          description: Ok
+      summary: Delete Action Plan
+      tags:
+        - action_plans
+    get:
+      description: |-
+        Shows details for an Action Plan.
+
+        Normal response codes: 200
+
+        Error codes: 404
+      operationId: action_plans/action_plan_uuid:get
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Action_PlanShowResponse'
+          description: Ok
+      summary: Show Action Plan
+      tags:
+        - action_plans
+    parameters:
+      - $ref: '#/components/parameters/action_plans_action_plan_uuid'
+    patch:
+      description: |-
+        Cancels a created Action Plan resource.
+
+        Normal response codes: 200
+
+        Error codes: 400,404
+      operationId: action_plans/action_plan_uuid:patch
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Action_PlanPatchRequest'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Action_PlanPatchResponse'
+          description: Ok
+      summary: Cancel Action Plan
+      tags:
+        - action_plans
+  /v1/action_plans/{action_plan_uuid}/start:
+    parameters:
+      - $ref: '#/components/parameters/action_plans_start_action_plan_uuid'
+    post:
+      description: |-
+        Starts a created Action Plan resource.
+
+        Normal response codes: 200
+
+        Error codes: 400,404
+      operationId: action_plans/action_plan_uuid/start:post
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Action_PlansStartResponse'
+          description: Ok
+      summary: Start Action Plan
+      tags:
+        - action_plans
+  /v1/actions:
+    get:
+      description: |-
+        Returns a list of Action resources.
+
+        Normal response codes: 200
+
+        Error codes: 400,401
+      operationId: actions:get
+      parameters:
+        - $ref: '#/components/parameters/actions_action_plan_uuid'
+        - $ref: '#/components/parameters/actions_audit_uuid'
+        - $ref: '#/components/parameters/actions_limit'
+        - $ref: '#/components/parameters/actions_marker'
+        - $ref: '#/components/parameters/actions_sort_dir'
+        - $ref: '#/components/parameters/actions_sort_key'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionsListResponse'
+          description: Ok
+      summary: List Action
+      tags:
+        - actions
+  /v1/actions/detail:
+    get:
+      description: |-
+        Returns a list of Action resources with complete details.
+
+        Normal response codes: 200
+
+        Error codes: 400,401
+      operationId: actions/detail:get
+      parameters:
+        - $ref: '#/components/parameters/actions_detail_action_plan_uuid'
+        - $ref: '#/components/parameters/actions_detail_audit_uuid'
+        - $ref: '#/components/parameters/actions_detail_limit'
+        - $ref: '#/components/parameters/actions_detail_marker'
+        - $ref: '#/components/parameters/actions_detail_sort_dir'
+        - $ref: '#/components/parameters/actions_detail_sort_key'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionsDetailResponse'
+          description: Ok
+      summary: List Action Detailed
+      tags:
+        - actions
+  /v1/actions/{action_uuid}:
+    get:
+      description: |-
+        Shows details for an Action.
+
+        Normal response codes: 200
+
+        Error codes: 404
+      operationId: actions/action_uuid:get
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionShowResponse'
+          description: Ok
+      summary: Show Action
+      tags:
+        - actions
+    parameters:
+      - $ref: '#/components/parameters/actions_action_uuid'
+    patch:
+      description: |-
+        Skips an Action resource by changing its state to SKIPPED.
+
+        Normal response codes: 200
+
+        Error codes: 400,404,403,409
+      operationId: actions/action_uuid:patch
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActionPatchRequest'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionPatchResponse'
+          description: Ok
+      summary: Skip Action
+      tags:
+        - actions
+      x-openstack:
+        min-ver: '1.5'
+  /v1/audit_templates:
+    get:
+      description: |-
+        Returns a list of Audit Template resources.
+
+        Normal response codes: 200
+
+        Error codes: 400,401
+      operationId: audit_templates:get
+      parameters:
+        - $ref: '#/components/parameters/audit_templates_goal'
+        - $ref: '#/components/parameters/audit_templates_limit'
+        - $ref: '#/components/parameters/audit_templates_marker'
+        - $ref: '#/components/parameters/audit_templates_sort_dir'
+        - $ref: '#/components/parameters/audit_templates_sort_key'
+        - $ref: '#/components/parameters/audit_templates_strategy'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Audit_TemplatesListResponse'
+          description: Ok
+      summary: List Audit Template
+      tags:
+        - audit_templates
+    post:
+      description: |-
+        Creates a new Audit Template resource.
+
+        It requires `name` and `goal` attributes to be supplied in the request
+        body.
+
+        Normal response codes: 201
+
+        Error codes: 400,404,409
+      operationId: audit_templates:post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuditTemplatePostType'
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Audit_TemplatesCreateResponse'
+          description: Ok
+      summary: Create Audit Template
+      tags:
+        - audit_templates
+  /v1/audit_templates/detail:
+    get:
+      description: |-
+        Returns a list of Audit Template resources with complete details.
+
+        Normal response codes: 200
+
+        Error codes: 400,401
+      operationId: audit_templates/detail:get
+      parameters:
+        - $ref: '#/components/parameters/audit_templates_detail_goal'
+        - $ref: '#/components/parameters/audit_templates_detail_limit'
+        - $ref: '#/components/parameters/audit_templates_detail_marker'
+        - $ref: '#/components/parameters/audit_templates_detail_sort_dir'
+        - $ref: '#/components/parameters/audit_templates_detail_sort_key'
+        - $ref: '#/components/parameters/audit_templates_detail_strategy'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Audit_TemplatesDetailResponse'
+          description: Ok
+      summary: List Audit Template Detailed
+      tags:
+        - audit_templates
+  /v1/audit_templates/{audit_template}:
+    delete:
+      description: |-
+        Deletes an Audit Template.
+
+        Normal response codes: 204
+
+        Error codes: 404
+      operationId: audit_templates/audit_template:delete
+      responses:
+        '204':
+          description: Ok
+      summary: Delete Audit Template
+      tags:
+        - audit_templates
+    get:
+      description: |-
+        Shows details for an Audit Template.
+
+        Normal response codes: 200
+
+        Error codes: 404
+      operationId: audit_templates/audit_template:get
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Audit_TemplateShowResponse'
+          description: Ok
+      summary: Show Audit Template
+      tags:
+        - audit_templates
+    parameters:
+      - $ref: '#/components/parameters/audit_templates_audit_template'
+    patch:
+      description: |-
+        Updates an Audit Template with the given information.
+
+        When `default_parameters` is set on the template, changing `goal` or
+        `strategy` without also providing an updated `default_parameters` in the
+        same request returns `409 Conflict`. This prevents stale parameter values
+        from silently becoming invalid after a goal or strategy change.
+
+        Normal response codes: 200
+
+        Error codes: 400,404,409
+      operationId: audit_templates/audit_template:patch
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Audit_TemplatePatchRequest'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Audit_TemplatePatchResponse'
+          description: Ok
+      summary: Update Audit Template
+      tags:
+        - audit_templates
+  /v1/audits:
+    get:
+      description: |-
+        Returns a list of Audit resources.
+
+        Normal response codes: 200
+
+        Error codes: 400,401
+      operationId: audits:get
+      parameters:
+        - $ref: '#/components/parameters/audits_goal'
+        - $ref: '#/components/parameters/audits_limit'
+        - $ref: '#/components/parameters/audits_marker'
+        - $ref: '#/components/parameters/audits_sort_dir'
+        - $ref: '#/components/parameters/audits_sort_key'
+        - $ref: '#/components/parameters/audits_strategy'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditsListResponse'
+          description: Ok
+      summary: List Audit
+      tags:
+        - audits
+    post:
+      description: |-
+        Creates a new Audit resource.
+
+        Mandatory attribute to be supplied: `audit_type`.
+
+        `Audit` can be created either based on existed `Audit Template` or by
+        itself. In the first case, there also should be supplied
+        `audit_template_uuid`. If `Audit` is created without `Audit Template`,
+        `goal` should be provided.
+
+        When an Audit is created from an Audit Template that has `default_parameters`
+        configured (API microversion 1.7 and later), those values are used as the
+        strategy parameters for the new Audit. Explicit `parameters` supplied in the
+        create request override the template defaults for the parameters they name.
+        Changes made to the Audit Template’s `default_parameters` after an Audit has
+        been created do not affect that Audit.
+
+        Normal response codes: 201
+
+        Error codes: 400,404
+      operationId: audits:post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuditPostType'
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditsCreateResponse'
+          description: Ok
+      summary: Create Audit
+      tags:
+        - audits
+  /v1/audits/detail:
+    get:
+      description: |-
+        Returns a list of Audit resources with complete details.
+
+        Normal response codes: 200
+
+        Error codes: 400,401
+      operationId: audits/detail:get
+      parameters:
+        - $ref: '#/components/parameters/audits_detail_goal'
+        - $ref: '#/components/parameters/audits_detail_limit'
+        - $ref: '#/components/parameters/audits_detail_marker'
+        - $ref: '#/components/parameters/audits_detail_sort_dir'
+        - $ref: '#/components/parameters/audits_detail_sort_key'
+        - $ref: '#/components/parameters/audits_detail_strategy'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditsDetailResponse'
+          description: Ok
+      summary: List Audit Detailed
+      tags:
+        - audits
+  /v1/audits/{audit}:
+    delete:
+      description: |-
+        Deletes an Audit. Audit can be deleted only from FAILED, SUCCEEDED, CANCELLED,
+        SUSPENDED states.
+
+        Normal response codes: 204
+
+        Error codes: 404
+      operationId: audits/audit:delete
+      responses:
+        '204':
+          description: Ok
+      summary: Delete Audit
+      tags:
+        - audits
+    get:
+      description: |-
+        Shows details for an Audit.
+
+        Normal response codes: 200
+
+        Error codes: 404
+      operationId: audits/audit:get
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditShowResponse'
+          description: Ok
+      summary: Show Audit
+      tags:
+        - audits
+    parameters:
+      - $ref: '#/components/parameters/audits_audit'
+    patch:
+      description: |-
+        Cancels an ONGOING Audit resource.
+
+        Normal response codes: 200
+
+        Error codes: 400,404
+      operationId: audits/audit:patch
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuditPatchRequest'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditPatchResponse'
+          description: Ok
+      summary: Cancel Audit
+      tags:
+        - audits
+  /v1/data_model:
+    get:
+      description: |-
+        Returns the information about Data Model.
+
+        Normal response codes: 200
+
+        Error codes: 400,401,406
+      operationId: data_model:get
+      parameters:
+        - $ref: '#/components/parameters/data_model_audit_uuid'
+        - $ref: '#/components/parameters/data_model_data_model_type'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Data_ModelListResponse'
+          description: Ok
+      summary: List Data Model
+      tags:
+        - data_model
+      x-openstack:
+        min-ver: '1.3'
+  /v1/goals:
+    get:
+      description: |-
+        Returns a list of Goal resources.
+
+        Normal response codes: 200
+
+        Error codes: 400,401
+      operationId: goals:get
+      parameters:
+        - $ref: '#/components/parameters/goals_limit'
+        - $ref: '#/components/parameters/goals_marker'
+        - $ref: '#/components/parameters/goals_sort_dir'
+        - $ref: '#/components/parameters/goals_sort_key'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoalsListResponse'
+          description: Ok
+      summary: List Goal
+      tags:
+        - goals
+  /v1/goals/detail:
+    get:
+      description: |-
+        Returns a list of Goal resources with complete details.
+
+        Normal response codes: 200
+
+        Error codes: 400,401
+      operationId: goals/detail:get
+      parameters:
+        - $ref: '#/components/parameters/goals_detail_limit'
+        - $ref: '#/components/parameters/goals_detail_marker'
+        - $ref: '#/components/parameters/goals_detail_sort_dir'
+        - $ref: '#/components/parameters/goals_detail_sort_key'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoalsDetailResponse'
+          description: Ok
+      summary: List Goal Detailed
+      tags:
+        - goals
+  /v1/goals/{goal}:
+    get:
+      description: |-
+        Shows details for an Goal.
+
+        Normal response codes: 200
+
+        Error codes: 404
+      operationId: goals/goal:get
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoalShowResponse'
+          description: Ok
+      summary: Show Goal
+      tags:
+        - goals
+    parameters:
+      - $ref: '#/components/parameters/goals_goal'
+  /v1/scoring_engines:
+    get:
+      description: |-
+        Returns a list of Scoring Engine resources.
+
+        Normal response codes: 200
+
+        Error codes: 400,401
+      operationId: scoring_engines:get
+      parameters:
+        - $ref: '#/components/parameters/scoring_engines_limit'
+        - $ref: '#/components/parameters/scoring_engines_marker'
+        - $ref: '#/components/parameters/scoring_engines_sort_dir'
+        - $ref: '#/components/parameters/scoring_engines_sort_key'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Scoring_EnginesListResponse'
+          description: Ok
+      summary: List Scoring Engine
+      tags:
+        - scoring_engines
+  /v1/scoring_engines/detail:
+    get:
+      description: |-
+        Returns a list of Scoring Engine resources with complete details.
+
+        Normal response codes: 200
+
+        Error codes: 400,401
+      operationId: scoring_engines/detail:get
+      parameters:
+        - $ref: '#/components/parameters/scoring_engines_detail_limit'
+        - $ref: '#/components/parameters/scoring_engines_detail_marker'
+        - $ref: '#/components/parameters/scoring_engines_detail_sort_dir'
+        - $ref: '#/components/parameters/scoring_engines_detail_sort_key'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Scoring_EnginesDetailResponse'
+          description: Ok
+      summary: List Scoring Engine Detailed
+      tags:
+        - scoring_engines
+  /v1/scoring_engines/{scoring_engine}:
+    get:
+      description: |-
+        Shows details for a Scoring Engine resource.
+
+        Normal response codes: 200
+
+        Error codes: 404
+      operationId: scoring_engines/scoring_engine:get
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Scoring_EngineShowResponse'
+          description: Ok
+      summary: Show Scoring Engine
+      tags:
+        - scoring_engines
+    parameters:
+      - $ref: '#/components/parameters/scoring_engines_scoring_engine'
+  /v1/services:
+    get:
+      description: |-
+        Returns a list of Service resources.
+
+        Normal response codes: 200
+
+        Error codes: 400,401
+      operationId: services:get
+      parameters:
+        - $ref: '#/components/parameters/services_limit'
+        - $ref: '#/components/parameters/services_marker'
+        - $ref: '#/components/parameters/services_sort_dir'
+        - $ref: '#/components/parameters/services_sort_key'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServicesListResponse'
+          description: Ok
+      summary: List Service
+      tags:
+        - services
+  /v1/services/detail:
+    get:
+      description: |-
+        Returns a list of Service resources with complete details.
+
+        Normal response codes: 200
+
+        Error codes: 400,401
+      operationId: services/detail:get
+      parameters:
+        - $ref: '#/components/parameters/services_detail_limit'
+        - $ref: '#/components/parameters/services_detail_marker'
+        - $ref: '#/components/parameters/services_detail_sort_dir'
+        - $ref: '#/components/parameters/services_detail_sort_key'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServicesDetailResponse'
+          description: Ok
+      summary: List Service Detailed
+      tags:
+        - services
+  /v1/services/{service}:
+    get:
+      description: |-
+        Shows details for a Service resource.
+
+        Normal response codes: 200
+
+        Error codes: 404
+      operationId: services/service:get
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceShowResponse'
+          description: Ok
+      summary: Show Service
+      tags:
+        - services
+    parameters:
+      - $ref: '#/components/parameters/services_service'
+  /v1/strategies:
+    get:
+      description: |-
+        Returns a list of Strategy resources.
+
+        Normal response codes: 200
+
+        Error codes: 400,401
+      operationId: strategies:get
+      parameters:
+        - $ref: '#/components/parameters/strategies_goal'
+        - $ref: '#/components/parameters/strategies_limit'
+        - $ref: '#/components/parameters/strategies_marker'
+        - $ref: '#/components/parameters/strategies_sort_dir'
+        - $ref: '#/components/parameters/strategies_sort_key'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StrategiesListResponse'
+          description: Ok
+      summary: List Strategy
+      tags:
+        - strategies
+  /v1/strategies/detail:
+    get:
+      description: |-
+        Returns a list of Strategy resources with complete details.
+
+        Normal response codes: 200
+
+        Error codes: 400,401
+      operationId: strategies/detail:get
+      parameters:
+        - $ref: '#/components/parameters/strategies_detail_goal'
+        - $ref: '#/components/parameters/strategies_detail_limit'
+        - $ref: '#/components/parameters/strategies_detail_marker'
+        - $ref: '#/components/parameters/strategies_detail_sort_dir'
+        - $ref: '#/components/parameters/strategies_detail_sort_key'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StrategiesDetailResponse'
+          description: Ok
+      summary: List Strategy Detailed
+      tags:
+        - strategies
+  /v1/strategies/{strategy}:
+    get:
+      description: |-
+        Shows details for a Strategy resource.
+
+        Normal response codes: 200
+
+        Error codes: 404
+      operationId: strategies/strategy:get
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StrategyShowResponse'
+          description: Ok
+      summary: Show Strategy
+      tags:
+        - strategies
+    parameters:
+      - $ref: '#/components/parameters/strategies_strategy'
+  /v1/strategies/{strategy}/state:
+    get:
+      description: |-
+        Retrieve an information about strategy requirements.
+
+        Normal response codes: 200
+
+        Error codes: 404
+      operationId: strategies/strategy/state:get
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StrategiesStateResponse'
+          description: Ok
+      summary: Show Strategy State
+      tags:
+        - strategies
+    parameters:
+      - $ref: '#/components/parameters/strategies_state_strategy'
+  /v1/webhooks/{audit_ident}:
+    parameters:
+      - $ref: '#/components/parameters/webhooks_audit_ident'
+    post:
+      description: |-
+        Normal response codes: 202
+
+        Error codes: 400,404
+      operationId: webhooks/audit_ident:post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebhookPostRequest'
+      responses:
+        '202':
+          description: Ok
+      summary: Trigger EVENT Audit
+      tags:
+        - webhooks
+      x-openstack:
+        min-ver: '1.4'
+components:
+  parameters:
+    action_plans_action_plan_uuid:
+      description: action_plan_uuid parameter for 
+        /v1/action_plans/{action_plan_uuid} API
+      in: path
+      name: action_plan_uuid
+      required: true
+      schema:
+        type: string
+    action_plans_audit_uuid:
+      description: audit_uuid parameter for /v1/action_plans API
+      in: query
+      name: audit_uuid
+      schema:
+        format: uuid
+        type: string
+    action_plans_detail_audit_uuid:
+      description: audit_uuid parameter for /v1/action_plans/detail API
+      in: query
+      name: audit_uuid
+      schema:
+        format: uuid
+        type: string
+    action_plans_detail_limit:
+      description: limit parameter for /v1/action_plans/detail API
+      in: query
+      name: limit
+      schema:
+        type: integer
+    action_plans_detail_marker:
+      description: marker parameter for /v1/action_plans/detail API
+      in: query
+      name: marker
+      schema:
+        format: uuid
+        type: string
+    action_plans_detail_sort_dir:
+      description: sort_dir parameter for /v1/action_plans/detail API
+      in: query
+      name: sort_dir
+      schema:
+        type: string
+    action_plans_detail_sort_key:
+      description: sort_key parameter for /v1/action_plans/detail API
+      in: query
+      name: sort_key
+      schema:
+        type: string
+    action_plans_detail_strategy:
+      description: strategy parameter for /v1/action_plans/detail API
+      in: query
+      name: strategy
+      schema:
+        type: string
+    action_plans_limit:
+      description: limit parameter for /v1/action_plans API
+      in: query
+      name: limit
+      schema:
+        type: integer
+    action_plans_marker:
+      description: marker parameter for /v1/action_plans API
+      in: query
+      name: marker
+      schema:
+        format: uuid
+        type: string
+    action_plans_sort_dir:
+      description: sort_dir parameter for /v1/action_plans API
+      in: query
+      name: sort_dir
+      schema:
+        type: string
+    action_plans_sort_key:
+      description: sort_key parameter for /v1/action_plans API
+      in: query
+      name: sort_key
+      schema:
+        type: string
+    action_plans_start_action_plan_uuid:
+      description: action_plan_uuid parameter for 
+        /v1/action_plans/{action_plan_uuid}/start API
+      in: path
+      name: action_plan_uuid
+      required: true
+      schema:
+        type: string
+    action_plans_strategy:
+      description: strategy parameter for /v1/action_plans API
+      in: query
+      name: strategy
+      schema:
+        type: string
+    actions_action_plan_uuid:
+      description: action_plan_uuid parameter for /v1/actions API
+      in: query
+      name: action_plan_uuid
+      schema:
+        format: uuid
+        type: string
+    actions_action_uuid:
+      description: action_uuid parameter for /v1/actions/{action_uuid} API
+      in: path
+      name: action_uuid
+      required: true
+      schema:
+        type: string
+    actions_audit_uuid:
+      description: audit_uuid parameter for /v1/actions API
+      in: query
+      name: audit_uuid
+      schema:
+        format: uuid
+        type: string
+    actions_detail_action_plan_uuid:
+      description: action_plan_uuid parameter for /v1/actions/detail API
+      in: query
+      name: action_plan_uuid
+      schema:
+        format: uuid
+        type: string
+    actions_detail_audit_uuid:
+      description: audit_uuid parameter for /v1/actions/detail API
+      in: query
+      name: audit_uuid
+      schema:
+        format: uuid
+        type: string
+    actions_detail_limit:
+      description: limit parameter for /v1/actions/detail API
+      in: query
+      name: limit
+      schema:
+        type: integer
+    actions_detail_marker:
+      description: marker parameter for /v1/actions/detail API
+      in: query
+      name: marker
+      schema:
+        format: uuid
+        type: string
+    actions_detail_sort_dir:
+      description: sort_dir parameter for /v1/actions/detail API
+      in: query
+      name: sort_dir
+      schema:
+        type: string
+    actions_detail_sort_key:
+      description: sort_key parameter for /v1/actions/detail API
+      in: query
+      name: sort_key
+      schema:
+        type: string
+    actions_limit:
+      description: limit parameter for /v1/actions API
+      in: query
+      name: limit
+      schema:
+        type: integer
+    actions_marker:
+      description: marker parameter for /v1/actions API
+      in: query
+      name: marker
+      schema:
+        format: uuid
+        type: string
+    actions_sort_dir:
+      description: sort_dir parameter for /v1/actions API
+      in: query
+      name: sort_dir
+      schema:
+        type: string
+    actions_sort_key:
+      description: sort_key parameter for /v1/actions API
+      in: query
+      name: sort_key
+      schema:
+        type: string
+    audit_templates_audit_template:
+      description: audit_template parameter for 
+        /v1/audit_templates/{audit_template} API
+      in: path
+      name: audit_template
+      required: true
+      schema:
+        type: string
+    audit_templates_detail_goal:
+      description: goal parameter for /v1/audit_templates/detail API
+      in: query
+      name: goal
+      schema:
+        type: string
+    audit_templates_detail_limit:
+      description: limit parameter for /v1/audit_templates/detail API
+      in: query
+      name: limit
+      schema:
+        type: integer
+    audit_templates_detail_marker:
+      description: marker parameter for /v1/audit_templates/detail API
+      in: query
+      name: marker
+      schema:
+        format: uuid
+        type: string
+    audit_templates_detail_sort_dir:
+      description: sort_dir parameter for /v1/audit_templates/detail API
+      in: query
+      name: sort_dir
+      schema:
+        type: string
+    audit_templates_detail_sort_key:
+      description: sort_key parameter for /v1/audit_templates/detail API
+      in: query
+      name: sort_key
+      schema:
+        type: string
+    audit_templates_detail_strategy:
+      description: strategy parameter for /v1/audit_templates/detail API
+      in: query
+      name: strategy
+      schema:
+        type: string
+    audit_templates_goal:
+      description: goal parameter for /v1/audit_templates API
+      in: query
+      name: goal
+      schema:
+        type: string
+    audit_templates_limit:
+      description: limit parameter for /v1/audit_templates API
+      in: query
+      name: limit
+      schema:
+        type: integer
+    audit_templates_marker:
+      description: marker parameter for /v1/audit_templates API
+      in: query
+      name: marker
+      schema:
+        format: uuid
+        type: string
+    audit_templates_sort_dir:
+      description: sort_dir parameter for /v1/audit_templates API
+      in: query
+      name: sort_dir
+      schema:
+        type: string
+    audit_templates_sort_key:
+      description: sort_key parameter for /v1/audit_templates API
+      in: query
+      name: sort_key
+      schema:
+        type: string
+    audit_templates_strategy:
+      description: strategy parameter for /v1/audit_templates API
+      in: query
+      name: strategy
+      schema:
+        type: string
+    audits_audit:
+      description: audit parameter for /v1/audits/{audit} API
+      in: path
+      name: audit
+      required: true
+      schema:
+        type: string
+    audits_detail_goal:
+      description: goal parameter for /v1/audits/detail API
+      in: query
+      name: goal
+      schema:
+        type: string
+    audits_detail_limit:
+      description: limit parameter for /v1/audits/detail API
+      in: query
+      name: limit
+      schema:
+        type: integer
+    audits_detail_marker:
+      description: marker parameter for /v1/audits/detail API
+      in: query
+      name: marker
+      schema:
+        format: uuid
+        type: string
+    audits_detail_sort_dir:
+      description: sort_dir parameter for /v1/audits/detail API
+      in: query
+      name: sort_dir
+      schema:
+        type: string
+    audits_detail_sort_key:
+      description: sort_key parameter for /v1/audits/detail API
+      in: query
+      name: sort_key
+      schema:
+        type: string
+    audits_detail_strategy:
+      description: strategy parameter for /v1/audits/detail API
+      in: query
+      name: strategy
+      schema:
+        type: string
+    audits_goal:
+      description: goal parameter for /v1/audits API
+      in: query
+      name: goal
+      schema:
+        type: string
+    audits_limit:
+      description: limit parameter for /v1/audits API
+      in: query
+      name: limit
+      schema:
+        type: integer
+    audits_marker:
+      description: marker parameter for /v1/audits API
+      in: query
+      name: marker
+      schema:
+        format: uuid
+        type: string
+    audits_sort_dir:
+      description: sort_dir parameter for /v1/audits API
+      in: query
+      name: sort_dir
+      schema:
+        type: string
+    audits_sort_key:
+      description: sort_key parameter for /v1/audits API
+      in: query
+      name: sort_key
+      schema:
+        type: string
+    audits_strategy:
+      description: strategy parameter for /v1/audits API
+      in: query
+      name: strategy
+      schema:
+        type: string
+    data_model_audit_uuid:
+      description: audit_uuid parameter for /v1/data_model API
+      in: query
+      name: audit_uuid
+      schema:
+        format: uuid
+        type: string
+    data_model_data_model_type:
+      description: data_model_type parameter for /v1/data_model API
+      in: query
+      name: data_model_type
+      schema:
+        type: string
+    goals_detail_limit:
+      description: limit parameter for /v1/goals/detail API
+      in: query
+      name: limit
+      schema:
+        type: integer
+    goals_detail_marker:
+      description: marker parameter for /v1/goals/detail API
+      in: query
+      name: marker
+      schema:
+        type: string
+    goals_detail_sort_dir:
+      description: sort_dir parameter for /v1/goals/detail API
+      in: query
+      name: sort_dir
+      schema:
+        type: string
+    goals_detail_sort_key:
+      description: sort_key parameter for /v1/goals/detail API
+      in: query
+      name: sort_key
+      schema:
+        type: string
+    goals_goal:
+      description: goal parameter for /v1/goals/{goal} API
+      in: path
+      name: goal
+      required: true
+      schema:
+        type: string
+    goals_limit:
+      description: limit parameter for /v1/goals API
+      in: query
+      name: limit
+      schema:
+        type: integer
+    goals_marker:
+      description: marker parameter for /v1/goals API
+      in: query
+      name: marker
+      schema:
+        type: string
+    goals_sort_dir:
+      description: sort_dir parameter for /v1/goals API
+      in: query
+      name: sort_dir
+      schema:
+        type: string
+    goals_sort_key:
+      description: sort_key parameter for /v1/goals API
+      in: query
+      name: sort_key
+      schema:
+        type: string
+    scoring_engines_detail_limit:
+      description: limit parameter for /v1/scoring_engines/detail API
+      in: query
+      name: limit
+      schema:
+        type: integer
+    scoring_engines_detail_marker:
+      description: marker parameter for /v1/scoring_engines/detail API
+      in: query
+      name: marker
+      schema:
+        type: string
+    scoring_engines_detail_sort_dir:
+      description: sort_dir parameter for /v1/scoring_engines/detail API
+      in: query
+      name: sort_dir
+      schema:
+        type: string
+    scoring_engines_detail_sort_key:
+      description: sort_key parameter for /v1/scoring_engines/detail API
+      in: query
+      name: sort_key
+      schema:
+        type: string
+    scoring_engines_limit:
+      description: limit parameter for /v1/scoring_engines API
+      in: query
+      name: limit
+      schema:
+        type: integer
+    scoring_engines_marker:
+      description: marker parameter for /v1/scoring_engines API
+      in: query
+      name: marker
+      schema:
+        type: string
+    scoring_engines_scoring_engine:
+      description: scoring_engine parameter for 
+        /v1/scoring_engines/{scoring_engine} API
+      in: path
+      name: scoring_engine
+      required: true
+      schema:
+        type: string
+    scoring_engines_sort_dir:
+      description: sort_dir parameter for /v1/scoring_engines API
+      in: query
+      name: sort_dir
+      schema:
+        type: string
+    scoring_engines_sort_key:
+      description: sort_key parameter for /v1/scoring_engines API
+      in: query
+      name: sort_key
+      schema:
+        type: string
+    services_detail_limit:
+      description: limit parameter for /v1/services/detail API
+      in: query
+      name: limit
+      schema:
+        type: integer
+    services_detail_marker:
+      description: marker parameter for /v1/services/detail API
+      in: query
+      name: marker
+      schema:
+        type: integer
+    services_detail_sort_dir:
+      description: sort_dir parameter for /v1/services/detail API
+      in: query
+      name: sort_dir
+      schema:
+        type: string
+    services_detail_sort_key:
+      description: sort_key parameter for /v1/services/detail API
+      in: query
+      name: sort_key
+      schema:
+        type: string
+    services_limit:
+      description: limit parameter for /v1/services API
+      in: query
+      name: limit
+      schema:
+        type: integer
+    services_marker:
+      description: marker parameter for /v1/services API
+      in: query
+      name: marker
+      schema:
+        type: integer
+    services_service:
+      description: service parameter for /v1/services/{service} API
+      in: path
+      name: service
+      required: true
+      schema:
+        type: string
+    services_sort_dir:
+      description: sort_dir parameter for /v1/services API
+      in: query
+      name: sort_dir
+      schema:
+        type: string
+    services_sort_key:
+      description: sort_key parameter for /v1/services API
+      in: query
+      name: sort_key
+      schema:
+        type: string
+    strategies_detail_goal:
+      description: goal parameter for /v1/strategies/detail API
+      in: query
+      name: goal
+      schema:
+        type: string
+    strategies_detail_limit:
+      description: limit parameter for /v1/strategies/detail API
+      in: query
+      name: limit
+      schema:
+        type: integer
+    strategies_detail_marker:
+      description: marker parameter for /v1/strategies/detail API
+      in: query
+      name: marker
+      schema:
+        type: string
+    strategies_detail_sort_dir:
+      description: sort_dir parameter for /v1/strategies/detail API
+      in: query
+      name: sort_dir
+      schema:
+        type: string
+    strategies_detail_sort_key:
+      description: sort_key parameter for /v1/strategies/detail API
+      in: query
+      name: sort_key
+      schema:
+        type: string
+    strategies_goal:
+      description: goal parameter for /v1/strategies API
+      in: query
+      name: goal
+      schema:
+        type: string
+    strategies_limit:
+      description: limit parameter for /v1/strategies API
+      in: query
+      name: limit
+      schema:
+        type: integer
+    strategies_marker:
+      description: marker parameter for /v1/strategies API
+      in: query
+      name: marker
+      schema:
+        type: string
+    strategies_sort_dir:
+      description: sort_dir parameter for /v1/strategies API
+      in: query
+      name: sort_dir
+      schema:
+        type: string
+    strategies_sort_key:
+      description: sort_key parameter for /v1/strategies API
+      in: query
+      name: sort_key
+      schema:
+        type: string
+    strategies_state_strategy:
+      description: strategy parameter for /v1/strategies/{strategy}/state API
+      in: path
+      name: strategy
+      required: true
+      schema:
+        type: string
+    strategies_strategy:
+      description: strategy parameter for /v1/strategies/{strategy} API
+      in: path
+      name: strategy
+      required: true
+      schema:
+        type: string
+    webhooks_audit_ident:
+      description: audit_ident parameter for /v1/webhooks/{audit_ident} API
+      in: path
+      name: audit_ident
+      required: true
+      schema:
+        type: string
+  schemas:
+    ActionPatchRequest:
+      items:
+        description: |-
+          A complex type that represents a single json-patch operation.
+        properties:
+          op:
+            enum:
+              - add
+              - remove
+              - replace
+            type: string
+          path:
+            type: string
+          value: {}
+        required:
+          - op
+          - path
+        type: object
+      type: array
+    ActionPatchResponse:
+      description: "API representation of a action.\n\nThis class enforces type checking
+        and value constraints, and converts\nbetween the internal object model and
+        the API representation of a action."
+      properties:
+        action_plan_uuid:
+          description: |-
+            The action plan this action belongs to.
+          format: uuid
+          type: string
+        action_type:
+          description: |-
+            Action type based on specific API action. Actions in Watcher are
+            pluggable, to see a list of supported action types visit
+            [Action plugins page](https://docs.openstack.org/watcher/latest/contributor/plugin/plugins.html#actions).
+          type: string
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        deleted_at:
+          format: date-time
+          readOnly: true
+          type: string
+        description:
+          description: |-
+            Action description.
+          type: string
+        input_parameters:
+          additionalProperties: {}
+          description: |-
+            Input parameters which are used by appropriate action type. For example,
+            `migration` action takes into account such parameters as
+            `migration_type`, `destination_node`, `resource_id` and
+            `source_node`. To see a list of supported action types and their input
+            parameters visit [Action plugins page](https://docs.openstack.org/watcher/latest/contributor/plugin/plugins.html#actions).
+          type: object
+        links:
+          description: |-
+            A list of relative links. Includes the self and bookmark links.
+          items:
+            description: |-
+              A link representation.
+            properties:
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              href:
+                type: string
+              rel:
+                type: string
+              type:
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+            type: object
+          readOnly: true
+          type: array
+        parents:
+          description: |-
+            UUIDs of parent actions.
+          items:
+            type: string
+          readOnly: true
+          type: array
+        state:
+          description: |-
+            State of Action.
+          type: string
+        status_message:
+          description: |-
+            Message with additional information about the Action state.
+            This field can be set when transitioning an action to SKIPPED state,
+            or updated for actions that are already in SKIPPED state to provide
+            more detailed explanations, fix typos, or expand on initial reasons.
+
+            **New in version 1.5**
+          type: string
+          x-openstack:
+            min-ver: '1.5'
+        updated_at:
+          format: date-time
+          readOnly: true
+          type: string
+        uuid:
+          description: |-
+            The UUID for the resource.
+          format: uuid
+          readOnly: true
+          type: string
+      required:
+        - action_plan_uuid
+      type: object
+    ActionShowResponse:
+      description: "API representation of a action.\n\nThis class enforces type checking
+        and value constraints, and converts\nbetween the internal object model and
+        the API representation of a action."
+      properties:
+        action_plan_uuid:
+          description: |-
+            The action plan this action belongs to.
+          format: uuid
+          type: string
+        action_type:
+          description: |-
+            Action type based on specific API action. Actions in Watcher are
+            pluggable, to see a list of supported action types visit
+            [Action plugins page](https://docs.openstack.org/watcher/latest/contributor/plugin/plugins.html#actions).
+          type: string
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        deleted_at:
+          format: date-time
+          readOnly: true
+          type: string
+        description:
+          description: |-
+            Action description.
+          type: string
+        input_parameters:
+          additionalProperties: {}
+          description: |-
+            Input parameters which are used by appropriate action type. For example,
+            `migration` action takes into account such parameters as
+            `migration_type`, `destination_node`, `resource_id` and
+            `source_node`. To see a list of supported action types and their input
+            parameters visit [Action plugins page](https://docs.openstack.org/watcher/latest/contributor/plugin/plugins.html#actions).
+          type: object
+        links:
+          description: |-
+            A list of relative links. Includes the self and bookmark links.
+          items:
+            description: |-
+              A link representation.
+            properties:
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              href:
+                type: string
+              rel:
+                type: string
+              type:
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+            type: object
+          readOnly: true
+          type: array
+        parents:
+          description: |-
+            UUIDs of parent actions.
+          items:
+            type: string
+          readOnly: true
+          type: array
+        state:
+          description: |-
+            State of Action.
+          type: string
+        status_message:
+          description: |-
+            Message with additional information about the Action state.
+            This field can be set when transitioning an action to SKIPPED state,
+            or updated for actions that are already in SKIPPED state to provide
+            more detailed explanations, fix typos, or expand on initial reasons.
+
+            **New in version 1.5**
+          type: string
+          x-openstack:
+            min-ver: '1.5'
+        updated_at:
+          format: date-time
+          readOnly: true
+          type: string
+        uuid:
+          description: |-
+            The UUID for the resource.
+          format: uuid
+          readOnly: true
+          type: string
+      required:
+        - action_plan_uuid
+      type: object
+    Action_PlanPatchRequest:
+      items:
+        description: |-
+          A complex type that represents a single json-patch operation.
+        properties:
+          op:
+            enum:
+              - add
+              - remove
+              - replace
+            type: string
+          path:
+            type: string
+          value: {}
+        required:
+          - op
+          - path
+        type: object
+      type: array
+    Action_PlanPatchResponse:
+      description: "API representation of a action plan.\n\nThis class enforces type
+        checking and value constraints, and converts\nbetween the internal object
+        model and the API representation of an\naction plan."
+      properties:
+        audit_uuid:
+          description: |-
+            The UUID of the audit this acton plan belongs to.
+          format: uuid
+          type: string
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        deleted_at:
+          format: date-time
+          readOnly: true
+          type: string
+        efficacy_indicators:
+          description: |-
+            The list of efficacy indicators associated to this action plan.
+          items:
+            $ref: '#/components/schemas/EfficacyIndicator'
+          type: array
+        global_efficacy:
+          description: |-
+            The global efficacy of this action plan.
+          items:
+            $ref: '#/components/schemas/EfficacyIndicator'
+          readOnly: true
+          type: array
+        hostname:
+          description: |-
+            Hostname the actionplan is running on
+          type: string
+        links:
+          description: |-
+            A list of relative links. Includes the self and bookmark links.
+          items:
+            description: |-
+              A link representation.
+            properties:
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              href:
+                type: string
+              rel:
+                type: string
+              type:
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+            type: object
+          readOnly: true
+          type: array
+        state:
+          description: |-
+            State of this action plan. To get more information about states and
+            action plan’s lifecycle, visit [Action Plan State Machine page](https://docs.openstack.org/watcher/latest/architecture.html#action-plan-state-machine).
+          type: string
+        status_message:
+          description: |-
+            Message with additional information about the Action Plan state.
+
+            **New in version 1.5**
+          type: string
+          x-openstack:
+            min-ver: '1.5'
+        strategy_name:
+          description: |-
+            Name of the strategy.
+          type: string
+        strategy_uuid:
+          description: |-
+            Unique UUID for this strategy.
+          type: string
+        updated_at:
+          format: date-time
+          readOnly: true
+          type: string
+        uuid:
+          description: |-
+            The UUID for the resource.
+          format: uuid
+          readOnly: true
+          type: string
+      required:
+        - audit_uuid
+        - efficacy_indicators
+      type: object
+    Action_PlanShowResponse:
+      description: "API representation of a action plan.\n\nThis class enforces type
+        checking and value constraints, and converts\nbetween the internal object
+        model and the API representation of an\naction plan."
+      properties:
+        audit_uuid:
+          description: |-
+            The UUID of the audit this acton plan belongs to.
+          format: uuid
+          type: string
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        deleted_at:
+          format: date-time
+          readOnly: true
+          type: string
+        efficacy_indicators:
+          description: |-
+            The list of efficacy indicators associated to this action plan.
+          items:
+            $ref: '#/components/schemas/EfficacyIndicator'
+          type: array
+        global_efficacy:
+          description: |-
+            The global efficacy of this action plan.
+          items:
+            $ref: '#/components/schemas/EfficacyIndicator'
+          readOnly: true
+          type: array
+        hostname:
+          description: |-
+            Hostname the actionplan is running on
+          type: string
+        links:
+          description: |-
+            A list of relative links. Includes the self and bookmark links.
+          items:
+            description: |-
+              A link representation.
+            properties:
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              href:
+                type: string
+              rel:
+                type: string
+              type:
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+            type: object
+          readOnly: true
+          type: array
+        state:
+          description: |-
+            State of this action plan. To get more information about states and
+            action plan’s lifecycle, visit [Action Plan State Machine page](https://docs.openstack.org/watcher/latest/architecture.html#action-plan-state-machine).
+          type: string
+        status_message:
+          description: |-
+            Message with additional information about the Action Plan state.
+
+            **New in version 1.5**
+          type: string
+          x-openstack:
+            min-ver: '1.5'
+        strategy_name:
+          description: |-
+            Name of the strategy.
+          type: string
+        strategy_uuid:
+          description: |-
+            Unique UUID for this strategy.
+          type: string
+        updated_at:
+          format: date-time
+          readOnly: true
+          type: string
+        uuid:
+          description: |-
+            The UUID for the resource.
+          format: uuid
+          readOnly: true
+          type: string
+      required:
+        - audit_uuid
+        - efficacy_indicators
+      type: object
+    Action_PlansDetailResponse:
+      description: API representation of a collection of action_plans.
+      properties:
+        action_plans:
+          items:
+            description: |-
+              API representation of a action plan.
+
+              This class enforces type checking and value constraints, and converts
+              between the internal object model and the API representation of an
+              action plan.
+            properties:
+              audit_uuid:
+                description: |-
+                  The UUID of the audit this acton plan belongs to.
+                format: uuid
+                type: string
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              efficacy_indicators:
+                description: |-
+                  The list of efficacy indicators associated to this action plan.
+                items:
+                  $ref: '#/components/schemas/EfficacyIndicator'
+                type: array
+              global_efficacy:
+                description: |-
+                  The global efficacy of this action plan.
+                items:
+                  $ref: '#/components/schemas/EfficacyIndicator'
+                readOnly: true
+                type: array
+              hostname:
+                description: |-
+                  Hostname the actionplan is running on
+                type: string
+              links:
+                description: |-
+                  A list of relative links. Includes the self and bookmark links.
+                items:
+                  description: |-
+                    A link representation.
+                  properties:
+                    created_at:
+                      description: |-
+                        The date and time when the resource was created. The date and time
+                        stamp format is [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601)
+                      format: date-time
+                      readOnly: true
+                      type: string
+                    deleted_at:
+                      description: |-
+                        The date and time when the resource was deleted. The date and time
+                        stamp format is [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601)
+                      format: date-time
+                      readOnly: true
+                      type: string
+                    href:
+                      type: string
+                    rel:
+                      type: string
+                    type:
+                      type: string
+                    updated_at:
+                      description: |-
+                        The date and time when the resource was updated. The date and time
+                        stamp format is [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601)
+                      format: date-time
+                      readOnly: true
+                      type: string
+                  type: object
+                readOnly: true
+                type: array
+              state:
+                description: |-
+                  State of this action plan. To get more information about states and
+                  action plan’s lifecycle, visit [Action Plan State Machine page](https://docs.openstack.org/watcher/latest/architecture.html#action-plan-state-machine).
+                type: string
+              status_message:
+                description: |-
+                  Message with additional information about the Action Plan state.
+
+                  **New in version 1.5**
+                type: string
+                x-openstack:
+                  min-ver: '1.5'
+              strategy_name:
+                description: |-
+                  Name of the strategy.
+                type: string
+              strategy_uuid:
+                description: |-
+                  Unique UUID for this strategy.
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+              uuid:
+                description: |-
+                  The UUID for the resource.
+                format: uuid
+                readOnly: true
+                type: string
+            required:
+              - audit_uuid
+              - efficacy_indicators
+            type: object
+          type: array
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        deleted_at:
+          format: date-time
+          readOnly: true
+          type: string
+        next:
+          type: string
+        updated_at:
+          format: date-time
+          readOnly: true
+          type: string
+      type: object
+    Action_PlansListResponse:
+      description: API representation of a collection of action_plans.
+      properties:
+        action_plans:
+          items:
+            description: |-
+              API representation of a action plan.
+
+              This class enforces type checking and value constraints, and converts
+              between the internal object model and the API representation of an
+              action plan.
+            properties:
+              audit_uuid:
+                description: |-
+                  The UUID of the audit this acton plan belongs to.
+                format: uuid
+                type: string
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              efficacy_indicators:
+                description: |-
+                  The list of efficacy indicators associated to this action plan.
+                items:
+                  $ref: '#/components/schemas/EfficacyIndicator'
+                type: array
+              global_efficacy:
+                description: |-
+                  The global efficacy of this action plan.
+                items:
+                  $ref: '#/components/schemas/EfficacyIndicator'
+                readOnly: true
+                type: array
+              hostname:
+                type: string
+              links:
+                description: |-
+                  A list of relative links. Includes the self and bookmark links.
+                items:
+                  description: |-
+                    A link representation.
+                  properties:
+                    created_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                    deleted_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                    href:
+                      type: string
+                    rel:
+                      type: string
+                    type:
+                      type: string
+                    updated_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                  type: object
+                readOnly: true
+                type: array
+              state:
+                description: |-
+                  State of this action plan. To get more information about states and
+                  action plan’s lifecycle, visit [Action Plan State Machine page](https://docs.openstack.org/watcher/latest/architecture.html#action-plan-state-machine).
+                type: string
+              status_message:
+                type: string
+                x-openstack:
+                  min-ver: '1.5'
+              strategy_name:
+                description: |-
+                  Name of the strategy.
+                type: string
+              strategy_uuid:
+                description: |-
+                  Unique UUID for this strategy.
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+              uuid:
+                description: |-
+                  The UUID for the resource.
+                format: uuid
+                readOnly: true
+                type: string
+            required:
+              - audit_uuid
+              - efficacy_indicators
+            type: object
+          type: array
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        deleted_at:
+          format: date-time
+          readOnly: true
+          type: string
+        next:
+          type: string
+        updated_at:
+          format: date-time
+          readOnly: true
+          type: string
+      type: object
+    Action_PlansStartResponse:
+      description: "API representation of a action plan.\n\nThis class enforces type
+        checking and value constraints, and converts\nbetween the internal object
+        model and the API representation of an\naction plan."
+      properties:
+        audit_uuid:
+          description: |-
+            The UUID of the audit this acton plan belongs to.
+          format: uuid
+          type: string
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        deleted_at:
+          format: date-time
+          readOnly: true
+          type: string
+        efficacy_indicators:
+          description: |-
+            The list of efficacy indicators associated to this action plan.
+          items:
+            $ref: '#/components/schemas/EfficacyIndicator'
+          type: array
+        global_efficacy:
+          description: |-
+            The global efficacy of this action plan.
+          items:
+            $ref: '#/components/schemas/EfficacyIndicator'
+          readOnly: true
+          type: array
+        hostname:
+          description: |-
+            Hostname the actionplan is running on
+          type: string
+        links:
+          description: |-
+            A list of relative links. Includes the self and bookmark links.
+          items:
+            description: |-
+              A link representation.
+            properties:
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              href:
+                type: string
+              rel:
+                type: string
+              type:
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+            type: object
+          readOnly: true
+          type: array
+        state:
+          description: |-
+            State of this action plan. To get more information about states and
+            action plan’s lifecycle, visit [Action Plan State Machine page](https://docs.openstack.org/watcher/latest/architecture.html#action-plan-state-machine).
+          type: string
+        status_message:
+          type: string
+        strategy_name:
+          description: |-
+            Name of the strategy.
+          type: string
+        strategy_uuid:
+          description: |-
+            Unique UUID for this strategy.
+          type: string
+        updated_at:
+          format: date-time
+          readOnly: true
+          type: string
+        uuid:
+          description: |-
+            The UUID for the resource.
+          format: uuid
+          readOnly: true
+          type: string
+      required:
+        - audit_uuid
+        - efficacy_indicators
+      type: object
+    ActionsDetailResponse:
+      description: API representation of a collection of actions.
+      properties:
+        actions:
+          items:
+            description: |-
+              API representation of a action.
+
+              This class enforces type checking and value constraints, and converts
+              between the internal object model and the API representation of a action.
+            properties:
+              action_plan_uuid:
+                description: |-
+                  The action plan this action belongs to.
+                format: uuid
+                type: string
+              action_type:
+                description: |-
+                  Action type based on specific API action. Actions in Watcher are
+                  pluggable, to see a list of supported action types visit
+                  [Action plugins page](https://docs.openstack.org/watcher/latest/contributor/plugin/plugins.html#actions).
+                type: string
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              description:
+                description: |-
+                  Action description.
+                type: string
+              input_parameters:
+                additionalProperties: {}
+                description: |-
+                  Input parameters which are used by appropriate action type. For example,
+                  `migration` action takes into account such parameters as
+                  `migration_type`, `destination_node`, `resource_id` and
+                  `source_node`. To see a list of supported action types and their input
+                  parameters visit [Action plugins page](https://docs.openstack.org/watcher/latest/contributor/plugin/plugins.html#actions).
+                type: object
+              links:
+                description: |-
+                  A list of relative links. Includes the self and bookmark links.
+                items:
+                  description: |-
+                    A link representation.
+                  properties:
+                    created_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                    deleted_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                    href:
+                      type: string
+                    rel:
+                      type: string
+                    type:
+                      type: string
+                    updated_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                  type: object
+                readOnly: true
+                type: array
+              parents:
+                description: |-
+                  UUIDs of parent actions.
+                items:
+                  type: string
+                readOnly: true
+                type: array
+              state:
+                description: |-
+                  State of Action.
+                type: string
+              status_message:
+                description: |-
+                  Message with additional information about the Action state.
+                  This field can be set when transitioning an action to SKIPPED state,
+                  or updated for actions that are already in SKIPPED state to provide
+                  more detailed explanations, fix typos, or expand on initial reasons.
+
+                  **New in version 1.5**
+                type: string
+                x-openstack:
+                  min-ver: '1.5'
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+              uuid:
+                description: |-
+                  The UUID for the resource.
+                format: uuid
+                readOnly: true
+                type: string
+            required:
+              - action_plan_uuid
+            type: object
+          type: array
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        deleted_at:
+          format: date-time
+          readOnly: true
+          type: string
+        next:
+          type: string
+        updated_at:
+          format: date-time
+          readOnly: true
+          type: string
+      type: object
+    ActionsListResponse:
+      description: API representation of a collection of actions.
+      properties:
+        actions:
+          items:
+            description: |-
+              API representation of a action.
+
+              This class enforces type checking and value constraints, and converts
+              between the internal object model and the API representation of a action.
+            properties:
+              action_plan_uuid:
+                description: |-
+                  The action plan this action belongs to.
+                format: uuid
+                type: string
+              action_type:
+                description: |-
+                  Action type based on specific API action. Actions in Watcher are
+                  pluggable, to see a list of supported action types visit
+                  [Action plugins page](https://docs.openstack.org/watcher/latest/contributor/plugin/plugins.html#actions).
+                type: string
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              description:
+                type: string
+              input_parameters:
+                additionalProperties: {}
+                type: object
+              links:
+                description: |-
+                  A list of relative links. Includes the self and bookmark links.
+                items:
+                  description: |-
+                    A link representation.
+                  properties:
+                    created_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                    deleted_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                    href:
+                      type: string
+                    rel:
+                      type: string
+                    type:
+                      type: string
+                    updated_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                  type: object
+                readOnly: true
+                type: array
+              parents:
+                description: |-
+                  UUIDs of parent actions.
+                items:
+                  type: string
+                readOnly: true
+                type: array
+              state:
+                description: |-
+                  State of Action.
+                type: string
+              status_message:
+                type: string
+                x-openstack:
+                  min-ver: '1.5'
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+              uuid:
+                description: |-
+                  The UUID for the resource.
+                format: uuid
+                readOnly: true
+                type: string
+            required:
+              - action_plan_uuid
+            type: object
+          type: array
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        deleted_at:
+          format: date-time
+          readOnly: true
+          type: string
+        next:
+          type: string
+        updated_at:
+          format: date-time
+          readOnly: true
+          type: string
+      type: object
+    AuditPatchRequest:
+      items:
+        description: |-
+          A complex type that represents a single json-patch operation.
+        properties:
+          op:
+            enum:
+              - add
+              - remove
+              - replace
+            type: string
+          path:
+            type: string
+          value: {}
+        required:
+          - op
+          - path
+        type: object
+      type: array
+    AuditPatchResponse:
+      description: "API representation of an audit.\n\nThis class enforces type checking
+        and value constraints, and converts\nbetween the internal object model and
+        the API representation of an audit."
+      properties:
+        audit_type:
+          description: |-
+            Type of this audit. Can only be either ONESHOT or CONTINUOUS.
+          type: string
+        auto_trigger:
+          description: |-
+            Auto execute action plan once audit is succeeded.
+          type: boolean
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        deleted_at:
+          format: date-time
+          readOnly: true
+          type: string
+        end_time:
+          description: |-
+            The UTC time after which audit can’t be executed.
+
+            **New in version 1.1**
+          format: date-time
+          type: string
+          x-openstack:
+            min-ver: '1.1'
+        force:
+          description: |-
+            Launch audit even if action plan is ongoing.
+
+            **New in version 1.2**
+          type: boolean
+          x-openstack:
+            min-ver: '1.2'
+        goal_name:
+          description: |-
+            Name of the goal.
+          type: string
+        goal_uuid:
+          description: |-
+            Unique UUID for this goal.
+          type: string
+        hostname:
+          description: |-
+            Hostname the audit is running on
+          type: string
+        interval:
+          description: |-
+            Time interval between audit’s execution.
+            Can be set either in seconds or cron syntax.
+            Should be defined only for CONTINUOUS audits.
+          type: string
+        links:
+          description: |-
+            A list of relative links. Includes the self and bookmark links.
+          items:
+            description: |-
+              A link representation.
+            properties:
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              href:
+                type: string
+              rel:
+                type: string
+              type:
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+            type: object
+          readOnly: true
+          type: array
+        name:
+          description: |-
+            Name of this audit.
+          type: string
+        next_run_time:
+          description: |-
+            The next time audit launch. Defined only for CONTINUOUS audits.
+          format: date-time
+          type: string
+        parameters:
+          additionalProperties: {}
+          description: |-
+            The strategy parameters for this audit. When creating an audit from an
+            Audit Template that has `default_parameters` configured, these values
+            override the template defaults for the parameters they name. Parameters
+            not specified here are taken from the template’s `default_parameters`.
+          type: object
+        scope:
+          $ref: '#/components/schemas/Scope'
+          description: |-
+            Audit Scope.
+        start_time:
+          description: |-
+            The UTC time after which audit can be executed in accordance with interval.
+
+            **New in version 1.1**
+          format: date-time
+          type: string
+          x-openstack:
+            min-ver: '1.1'
+        state:
+          description: |-
+            State of this audit. To get more information about states and
+            audit’s lifecycle, visit [Audit State Machine page](https://docs.openstack.org/watcher/latest/architecture.html#audit-state-machine).
+          type: string
+        status_message:
+          description: |-
+            Message with additional information about the Audit state.
+
+            **New in version 1.5**
+          type: string
+          x-openstack:
+            min-ver: '1.5'
+        strategy_name:
+          description: |-
+            Name of the strategy.
+          type: string
+        strategy_uuid:
+          description: |-
+            Unique UUID for this strategy.
+          type: string
+        updated_at:
+          format: date-time
+          readOnly: true
+          type: string
+        uuid:
+          description: |-
+            The UUID for the resource.
+          format: uuid
+          type: string
+      required:
+        - goal_uuid
+      type: object
+    AuditPostType:
+      description: Base type for complex types
+      properties:
+        audit_template_uuid:
+          description: |-
+            The UUID of the Audit template.
+          format: uuid
+          type: string
+        audit_type:
+          description: |-
+            Type of this audit. Can only be either ONESHOT or CONTINUOUS.
+          type: string
+        auto_trigger:
+          description: |-
+            Auto execute action plan once audit is succeeded.
+          type: boolean
+        end_time:
+          description: |-
+            The local time after which audit can’t be executed.
+            It will be converted to UTC time by Watcher.
+
+            **New in version 1.1**
+          format: date-time
+          type: string
+          x-openstack:
+            min-ver: '1.1'
+        force:
+          description: |-
+            Launch audit even if action plan is ongoing.
+
+            **New in version 1.2**
+          type: boolean
+          x-openstack:
+            min-ver: '1.2'
+        goal:
+          description: |-
+            The UUID or name of the Goal.
+          type: string
+        hostname:
+          readOnly: true
+          type: string
+        interval:
+          description: |-
+            Time interval between audit’s execution.
+            Can be set either in seconds or cron syntax.
+            Should be defined only for CONTINUOUS audits.
+          format: interval_or_cron
+          type: string
+        name:
+          description: |-
+            Name of this audit.
+          type: string
+        parameters:
+          additionalProperties: {}
+          description: |-
+            The strategy parameters for this audit. When creating an audit from an
+            Audit Template that has `default_parameters` configured, these values
+            override the template defaults for the parameters they name. Parameters
+            not specified here are taken from the template’s `default_parameters`.
+          type: object
+        scope:
+          $ref: '#/components/schemas/Scope'
+          readOnly: true
+        start_time:
+          description: |-
+            The local time after which audit can be executed in accordance
+            with interval. It will be converted to UTC time by Watcher.
+
+            **New in version 1.1**
+          format: date-time
+          type: string
+          x-openstack:
+            min-ver: '1.1'
+        state:
+          readOnly: true
+          type: string
+        strategy:
+          description: |-
+            The UUID or name of the Strategy.
+          type: string
+      required:
+        - audit_type
+      type: object
+    AuditShowResponse:
+      description: "API representation of an audit.\n\nThis class enforces type checking
+        and value constraints, and converts\nbetween the internal object model and
+        the API representation of an audit."
+      properties:
+        audit_type:
+          description: |-
+            Type of this audit. Can only be either ONESHOT or CONTINUOUS.
+          type: string
+        auto_trigger:
+          description: |-
+            Auto execute action plan once audit is succeeded.
+          type: boolean
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        deleted_at:
+          format: date-time
+          readOnly: true
+          type: string
+        end_time:
+          description: |-
+            The UTC time after which audit can’t be executed.
+
+            **New in version 1.1**
+          format: date-time
+          type: string
+          x-openstack:
+            min-ver: '1.1'
+        force:
+          description: |-
+            Launch audit even if action plan is ongoing.
+
+            **New in version 1.2**
+          type: boolean
+          x-openstack:
+            min-ver: '1.2'
+        goal_name:
+          description: |-
+            Name of the goal.
+          type: string
+        goal_uuid:
+          description: |-
+            Unique UUID for this goal.
+          type: string
+        hostname:
+          description: |-
+            Hostname the audit is running on
+          type: string
+        interval:
+          description: |-
+            Time interval between audit’s execution.
+            Can be set either in seconds or cron syntax.
+            Should be defined only for CONTINUOUS audits.
+          type: string
+        links:
+          description: |-
+            A list of relative links. Includes the self and bookmark links.
+          items:
+            description: |-
+              A link representation.
+            properties:
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              href:
+                type: string
+              rel:
+                type: string
+              type:
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+            type: object
+          readOnly: true
+          type: array
+        name:
+          description: |-
+            Name of this audit.
+          type: string
+        next_run_time:
+          description: |-
+            The next time audit launch. Defined only for CONTINUOUS audits.
+          format: date-time
+          type: string
+        parameters:
+          additionalProperties: {}
+          description: |-
+            The strategy parameters for this audit. When creating an audit from an
+            Audit Template that has `default_parameters` configured, these values
+            override the template defaults for the parameters they name. Parameters
+            not specified here are taken from the template’s `default_parameters`.
+          type: object
+        scope:
+          $ref: '#/components/schemas/Scope'
+          description: |-
+            Audit Scope.
+        start_time:
+          description: |-
+            The UTC time after which audit can be executed in accordance with interval.
+
+            **New in version 1.1**
+          format: date-time
+          type: string
+          x-openstack:
+            min-ver: '1.1'
+        state:
+          description: |-
+            State of this audit. To get more information about states and
+            audit’s lifecycle, visit [Audit State Machine page](https://docs.openstack.org/watcher/latest/architecture.html#audit-state-machine).
+          type: string
+        status_message:
+          description: |-
+            Message with additional information about the Audit state.
+
+            **New in version 1.5**
+          type: string
+          x-openstack:
+            min-ver: '1.5'
+        strategy_name:
+          description: |-
+            Name of the strategy.
+          type: string
+        strategy_uuid:
+          description: |-
+            Unique UUID for this strategy.
+          type: string
+        updated_at:
+          format: date-time
+          readOnly: true
+          type: string
+        uuid:
+          description: |-
+            The UUID for the resource.
+          format: uuid
+          type: string
+      required:
+        - goal_uuid
+      type: object
+    AuditTemplatePostType:
+      description: Base type for complex types
+      properties:
+        default_parameters:
+          additionalProperties: {}
+          description: |-
+            Default strategy parameter values for audits created from this template.
+            When set, audits inherit these values unless overridden at creation time.
+            Requires a strategy to be specified on the template.
+
+            **New in version 1.7**
+          type: object
+          x-openstack:
+            min-ver: '1.7'
+        description:
+          description: |-
+            Short description of the Audit Template.
+          type: string
+        goal:
+          description: |-
+            The UUID or name of the Goal.
+          type: string
+        name:
+          description: |-
+            The name of the Audit template.
+          type: string
+        scope:
+          $ref: '#/components/schemas/Scope'
+          description: |-
+            Audit Scope.
+        strategy:
+          description: |-
+            The UUID or name of the Strategy.
+          type: string
+      required:
+        - goal
+        - name
+      type: object
+    Audit_TemplatePatchRequest:
+      items:
+        description: |-
+          A complex type that represents a single json-patch operation.
+        properties:
+          op:
+            enum:
+              - add
+              - remove
+              - replace
+            type: string
+          path:
+            type: string
+          value: {}
+        required:
+          - op
+          - path
+        type: object
+      type: array
+    Audit_TemplatePatchResponse:
+      description: "API representation of a audit template.\n\nThis class enforces
+        type checking and value constraints, and converts\nbetween the internal object
+        model and the API representation of an\naudit template."
+      properties:
+        audits:
+          items:
+            description: |-
+              A link representation.
+            properties:
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              href:
+                type: string
+              rel:
+                type: string
+              type:
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+            type: object
+          readOnly: true
+          type: array
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        default_parameters:
+          additionalProperties: {}
+          description: |-
+            Default strategy parameter values for audits created from this template.
+            When set, audits inherit these values unless overridden at creation time.
+            Requires a strategy to be specified on the template.
+
+            **New in version 1.7**
+          type: object
+          x-openstack:
+            min-ver: '1.7'
+        deleted_at:
+          format: date-time
+          readOnly: true
+          type: string
+        description:
+          description: |-
+            Short description of the Audit Template.
+          type: string
+        goal_name:
+          description: |-
+            Name of the goal.
+          type: string
+        goal_uuid:
+          description: |-
+            Unique UUID for this goal.
+          type: string
+        links:
+          description: |-
+            A list of relative links. Includes the self and bookmark links.
+          items:
+            description: |-
+              A link representation.
+            properties:
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              href:
+                type: string
+              rel:
+                type: string
+              type:
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+            type: object
+          readOnly: true
+          type: array
+        name:
+          description: |-
+            The name of the Audit template.
+          type: string
+        scope:
+          $ref: '#/components/schemas/Scope'
+          description: |-
+            Audit Scope.
+        strategy_name:
+          description: |-
+            Name of the strategy.
+          type: string
+        strategy_uuid:
+          description: |-
+            Unique UUID for this strategy.
+          type: string
+        updated_at:
+          format: date-time
+          readOnly: true
+          type: string
+        uuid:
+          description: |-
+            The UUID for the resource.
+          format: uuid
+          readOnly: true
+          type: string
+      required:
+        - goal_uuid
+      type: object
+    Audit_TemplateShowResponse:
+      description: "API representation of a audit template.\n\nThis class enforces
+        type checking and value constraints, and converts\nbetween the internal object
+        model and the API representation of an\naudit template."
+      properties:
+        audits:
+          items:
+            description: |-
+              A link representation.
+            properties:
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              href:
+                type: string
+              rel:
+                type: string
+              type:
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+            type: object
+          readOnly: true
+          type: array
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        default_parameters:
+          additionalProperties: {}
+          description: |-
+            Default strategy parameter values for audits created from this template.
+            When set, audits inherit these values unless overridden at creation time.
+            Requires a strategy to be specified on the template.
+
+            **New in version 1.7**
+          type: object
+          x-openstack:
+            min-ver: '1.7'
+        deleted_at:
+          format: date-time
+          readOnly: true
+          type: string
+        description:
+          description: |-
+            Short description of the Audit Template.
+          type: string
+        goal_name:
+          description: |-
+            Name of the goal.
+          type: string
+        goal_uuid:
+          description: |-
+            Unique UUID for this goal.
+          type: string
+        links:
+          description: |-
+            A list of relative links. Includes the self and bookmark links.
+          items:
+            description: |-
+              A link representation.
+            properties:
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              href:
+                type: string
+              rel:
+                type: string
+              type:
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+            type: object
+          readOnly: true
+          type: array
+        name:
+          description: |-
+            The name of the Audit template.
+          type: string
+        scope:
+          $ref: '#/components/schemas/Scope'
+          description: |-
+            Audit Scope.
+        strategy_name:
+          description: |-
+            Name of the strategy.
+          type: string
+        strategy_uuid:
+          description: |-
+            Unique UUID for this strategy.
+          type: string
+        updated_at:
+          format: date-time
+          readOnly: true
+          type: string
+        uuid:
+          description: |-
+            The UUID for the resource.
+          format: uuid
+          readOnly: true
+          type: string
+      required:
+        - goal_uuid
+      type: object
+    Audit_TemplatesCreateResponse:
+      description: "API representation of a audit template.\n\nThis class enforces
+        type checking and value constraints, and converts\nbetween the internal object
+        model and the API representation of an\naudit template."
+      properties:
+        audits:
+          items:
+            description: |-
+              A link representation.
+            properties:
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              href:
+                type: string
+              rel:
+                type: string
+              type:
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+            type: object
+          readOnly: true
+          type: array
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        default_parameters:
+          additionalProperties: {}
+          description: |-
+            Default strategy parameter values for audits created from this template.
+            When set, audits inherit these values unless overridden at creation time.
+            Requires a strategy to be specified on the template.
+
+            **New in version 1.7**
+          type: object
+          x-openstack:
+            min-ver: '1.7'
+        deleted_at:
+          format: date-time
+          readOnly: true
+          type: string
+        description:
+          description: |-
+            Short description of the Audit Template.
+          type: string
+        goal_name:
+          description: |-
+            Name of the goal.
+          type: string
+        goal_uuid:
+          description: |-
+            Unique UUID for this goal.
+          type: string
+        links:
+          description: |-
+            A list of relative links. Includes the self and bookmark links.
+          items:
+            description: |-
+              A link representation.
+            properties:
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              href:
+                type: string
+              rel:
+                type: string
+              type:
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+            type: object
+          readOnly: true
+          type: array
+        name:
+          description: |-
+            The name of the Audit template.
+          type: string
+        scope:
+          $ref: '#/components/schemas/Scope'
+          description: |-
+            Audit Scope.
+        strategy_name:
+          description: |-
+            Name of the strategy.
+          type: string
+        strategy_uuid:
+          description: |-
+            Unique UUID for this strategy.
+          type: string
+        updated_at:
+          format: date-time
+          readOnly: true
+          type: string
+        uuid:
+          description: |-
+            The UUID for the resource.
+          format: uuid
+          readOnly: true
+          type: string
+      required:
+        - goal_uuid
+      type: object
+    Audit_TemplatesDetailResponse:
+      description: API representation of a collection of audit templates.
+      properties:
+        audit_templates:
+          items:
+            description: |-
+              API representation of a audit template.
+
+              This class enforces type checking and value constraints, and converts
+              between the internal object model and the API representation of an
+              audit template.
+            properties:
+              audits:
+                items:
+                  description: |-
+                    A link representation.
+                  properties:
+                    created_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                    deleted_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                    href:
+                      type: string
+                    rel:
+                      type: string
+                    type:
+                      type: string
+                    updated_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                  type: object
+                readOnly: true
+                type: array
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              default_parameters:
+                additionalProperties: {}
+                description: |-
+                  Default strategy parameter values for audits created from this template.
+                  When set, audits inherit these values unless overridden at creation time.
+                  Requires a strategy to be specified on the template.
+
+                  **New in version 1.7**
+                type: object
+                x-openstack:
+                  min-ver: '1.7'
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              description:
+                description: |-
+                  Short description of the Audit Template.
+                type: string
+              goal_name:
+                description: |-
+                  Name of the goal.
+                type: string
+              goal_uuid:
+                description: |-
+                  Unique UUID for this goal.
+                type: string
+              links:
+                description: |-
+                  A list of relative links. Includes the self and bookmark links.
+                items:
+                  description: |-
+                    A link representation.
+                  properties:
+                    created_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                    deleted_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                    href:
+                      type: string
+                    rel:
+                      type: string
+                    type:
+                      type: string
+                    updated_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                  type: object
+                readOnly: true
+                type: array
+              name:
+                description: |-
+                  The name of the Audit template.
+                type: string
+              scope:
+                $ref: '#/components/schemas/Scope'
+                description: |-
+                  Audit Scope.
+              strategy_name:
+                description: |-
+                  Name of the strategy.
+                type: string
+              strategy_uuid:
+                description: |-
+                  Unique UUID for this strategy.
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+              uuid:
+                description: |-
+                  The UUID for the resource.
+                format: uuid
+                readOnly: true
+                type: string
+            required:
+              - goal_uuid
+            type: object
+          type: array
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        deleted_at:
+          format: date-time
+          readOnly: true
+          type: string
+        next:
+          type: string
+        updated_at:
+          format: date-time
+          readOnly: true
+          type: string
+      type: object
+    Audit_TemplatesListResponse:
+      description: API representation of a collection of audit templates.
+      properties:
+        audit_templates:
+          items:
+            description: |-
+              API representation of a audit template.
+
+              This class enforces type checking and value constraints, and converts
+              between the internal object model and the API representation of an
+              audit template.
+            properties:
+              audits:
+                items:
+                  description: |-
+                    A link representation.
+                  properties:
+                    created_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                    deleted_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                    href:
+                      type: string
+                    rel:
+                      type: string
+                    type:
+                      type: string
+                    updated_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                  type: object
+                readOnly: true
+                type: array
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              default_parameters:
+                additionalProperties: {}
+                type: object
+                x-openstack:
+                  min-ver: '1.7'
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              description:
+                type: string
+              goal_name:
+                description: |-
+                  Name of the goal.
+                type: string
+              goal_uuid:
+                description: |-
+                  Unique UUID for this goal.
+                type: string
+              links:
+                description: |-
+                  A list of relative links. Includes the self and bookmark links.
+                items:
+                  description: |-
+                    A link representation.
+                  properties:
+                    created_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                    deleted_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                    href:
+                      type: string
+                    rel:
+                      type: string
+                    type:
+                      type: string
+                    updated_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                  type: object
+                readOnly: true
+                type: array
+              name:
+                description: |-
+                  The name of the Audit template.
+                type: string
+              scope:
+                $ref: '#/components/schemas/Scope'
+                description: |-
+                  Audit Scope.
+              strategy_name:
+                description: |-
+                  Name of the strategy.
+                type: string
+              strategy_uuid:
+                description: |-
+                  Unique UUID for this strategy.
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+              uuid:
+                description: |-
+                  The UUID for the resource.
+                format: uuid
+                readOnly: true
+                type: string
+            required:
+              - goal_uuid
+            type: object
+          type: array
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        deleted_at:
+          format: date-time
+          readOnly: true
+          type: string
+        next:
+          type: string
+        updated_at:
+          format: date-time
+          readOnly: true
+          type: string
+      type: object
+    AuditsCreateResponse:
+      description: "API representation of an audit.\n\nThis class enforces type checking
+        and value constraints, and converts\nbetween the internal object model and
+        the API representation of an audit."
+      properties:
+        audit_type:
+          description: |-
+            Type of this audit. Can only be either ONESHOT or CONTINUOUS.
+          type: string
+        auto_trigger:
+          description: |-
+            Auto execute action plan once audit is succeeded.
+          type: boolean
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        deleted_at:
+          format: date-time
+          readOnly: true
+          type: string
+        end_time:
+          description: |-
+            The UTC time after which audit can’t be executed.
+
+            **New in version 1.1**
+          format: date-time
+          type: string
+          x-openstack:
+            min-ver: '1.1'
+        force:
+          description: |-
+            Launch audit even if action plan is ongoing.
+
+            **New in version 1.2**
+          type: boolean
+          x-openstack:
+            min-ver: '1.2'
+        goal_name:
+          description: |-
+            Name of the goal.
+          type: string
+        goal_uuid:
+          description: |-
+            Unique UUID for this goal.
+          type: string
+        hostname:
+          description: |-
+            Hostname the audit is running on
+          type: string
+        interval:
+          description: |-
+            Time interval between audit’s execution.
+            Can be set either in seconds or cron syntax.
+            Should be defined only for CONTINUOUS audits.
+          type: string
+        links:
+          description: |-
+            A list of relative links. Includes the self and bookmark links.
+          items:
+            description: |-
+              A link representation.
+            properties:
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              href:
+                type: string
+              rel:
+                type: string
+              type:
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+            type: object
+          readOnly: true
+          type: array
+        name:
+          description: |-
+            Name of this audit.
+          type: string
+        next_run_time:
+          description: |-
+            The next time audit launch. Defined only for CONTINUOUS audits.
+          format: date-time
+          type: string
+        parameters:
+          additionalProperties: {}
+          description: |-
+            The strategy parameters for this audit. When creating an audit from an
+            Audit Template that has `default_parameters` configured, these values
+            override the template defaults for the parameters they name. Parameters
+            not specified here are taken from the template’s `default_parameters`.
+          type: object
+        scope:
+          $ref: '#/components/schemas/Scope'
+          description: |-
+            Audit Scope.
+        start_time:
+          description: |-
+            The UTC time after which audit can be executed in accordance with interval.
+
+            **New in version 1.1**
+          format: date-time
+          type: string
+          x-openstack:
+            min-ver: '1.1'
+        state:
+          description: |-
+            State of this audit. To get more information about states and
+            audit’s lifecycle, visit [Audit State Machine page](https://docs.openstack.org/watcher/latest/architecture.html#audit-state-machine).
+          type: string
+        status_message:
+          description: |-
+            Message with additional information about the Audit state.
+
+            **New in version 1.5**
+          type: string
+          x-openstack:
+            min-ver: '1.5'
+        strategy_name:
+          description: |-
+            Name of the strategy.
+          type: string
+        strategy_uuid:
+          description: |-
+            Unique UUID for this strategy.
+          type: string
+        updated_at:
+          format: date-time
+          readOnly: true
+          type: string
+        uuid:
+          description: |-
+            The UUID for the resource.
+          format: uuid
+          type: string
+      required:
+        - goal_uuid
+      type: object
+    AuditsDetailResponse:
+      description: API representation of a collection of audits.
+      properties:
+        audits:
+          items:
+            description: |-
+              API representation of an audit.
+
+              This class enforces type checking and value constraints, and converts
+              between the internal object model and the API representation of an audit.
+            properties:
+              audit_type:
+                description: |-
+                  Type of this audit. Can only be either ONESHOT or CONTINUOUS.
+                type: string
+              auto_trigger:
+                description: |-
+                  Auto execute action plan once audit is succeeded.
+                type: boolean
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              end_time:
+                description: |-
+                  The UTC time after which audit can’t be executed.
+
+                  **New in version 1.1**
+                format: date-time
+                type: string
+                x-openstack:
+                  min-ver: '1.1'
+              force:
+                description: |-
+                  Launch audit even if action plan is ongoing.
+
+                  **New in version 1.2**
+                type: boolean
+                x-openstack:
+                  min-ver: '1.2'
+              goal_name:
+                description: |-
+                  Name of the goal.
+                type: string
+              goal_uuid:
+                description: |-
+                  Unique UUID for this goal.
+                type: string
+              hostname:
+                description: |-
+                  Hostname the audit is running on
+                type: string
+              interval:
+                description: |-
+                  Time interval between audit’s execution.
+                  Can be set either in seconds or cron syntax.
+                  Should be defined only for CONTINUOUS audits.
+                type: string
+              links:
+                description: |-
+                  A list of relative links. Includes the self and bookmark links.
+                items:
+                  description: |-
+                    A link representation.
+                  properties:
+                    created_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                    deleted_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                    href:
+                      type: string
+                    rel:
+                      type: string
+                    type:
+                      type: string
+                    updated_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                  type: object
+                readOnly: true
+                type: array
+              name:
+                description: |-
+                  Name of this audit.
+                type: string
+              next_run_time:
+                description: |-
+                  The next time audit launch. Defined only for CONTINUOUS audits.
+                format: date-time
+                type: string
+              parameters:
+                additionalProperties: {}
+                description: |-
+                  The strategy parameters for this audit. When creating an audit from an
+                  Audit Template that has `default_parameters` configured, these values
+                  override the template defaults for the parameters they name. Parameters
+                  not specified here are taken from the template’s `default_parameters`.
+                type: object
+              scope:
+                $ref: '#/components/schemas/Scope'
+                description: |-
+                  Audit Scope.
+              start_time:
+                description: |-
+                  The UTC time after which audit can be executed in accordance with interval.
+
+                  **New in version 1.1**
+                format: date-time
+                type: string
+                x-openstack:
+                  min-ver: '1.1'
+              state:
+                description: |-
+                  State of this audit. To get more information about states and
+                  audit’s lifecycle, visit [Audit State Machine page](https://docs.openstack.org/watcher/latest/architecture.html#audit-state-machine).
+                type: string
+              status_message:
+                description: |-
+                  Message with additional information about the Audit state.
+
+                  **New in version 1.5**
+                type: string
+                x-openstack:
+                  min-ver: '1.5'
+              strategy_name:
+                description: |-
+                  Name of the strategy.
+                type: string
+              strategy_uuid:
+                description: |-
+                  Unique UUID for this strategy.
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+              uuid:
+                description: |-
+                  The UUID for the resource.
+                format: uuid
+                type: string
+            required:
+              - goal_uuid
+            type: object
+          type: array
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        deleted_at:
+          format: date-time
+          readOnly: true
+          type: string
+        next:
+          type: string
+        updated_at:
+          format: date-time
+          readOnly: true
+          type: string
+      type: object
+    AuditsListResponse:
+      description: API representation of a collection of audits.
+      properties:
+        audits:
+          items:
+            description: |-
+              API representation of an audit.
+
+              This class enforces type checking and value constraints, and converts
+              between the internal object model and the API representation of an audit.
+            properties:
+              audit_type:
+                description: |-
+                  Type of this audit. Can only be either ONESHOT or CONTINUOUS.
+                type: string
+              auto_trigger:
+                description: |-
+                  Auto execute action plan once audit is succeeded.
+                type: boolean
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              end_time:
+                format: date-time
+                type: string
+                x-openstack:
+                  min-ver: '1.1'
+              force:
+                type: boolean
+                x-openstack:
+                  min-ver: '1.2'
+              goal_name:
+                description: |-
+                  Name of the goal.
+                type: string
+              goal_uuid:
+                description: |-
+                  Unique UUID for this goal.
+                type: string
+              hostname:
+                type: string
+              interval:
+                description: |-
+                  Time interval between audit’s execution.
+                  Can be set either in seconds or cron syntax.
+                  Should be defined only for CONTINUOUS audits.
+                type: string
+              links:
+                description: |-
+                  A list of relative links. Includes the self and bookmark links.
+                items:
+                  description: |-
+                    A link representation.
+                  properties:
+                    created_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                    deleted_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                    href:
+                      type: string
+                    rel:
+                      type: string
+                    type:
+                      type: string
+                    updated_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                  type: object
+                readOnly: true
+                type: array
+              name:
+                description: |-
+                  Name of this audit.
+                type: string
+              next_run_time:
+                description: |-
+                  The next time audit launch. Defined only for CONTINUOUS audits.
+                format: date-time
+                type: string
+              parameters:
+                additionalProperties: {}
+                type: object
+              scope:
+                $ref: '#/components/schemas/Scope'
+                description: |-
+                  Audit Scope.
+              start_time:
+                format: date-time
+                type: string
+                x-openstack:
+                  min-ver: '1.1'
+              state:
+                description: |-
+                  State of this audit. To get more information about states and
+                  audit’s lifecycle, visit [Audit State Machine page](https://docs.openstack.org/watcher/latest/architecture.html#audit-state-machine).
+                type: string
+              status_message:
+                type: string
+                x-openstack:
+                  min-ver: '1.5'
+              strategy_name:
+                description: |-
+                  Name of the strategy.
+                type: string
+              strategy_uuid:
+                description: |-
+                  Unique UUID for this strategy.
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+              uuid:
+                description: |-
+                  The UUID for the resource.
+                format: uuid
+                type: string
+            required:
+              - goal_uuid
+            type: object
+          type: array
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        deleted_at:
+          format: date-time
+          readOnly: true
+          type: string
+        next:
+          type: string
+        updated_at:
+          format: date-time
+          readOnly: true
+          type: string
+      type: object
+    Data_ModelListResponse:
+      properties:
+        context:
+          items:
+            properties:
+              node_disabled_reason:
+                description: |-
+                  The Disabled Reason of the node.
+                type:
+                  - 'null'
+                  - string
+              node_disk:
+                description: |-
+                  The Disk of the node(in GiB).
+                type: integer
+              node_disk_gb_reserved:
+                description: |-
+                  The Disk Reserved of the node (in GiB).
+                type: integer
+              node_disk_ratio:
+                description: |-
+                  The Disk Ratio of the node.
+                type: number
+              node_hostname:
+                description: |-
+                  The Host Name of the node.
+                type: string
+              node_memory:
+                description: |-
+                  The Memory of the node(in MiB).
+                type: integer
+              node_memory_mb_reserved:
+                description: |-
+                  The Memory Reserved of the node(in MiB).
+                type: integer
+              node_memory_ratio:
+                description: |-
+                  The Memory Ratio of the node.
+                type: number
+              node_state:
+                description: |-
+                  The State of the node. The value is up or down.
+                type: string
+              node_status:
+                description: |-
+                  The Status of the node.
+                type: string
+              node_uuid:
+                description: |-
+                  The Unique UUID of the node.
+                type: string
+              node_vcpu_ratio:
+                description: |-
+                  The Vcpu ratio of the node.
+                type: number
+              node_vcpu_reserved:
+                description: |-
+                  The Vcpu Reserved of the node.
+                type: integer
+              node_vcpus:
+                description: |-
+                  The Vcpu of the node.
+                type: integer
+              server_disk:
+                description: |-
+                  The Disk of the server.
+                type: integer
+              server_flavor_extra_specs:
+                additionalProperties: {}
+                description: |-
+                  The flavor extra specs of the server.
+
+                  **New in version 1.6**
+                type: object
+                x-openstack:
+                  min-ver: '1.6'
+              server_locked:
+                description: |-
+                  Whether the server is locked.
+                type: boolean
+              server_memory:
+                description: |-
+                  The Memory of server.
+                type: integer
+              server_metadata:
+                additionalProperties: {}
+                description: |-
+                  The metadata associated with the server.
+                type: object
+              server_name:
+                description: |-
+                  The Name of the server.
+                type: string
+              server_pinned_az:
+                description: |-
+                  The pinned availability zone of the server.
+
+                  **New in version 1.6**
+                type:
+                  - 'null'
+                  - string
+                x-openstack:
+                  min-ver: '1.6'
+              server_project_id:
+                description: |-
+                  The project ID of the server.
+                type: string
+              server_state:
+                description: |-
+                  The State of the server.
+                type: string
+              server_uuid:
+                description: |-
+                  The Unique UUID of the server.
+                type: string
+              server_vcpus:
+                description: |-
+                  The Vcpu of the server.
+                type: integer
+              server_watcher_exclude:
+                description: |-
+                  Whether the server is excluded from the scope.
+                type: boolean
+            type: object
+          type: array
+      type: object
+    EfficacyIndicator:
+      description: Efficacy indicator of the action plan
+      properties:
+        description:
+          type:
+            - 'null'
+            - string
+        name:
+          type: string
+        unit:
+          type:
+            - 'null'
+            - string
+        value:
+          type: number
+      type: object
+    GoalShowResponse:
+      description: "API representation of a goal.\n\nThis class enforces type checking
+        and value constraints, and converts\nbetween the internal object model and
+        the API representation of a goal."
+      properties:
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        deleted_at:
+          format: date-time
+          readOnly: true
+          type: string
+        display_name:
+          description: |-
+            Localized name of the goal.
+          type: string
+        efficacy_specification:
+          description: |-
+            Efficacy specifications as result of strategy’s execution.
+          items:
+            description: Specification of an efficacy indicator of the goal
+            properties:
+              description:
+                type:
+                  - 'null'
+                  - string
+              name:
+                type: string
+              schema:
+                description: JSON encoded schema of the indicator value
+                type:
+                  - 'null'
+                  - string
+              unit:
+                type:
+                  - 'null'
+                  - string
+            type: object
+          readOnly: true
+          type: array
+        links:
+          description: |-
+            A list of relative links. Includes the self and bookmark links.
+          items:
+            description: |-
+              A link representation.
+            properties:
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              href:
+                type: string
+              rel:
+                type: string
+              type:
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+            type: object
+          readOnly: true
+          type: array
+        name:
+          description: |-
+            Name of the goal.
+          type: string
+        updated_at:
+          format: date-time
+          readOnly: true
+          type: string
+        uuid:
+          description: |-
+            The UUID for the resource.
+          format: uuid
+          type: string
+      type: object
+    GoalsDetailResponse:
+      description: API representation of a collection of goals.
+      properties:
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        deleted_at:
+          format: date-time
+          readOnly: true
+          type: string
+        goals:
+          items:
+            description: |-
+              API representation of a goal.
+
+              This class enforces type checking and value constraints, and converts
+              between the internal object model and the API representation of a goal.
+            properties:
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              display_name:
+                description: |-
+                  Localized name of the goal.
+                type: string
+              efficacy_specification:
+                description: |-
+                  Efficacy specifications as result of strategy’s execution.
+                items:
+                  description: Specification of an efficacy indicator of the 
+                    goal
+                  properties:
+                    description:
+                      type:
+                        - 'null'
+                        - string
+                    name:
+                      type: string
+                    schema:
+                      description: JSON encoded schema of the indicator value
+                      type:
+                        - 'null'
+                        - string
+                    unit:
+                      type:
+                        - 'null'
+                        - string
+                  type: object
+                readOnly: true
+                type: array
+              links:
+                description: |-
+                  A list of relative links. Includes the self and bookmark links.
+                items:
+                  description: |-
+                    A link representation.
+                  properties:
+                    created_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                    deleted_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                    href:
+                      type: string
+                    rel:
+                      type: string
+                    type:
+                      type: string
+                    updated_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                  type: object
+                readOnly: true
+                type: array
+              name:
+                description: |-
+                  Name of the goal.
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+              uuid:
+                description: |-
+                  The UUID for the resource.
+                format: uuid
+                type: string
+            type: object
+          type: array
+        next:
+          type: string
+        updated_at:
+          format: date-time
+          readOnly: true
+          type: string
+      type: object
+    GoalsListResponse:
+      description: API representation of a collection of goals.
+      properties:
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        deleted_at:
+          format: date-time
+          readOnly: true
+          type: string
+        goals:
+          items:
+            description: |-
+              API representation of a goal.
+
+              This class enforces type checking and value constraints, and converts
+              between the internal object model and the API representation of a goal.
+            properties:
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              display_name:
+                description: |-
+                  Localized name of the goal.
+                type: string
+              efficacy_specification:
+                description: |-
+                  Efficacy specifications as result of strategy’s execution.
+                items:
+                  description: Specification of an efficacy indicator of the 
+                    goal
+                  properties:
+                    description:
+                      type:
+                        - 'null'
+                        - string
+                    name:
+                      type: string
+                    schema:
+                      description: JSON encoded schema of the indicator value
+                      type:
+                        - 'null'
+                        - string
+                    unit:
+                      type:
+                        - 'null'
+                        - string
+                  type: object
+                readOnly: true
+                type: array
+              links:
+                description: |-
+                  A list of relative links. Includes the self and bookmark links.
+                items:
+                  description: |-
+                    A link representation.
+                  properties:
+                    created_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                    deleted_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                    href:
+                      type: string
+                    rel:
+                      type: string
+                    type:
+                      type: string
+                    updated_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                  type: object
+                readOnly: true
+                type: array
+              name:
+                description: |-
+                  Name of the goal.
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+              uuid:
+                description: |-
+                  The UUID for the resource.
+                format: uuid
+                type: string
+            type: object
+          type: array
+        next:
+          type: string
+        updated_at:
+          format: date-time
+          readOnly: true
+          type: string
+      type: object
+    RootGetResponse:
+      description: The representation of the version 1 of the API.
+      properties:
+        action_plans:
+          items:
+            description: |-
+              A link representation.
+            properties:
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              href:
+                type: string
+              rel:
+                type: string
+              type:
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+            type: object
+          type: array
+        actions:
+          items:
+            description: |-
+              A link representation.
+            properties:
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              href:
+                type: string
+              rel:
+                type: string
+              type:
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+            type: object
+          type: array
+        audit_templates:
+          items:
+            description: |-
+              A link representation.
+            properties:
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              href:
+                type: string
+              rel:
+                type: string
+              type:
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+            type: object
+          type: array
+        audits:
+          items:
+            description: |-
+              A link representation.
+            properties:
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              href:
+                type: string
+              rel:
+                type: string
+              type:
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+            type: object
+          type: array
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        data_model:
+          items:
+            description: |-
+              A link representation.
+            properties:
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              href:
+                type: string
+              rel:
+                type: string
+              type:
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+            type: object
+          type: array
+        deleted_at:
+          format: date-time
+          readOnly: true
+          type: string
+        id:
+          type: string
+        links:
+          items:
+            description: |-
+              A link representation.
+            properties:
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              href:
+                type: string
+              rel:
+                type: string
+              type:
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+            type: object
+          type: array
+        media_types:
+          items:
+            description: |-
+              A media type representation.
+            properties:
+              base:
+                type: string
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              type:
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+            type: object
+          type: array
+        scoring_engines:
+          items:
+            description: |-
+              A link representation.
+            properties:
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              href:
+                type: string
+              rel:
+                type: string
+              type:
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+            type: object
+          type: array
+        services:
+          items:
+            description: |-
+              A link representation.
+            properties:
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              href:
+                type: string
+              rel:
+                type: string
+              type:
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+            type: object
+          type: array
+        updated_at:
+          format: date-time
+          readOnly: true
+          type: string
+        webhooks:
+          items:
+            description: |-
+              A link representation.
+            properties:
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              href:
+                type: string
+              rel:
+                type: string
+              type:
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+            type: object
+          type: array
+      type: object
+    Scope:
+      description: Audit scope
+      items:
+        additionalProperties: false
+        properties:
+          compute:
+            additionalProperties: false
+            items:
+              additionalProperties: false
+              properties:
+                availability_zones:
+                  items:
+                    additionalProperties: false
+                    properties:
+                      name:
+                        type: string
+                    type: object
+                  type: array
+                exclude:
+                  items:
+                    additionalProperties: false
+                    properties:
+                      compute_nodes:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            name:
+                              type: string
+                          type: object
+                        type: array
+                      host_aggregates:
+                        items:
+                          anyOf:
+                            - additionalProperties: false
+                              properties:
+                                id:
+                                  oneOf:
+                                    - type: integer
+                                    - description: Wildcard string selecting all
+                                        (literal asterisk)
+                                      type: string
+                              type: object
+                            - additionalProperties: false
+                              properties:
+                                name:
+                                  type: string
+                              type: object
+                        type: array
+                      instance_metadata:
+                        items:
+                          type: object
+                        type: array
+                      instances:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            uuid:
+                              type: string
+                          type: object
+                        type: array
+                      projects:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            uuid:
+                              type: string
+                          type: object
+                        type: array
+                    type: object
+                  type: array
+                host_aggregates:
+                  items:
+                    anyOf:
+                      - additionalProperties: false
+                        properties:
+                          id:
+                            oneOf:
+                              - type: integer
+                              - description: Wildcard string selecting all 
+                                  (literal asterisk)
+                                type: string
+                        type: object
+                      - additionalProperties: false
+                        properties:
+                          name:
+                            type: string
+                        type: object
+                  type: array
+              type: object
+            type: array
+          storage:
+            items:
+              additionalProperties: false
+              properties:
+                availability_zones:
+                  items:
+                    additionalProperties: false
+                    properties:
+                      name:
+                        type: string
+                    type: object
+                  type: array
+                exclude:
+                  items:
+                    properties:
+                      additionalProperties: false
+                      projects:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            uuid:
+                              type: string
+                          type: object
+                        type: array
+                      storage_pools:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            name:
+                              type: string
+                          type: object
+                        type: array
+                      volumes:
+                        items:
+                          additionalProperties: false
+                          properties:
+                            uuid:
+                              type: string
+                          type: object
+                        type: array
+                    type: object
+                  type: array
+                volume_types:
+                  items:
+                    additionalProperties: false
+                    properties:
+                      name:
+                        type: string
+                    type: object
+                  type: array
+              type: object
+            type: array
+        type: object
+      type: array
+    Scoring_EngineShowResponse:
+      description: "API representation of a scoring engine.\n\nThis class enforces
+        type checking and value constraints, and converts\nbetween the internal object
+        model and the API representation of a scoring\nengine."
+      properties:
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        deleted_at:
+          format: date-time
+          readOnly: true
+          type: string
+        description:
+          description: |-
+            A human readable description of the Scoring Engine.
+          type: string
+        links:
+          description: |-
+            A list of relative links. Includes the self and bookmark links.
+          items:
+            description: |-
+              A link representation.
+            properties:
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              href:
+                type: string
+              rel:
+                type: string
+              type:
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+            type: object
+          readOnly: true
+          type: array
+        metainfo:
+          description: |-
+            A metadata associated with the scoring engine
+          type: string
+        name:
+          description: |-
+            The name of the scoring engine.
+          type: string
+        updated_at:
+          format: date-time
+          readOnly: true
+          type: string
+        uuid:
+          description: |-
+            The UUID for the resource.
+          format: uuid
+          type: string
+      type: object
+    Scoring_EnginesDetailResponse:
+      description: API representation of a collection of scoring engines.
+      properties:
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        deleted_at:
+          format: date-time
+          readOnly: true
+          type: string
+        next:
+          type: string
+        scoring_engines:
+          items:
+            description: |-
+              API representation of a scoring engine.
+
+              This class enforces type checking and value constraints, and converts
+              between the internal object model and the API representation of a scoring
+              engine.
+            properties:
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              description:
+                description: |-
+                  A human readable description of the Scoring Engine.
+                type: string
+              links:
+                description: |-
+                  A list of relative links. Includes the self and bookmark links.
+                items:
+                  description: |-
+                    A link representation.
+                  properties:
+                    created_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                    deleted_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                    href:
+                      type: string
+                    rel:
+                      type: string
+                    type:
+                      type: string
+                    updated_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                  type: object
+                readOnly: true
+                type: array
+              metainfo:
+                description: |-
+                  A metadata associated with the scoring engine
+                type: string
+              name:
+                description: |-
+                  The name of the scoring engine.
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+              uuid:
+                description: |-
+                  The UUID for the resource.
+                format: uuid
+                type: string
+            type: object
+          type: array
+        updated_at:
+          format: date-time
+          readOnly: true
+          type: string
+      type: object
+    Scoring_EnginesListResponse:
+      description: API representation of a collection of scoring engines.
+      properties:
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        deleted_at:
+          format: date-time
+          readOnly: true
+          type: string
+        next:
+          type: string
+        scoring_engines:
+          items:
+            description: |-
+              API representation of a scoring engine.
+
+              This class enforces type checking and value constraints, and converts
+              between the internal object model and the API representation of a scoring
+              engine.
+            properties:
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              description:
+                description: |-
+                  A human readable description of the Scoring Engine.
+                type: string
+              links:
+                description: |-
+                  A list of relative links. Includes the self and bookmark links.
+                items:
+                  description: |-
+                    A link representation.
+                  properties:
+                    created_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                    deleted_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                    href:
+                      type: string
+                    rel:
+                      type: string
+                    type:
+                      type: string
+                    updated_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                  type: object
+                readOnly: true
+                type: array
+              metainfo:
+                type: string
+              name:
+                description: |-
+                  The name of the scoring engine.
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+              uuid:
+                description: |-
+                  The UUID for the resource.
+                format: uuid
+                type: string
+            type: object
+          type: array
+        updated_at:
+          format: date-time
+          readOnly: true
+          type: string
+      type: object
+    ServiceShowResponse:
+      description: "API representation of a service.\n\nThis class enforces type checking
+        and value constraints, and converts\nbetween the internal object model and
+        the API representation of a service."
+      properties:
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        deleted_at:
+          format: date-time
+          readOnly: true
+          type: string
+        host:
+          description: |-
+            The Name of host where service is placed on.
+          type: string
+        id:
+          description: |-
+            The ID of service.
+          readOnly: true
+          type: integer
+        last_seen_up:
+          description: |-
+            The Time when Watcher service sent latest heartbeat.
+          format: date-time
+          readOnly: true
+          type: string
+        links:
+          description: |-
+            A list of relative links. Includes the self and bookmark links.
+          items:
+            description: |-
+              A link representation.
+            properties:
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              href:
+                type: string
+              rel:
+                type: string
+              type:
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+            type: object
+          readOnly: true
+          type: array
+        name:
+          description: |-
+            The Name of service like `watcher-applier`.
+          type: string
+        status:
+          description: |-
+            The State of service. It can be either in ACTIVE or FAILED state.
+          type: string
+        updated_at:
+          format: date-time
+          readOnly: true
+          type: string
+      required:
+        - status
+      type: object
+    ServicesDetailResponse:
+      description: API representation of a collection of services.
+      properties:
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        deleted_at:
+          format: date-time
+          readOnly: true
+          type: string
+        next:
+          type: string
+        services:
+          items:
+            description: |-
+              API representation of a service.
+
+              This class enforces type checking and value constraints, and converts
+              between the internal object model and the API representation of a service.
+            properties:
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              host:
+                description: |-
+                  The Name of host where service is placed on.
+                type: string
+              id:
+                description: |-
+                  The ID of service.
+                readOnly: true
+                type: integer
+              last_seen_up:
+                description: |-
+                  The Time when Watcher service sent latest heartbeat.
+                format: date-time
+                readOnly: true
+                type: string
+              links:
+                description: |-
+                  A list of relative links. Includes the self and bookmark links.
+                items:
+                  description: |-
+                    A link representation.
+                  properties:
+                    created_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                    deleted_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                    href:
+                      type: string
+                    rel:
+                      type: string
+                    type:
+                      type: string
+                    updated_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                  type: object
+                readOnly: true
+                type: array
+              name:
+                description: |-
+                  The Name of service like `watcher-applier`.
+                type: string
+              status:
+                description: |-
+                  The State of service. It can be either in ACTIVE or FAILED state.
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+            required:
+              - status
+            type: object
+          type: array
+        updated_at:
+          format: date-time
+          readOnly: true
+          type: string
+      type: object
+    ServicesListResponse:
+      description: API representation of a collection of services.
+      properties:
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        deleted_at:
+          format: date-time
+          readOnly: true
+          type: string
+        next:
+          type: string
+        services:
+          items:
+            description: |-
+              API representation of a service.
+
+              This class enforces type checking and value constraints, and converts
+              between the internal object model and the API representation of a service.
+            properties:
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              host:
+                description: |-
+                  The Name of host where service is placed on.
+                type: string
+              id:
+                description: |-
+                  The ID of service.
+                readOnly: true
+                type: integer
+              last_seen_up:
+                format: date-time
+                readOnly: true
+                type: string
+              links:
+                description: |-
+                  A list of relative links. Includes the self and bookmark links.
+                items:
+                  description: |-
+                    A link representation.
+                  properties:
+                    created_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                    deleted_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                    href:
+                      type: string
+                    rel:
+                      type: string
+                    type:
+                      type: string
+                    updated_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                  type: object
+                readOnly: true
+                type: array
+              name:
+                description: |-
+                  The Name of service like `watcher-applier`.
+                type: string
+              status:
+                description: |-
+                  The State of service. It can be either in ACTIVE or FAILED state.
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+            required:
+              - status
+            type: object
+          type: array
+        updated_at:
+          format: date-time
+          readOnly: true
+          type: string
+      type: object
+    StrategiesDetailResponse:
+      description: API representation of a collection of strategies.
+      properties:
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        deleted_at:
+          format: date-time
+          readOnly: true
+          type: string
+        next:
+          type: string
+        strategies:
+          items:
+            description: |-
+              API representation of a strategy.
+
+              This class enforces type checking and value constraints, and converts
+              between the internal object model and the API representation of a strategy.
+            properties:
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              display_name:
+                description: |-
+                  Localized name of the strategy.
+                type: string
+              goal_name:
+                description: |-
+                  Name of the goal.
+                type: string
+              goal_uuid:
+                description: |-
+                  Unique UUID for this goal.
+                type: string
+              links:
+                description: |-
+                  A list of relative links. Includes the self and bookmark links.
+                items:
+                  description: |-
+                    A link representation.
+                  properties:
+                    created_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                    deleted_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                    href:
+                      type: string
+                    rel:
+                      type: string
+                    type:
+                      type: string
+                    updated_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                  type: object
+                readOnly: true
+                type: array
+              name:
+                description: |-
+                  Name of the strategy.
+                type: string
+              parameters_spec:
+                additionalProperties: {}
+                description: |-
+                  Parameters specifications for this strategy.
+                type: object
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+              uuid:
+                description: |-
+                  The UUID for the resource.
+                format: uuid
+                type: string
+            required:
+              - goal_uuid
+            type: object
+          type: array
+        updated_at:
+          format: date-time
+          readOnly: true
+          type: string
+      type: object
+    StrategiesListResponse:
+      description: API representation of a collection of strategies.
+      properties:
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        deleted_at:
+          format: date-time
+          readOnly: true
+          type: string
+        next:
+          type: string
+        strategies:
+          items:
+            description: |-
+              API representation of a strategy.
+
+              This class enforces type checking and value constraints, and converts
+              between the internal object model and the API representation of a strategy.
+            properties:
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              display_name:
+                description: |-
+                  Localized name of the strategy.
+                type: string
+              goal_name:
+                description: |-
+                  Name of the goal.
+                type: string
+              goal_uuid:
+                description: |-
+                  Unique UUID for this goal.
+                type: string
+              links:
+                description: |-
+                  A list of relative links. Includes the self and bookmark links.
+                items:
+                  description: |-
+                    A link representation.
+                  properties:
+                    created_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                    deleted_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                    href:
+                      type: string
+                    rel:
+                      type: string
+                    type:
+                      type: string
+                    updated_at:
+                      format: date-time
+                      readOnly: true
+                      type: string
+                  type: object
+                readOnly: true
+                type: array
+              name:
+                description: |-
+                  Name of the strategy.
+                type: string
+              parameters_spec:
+                additionalProperties: {}
+                type: object
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+              uuid:
+                description: |-
+                  The UUID for the resource.
+                format: uuid
+                type: string
+            required:
+              - goal_uuid
+            type: object
+          type: array
+        updated_at:
+          format: date-time
+          readOnly: true
+          type: string
+      type: object
+    StrategiesStateResponse:
+      items:
+        description: State of a strategy requirement
+        properties:
+          comment:
+            description: |-
+              Requirement comment.
+            type: string
+          mandatory:
+            description: |-
+              Whether this requirement mandatory or not.
+            type:
+              - boolean
+              - string
+          state:
+            description: |-
+              State of requirement for Strategy.
+            oneOf:
+              - items:
+                  additionalProperties:
+                    type: string
+                  type: object
+                type: array
+              - type: string
+          type:
+            description: |-
+              Type of requirement for Strategy.
+            type: string
+        type: object
+      type: array
+    StrategyShowResponse:
+      description: "API representation of a strategy.\n\nThis class enforces type
+        checking and value constraints, and converts\nbetween the internal object
+        model and the API representation of a strategy."
+      properties:
+        created_at:
+          format: date-time
+          readOnly: true
+          type: string
+        deleted_at:
+          format: date-time
+          readOnly: true
+          type: string
+        display_name:
+          description: |-
+            Localized name of the strategy.
+          type: string
+        goal_name:
+          description: |-
+            Name of the goal.
+          type: string
+        goal_uuid:
+          description: |-
+            Unique UUID for this goal.
+          type: string
+        links:
+          description: |-
+            A list of relative links. Includes the self and bookmark links.
+          items:
+            description: |-
+              A link representation.
+            properties:
+              created_at:
+                format: date-time
+                readOnly: true
+                type: string
+              deleted_at:
+                format: date-time
+                readOnly: true
+                type: string
+              href:
+                type: string
+              rel:
+                type: string
+              type:
+                type: string
+              updated_at:
+                format: date-time
+                readOnly: true
+                type: string
+            type: object
+          readOnly: true
+          type: array
+        name:
+          description: |-
+            Name of the strategy.
+          type: string
+        parameters_spec:
+          additionalProperties: {}
+          description: |-
+            Parameters specifications for this strategy.
+          type: object
+        updated_at:
+          format: date-time
+          readOnly: true
+          type: string
+        uuid:
+          description: |-
+            The UUID for the resource.
+          format: uuid
+          type: string
+      required:
+        - goal_uuid
+      type: object
+    WebhookPostRequest: {}
+  securitySchemes:
+    ApiKeyAuth:
+      in: header
+      name: X-Auth-Token
+      type: apiKey
+security:
+  - ApiKeyAuth: []
+tags:
+  - name: action_plans
+  - description: |-
+      An `Action` is what enables Watcher to transform the current state of a
+      `Cluster` after an `Audit`.
+    name: actions
+  - name: audit_templates
+  - description: |-
+      There are creating, listing, updating and deleting methods of Watcher Audit
+      resources which are implemented via the `/v1/audits` resource.
+    name: audits
+  - name: data_model
+  - description: |-
+      A `Goal` is a human readable, observable and measurable end result having
+      one objective to be achieved.
+    name: goals
+  - name: scoring_engines
+  - description: |-
+      This resource represents Watcher services, their states and hosts they are
+      placed on.
+    name: services
+  - description: |-
+      A `Strategy` is an algorithm implementation which is able to find a
+      `Solution` for a given `Goal`. To get more information about strategies
+      that are shipped along with Watcher, visit [strategies page](https://docs.openstack.org/watcher/latest/strategies/index.html).
+    name: strategies
+  - name: v1
+  - description: |-
+      Added in version 1.4.
+    name: webhooks
