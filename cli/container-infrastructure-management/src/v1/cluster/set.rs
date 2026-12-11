@@ -55,7 +55,7 @@ pub struct ClusterCommand {
 
     /// Resource attribute’s name.
     #[arg(help_heading = "Body parameters", long)]
-    path: String,
+    _path: String,
 
     /// Resource attribute’s value.
     #[arg(help_heading = "Body parameters", long)]
@@ -125,7 +125,7 @@ impl ClusterCommand {
         ep_builder.op(tmp);
 
         // Set Request.path data
-        ep_builder.path(&self.path);
+        ep_builder.path(&self._path);
 
         // Set Request.value data
         if let Some(arg) = &self.value {
