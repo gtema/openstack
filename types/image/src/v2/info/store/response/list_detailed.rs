@@ -26,25 +26,33 @@ use structable::{StructTable, StructTableOptions};
 pub struct StoreResponse {
     #[serde(default, rename = "default")]
     #[structable(optional, title = "default", wide)]
-    pub _default: Option<bool>,
+    pub _default: Option<String>,
 
     #[serde(default)]
     #[structable(optional, wide)]
     pub description: Option<String>,
 
-    #[serde(default)]
-    #[structable(optional)]
-    pub id: Option<String>,
-
-    #[serde(default)]
-    #[structable(optional, serialize, wide)]
-    pub properties: Option<BTreeMap<String, Value>>,
-
-    #[serde(default, rename = "type")]
-    #[structable(optional, title = "type", wide)]
-    pub _type: Option<String>,
+    #[structable()]
+    pub id: String,
 
     #[serde(default)]
     #[structable(optional, wide)]
-    pub weight: Option<f32>,
+    pub max_concurrent_range_requests: Option<i32>,
+
+    #[structable(serialize, wide)]
+    pub properties: BTreeMap<String, Value>,
+
+    #[serde(default, rename = "read-only")]
+    #[structable(optional, title = "read-only", wide)]
+    pub read_only: Option<String>,
+
+    #[structable(wide)]
+    pub read_random: bool,
+
+    #[serde(rename = "type")]
+    #[structable(title = "type", wide)]
+    pub _type: String,
+
+    #[structable(wide)]
+    pub weight: f32,
 }

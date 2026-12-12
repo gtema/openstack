@@ -27,11 +27,9 @@ use openstack_cli_core::error::OpenStackCliError;
 use openstack_cli_core::output::OutputProcessor;
 use openstack_sdk::AsyncOpenStack;
 
-use openstack_cli_core::common::parse_key_val;
 use openstack_sdk::api::QueryAsync;
 use openstack_sdk::api::image::v2::image::member::create;
 use openstack_types::image::v2::image::member::response;
-use serde_json::Value;
 
 /// Adds a tenant ID as an image member. *(Since Image API v2.1)*
 ///
@@ -55,9 +53,10 @@ pub struct MemberCommand {
     #[command(flatten)]
     path: PathParameters,
 
-    #[arg(long="property", value_name="key=value", value_parser=parse_key_val::<String, Value>)]
-    #[arg(help_heading = "Body parameters")]
-    properties: Option<Vec<(String, Value)>>,
+    /// The ID of the image member. An image member is usually a project (also
+    /// called the “tenant”) with whom the image is shared.
+    #[arg(help_heading = "Body parameters", long)]
+    member: String,
 }
 
 /// Query parameters
@@ -94,9 +93,8 @@ impl MemberCommand {
         ep_builder.image_id(&self.path.image_id);
 
         // Set body parameters
-        if let Some(properties) = &self.properties {
-            ep_builder.properties(properties.iter().cloned());
-        }
+        // Set Request.member data
+        ep_builder.member(&self.member);
 
         let ep = ep_builder
             .build()
