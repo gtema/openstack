@@ -82,34 +82,34 @@ jiff = { version = "^1.0", default-features = false, features = ["std", "serde"]
 jsonschema = { version = "0.65", default-features = false }
 json-patch = { version = "^5.0.0" }
 open = { version = "^5.4" }
-openstack-cli-accelerator = { path="cli/accelerator/", version = "0.1.0" }
-openstack-cli-api = { path="cli/api", version = "0.15.0" }
-openstack-cli-auth = { path="cli/auth", version = "0.15.0" }
-openstack-cli-baremetal = { path="cli/baremetal/", version = "0.1.0" }
-openstack-cli-block-storage = { path="cli/block-storage/", version = "0.15.0" }
-openstack-cli-catalog = { path="cli/catalog/", version = "0.15.0" }
-openstack-cli-compute = { path="cli/compute/", version = "0.15.0" }
-openstack-cli-config = { path="cli/config/", version = "0.15.0" }
-openstack-cli-container-infrastructure-management = { path="cli/container-infrastructure-management/", version = "0.15.0" }
-openstack-cli-core = { path="cli/core", version = "0.15.0" }
-openstack-cli-dns = { path="cli/dns/", version = "0.15.0" }
-openstack-cli-identity = { path="cli/identity/", version = "0.15.0" }
-openstack-cli-image = { path="cli/image/", version = "0.15.0" }
-openstack-cli-key-manager = { path="cli/key-manager/", version = "0.1.0" }
-openstack-cli-load-balancer = { path="cli/load-balancer/", version = "0.15.0" }
-openstack-cli-network = { path="cli/network/", version = "0.15.0" }
-openstack-cli-object-store = { path="cli/object-store/", version = "0.15.0" }
-openstack-cli-placement = { path="cli/placement/", version = "^0.15" }
-openstack-cli-plugin = { path="cli/plugin/", version = "0.13.9" }
-openstack-cli-resource-optimization = { path="cli/resource-optimization/", version = "0.1.0" }
-openstack-cli-shared-file-system = { path="cli/shared-file-system/", version = "0.1.0" }
+openstack-cli-accelerator = { path="cli/accelerator/", version = "0.16.0" }
+openstack-cli-api = { path="cli/api", version = "0.16.0" }
+openstack-cli-auth = { path="cli/auth", version = "0.16.0" }
+openstack-cli-baremetal = { path="cli/baremetal/", version = "0.16.0" }
+openstack-cli-block-storage = { path="cli/block-storage/", version = "0.16.0" }
+openstack-cli-catalog = { path="cli/catalog/", version = "0.16.0" }
+openstack-cli-compute = { path="cli/compute/", version = "0.16.0" }
+openstack-cli-config = { path="cli/config/", version = "0.16.0" }
+openstack-cli-container-infrastructure-management = { path="cli/container-infrastructure-management/", version = "0.16.0" }
+openstack-cli-core = { path="cli/core", version = "0.16.0" }
+openstack-cli-dns = { path="cli/dns/", version = "0.16.0" }
+openstack-cli-identity = { path="cli/identity/", version = "0.16.0" }
+openstack-cli-image = { path="cli/image/", version = "0.16.0" }
+openstack-cli-key-manager = { path="cli/key-manager/", version = "0.16.0" }
+openstack-cli-load-balancer = { path="cli/load-balancer/", version = "0.16.0" }
+openstack-cli-network = { path="cli/network/", version = "0.16.0" }
+openstack-cli-object-store = { path="cli/object-store/", version = "0.16.0" }
+openstack-cli-placement = { path="cli/placement/", version = "^0.16" }
+openstack-cli-plugin = { path="cli/plugin/", version = "0.16.0" }
+openstack-cli-resource-optimization = { path="cli/resource-optimization/", version = "0.16.0" }
+openstack-cli-shared-file-system = { path="cli/shared-file-system/", version = "0.16.0" }
 openstack-sdk-auth-core = { version = "0.24.0", path = "sdk/auth-core" }
-openstack-sdk-plugin-wasm = { version = "0.2.0", path = "sdk/plugin-wasm" }
+openstack-sdk-plugin-wasm = { version = "0.2.1", path = "sdk/plugin-wasm" }
 openstack-sdk-websso-host = { version = "0.1.2", path = "sdk/websso-host" }
-openstack_sdk_core = { version = "0.24.0", path = "sdk/core" }
-openstack_sdk = { version = "0.24.0", path = "openstack_sdk" }
-openstack_types = { version = "0.24.0", path = "openstack_types" }
-openstack-types-core = { version = "0.24", path = "types/core" }
+openstack_sdk_core = { version = "0.25.0", path = "sdk/core" }
+openstack_sdk = { version = "0.25.0", path = "openstack_sdk" }
+openstack_types = { version = "0.25.0", path = "openstack_types" }
+openstack-types-core = { version = "0.25", path = "types/core" }
 pem = { version = "^4.0" }
 rcgen = { version = "^0.14" }
 reqwest = { version = "^0.13", default-features = false }

@@ -1,7 +1,7 @@
 [package]
 name = "openstack-cli-shared-file-system"
 description = "OpenStack CLI Shared-file-system commands"
-version = "0.1.0"
+version = "0.16.0"
 license.workspace = true
 edition.workspace = true
 authors.workspace = true

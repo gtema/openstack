@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.0](https://github.com/gtema/openstack/compare/openstack-cli-container-infrastructure-management-v0.15.0...openstack-cli-container-infrastructure-management-v0.16.0) - 2026-12-12
+
+### Other
+
+- Regenerate container-infrastructure-management ([#2262](https://github.com/gtema/openstack/pull/2262))
+
 ## [0.15.0](https://github.com/gtema/openstack/compare/openstack-cli-container-infrastructure-management-v0.14.0...openstack-cli-container-infrastructure-management-v0.15.0) - 2026-12-07
 
 ### Added

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.0](https://github.com/gtema/openstack/compare/openstack-cli-load-balancer-v0.15.0...openstack-cli-load-balancer-v0.16.0) - 2026-12-12
+
+### Fixed
+
+- *(cli)* Fix json pointer for create --wait ([#2255](https://github.com/gtema/openstack/pull/2255))
+
 ## [0.15.0](https://github.com/gtema/openstack/compare/openstack-cli-load-balancer-v0.14.0...openstack-cli-load-balancer-v0.15.0) - 2026-12-07
 
 ### Other
