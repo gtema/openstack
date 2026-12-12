@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.25.0](https://github.com/gtema/openstack/compare/openstack-types-key-manager-v0.1.0...openstack-types-key-manager-v0.25.0) - 2026-12-12
+
+### Fixed
+
+- *(barbican)* Match canonical path for 2 endpoints ([#2256](https://github.com/gtema/openstack/pull/2256))
+
 ## [0.1.0](https://github.com/gtema/openstack/releases/tag/openstack-types-key-manager-v0.1.0) - 2026-12-07
 
 ### Added

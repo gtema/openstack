@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.25.0](https://github.com/gtema/openstack/compare/openstack_sdk-v0.24.0...openstack_sdk-v0.25.0) - 2026-12-12
+
+### Added
+
+- Bootstrap sdk/cli for 4 new services ([#2241](https://github.com/gtema/openstack/pull/2241))
+
 ## [0.24.0](https://github.com/gtema/openstack/compare/openstack_sdk-v0.23.0...openstack_sdk-v0.24.0) - 2026-12-07
 
 ### Added
