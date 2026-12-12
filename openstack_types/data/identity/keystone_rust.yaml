@@ -6080,6 +6080,160 @@ paths:
           description: Grant not found
       security:
       - x-auth: []
+  /v4/domains/{domain_id}/invitations:
+    get:
+      tags:
+      - invitation
+      summary: List the invitations of a domain, in every state.
+      description: |-
+        Ended invitations stay listed until the retention sweep. Every returned
+        invitation is re-checked against the show policy.
+      operationId: /invitation:list
+      parameters:
+      - name: domain_id
+        in: path
+        description: Target domain id
+        required: true
+        schema:
+          type: string
+      - name: state
+        in: query
+        description: Restrict to one lifecycle state.
+        required: false
+        schema:
+          oneOf:
+          - $ref: '#/components/schemas/InvitationState'
+          - type: 'null'
+      - name: limit
+        in: query
+        description: Limit number of entries on the single response page.
+        required: false
+        schema:
+          type:
+          - integer
+          - 'null'
+          format: int64
+          minimum: 0
+      - name: marker
+        in: query
+        description: Page marker (id of the last entry of the previous page).
+        required: false
+        schema:
+          type:
+          - string
+          - 'null'
+      - name: page_reverse
+        in: query
+        description: |-
+          Fetch the page preceding `marker` instead of the page following it.
+
+          v3 endpoints accept this field (unknown-to-python-keystone query
+          params are harmless) but never read or forward it; only v4 endpoints
+          wire it through.
+        required: false
+        schema:
+          type: boolean
+      responses:
+        '200':
+          description: Invitations
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationList'
+      security:
+      - x-auth: []
+    post:
+      tags:
+      - invitation
+      summary: Invite a person into a domain.
+      description: |-
+        The caller must be a manager or admin of the domain and authenticated by an
+        interactive login. The token in the response is shown once and is not
+        retrievable again.
+      operationId: /invitation:create
+      parameters:
+      - name: domain_id
+        in: path
+        description: Target domain id
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvitationCreateRequest'
+        required: true
+      responses:
+        '201':
+          description: Invitation and its token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationCreatedResponse'
+        '400':
+          description: The grants or the invitee are not usable
+        '403':
+          description: The caller may not invite into the domain
+      security:
+      - x-auth: []
+  /v4/domains/{domain_id}/invitations/{invitation_id}:
+    get:
+      tags:
+      - invitation
+      summary: Show an invitation. The token is never returned.
+      operationId: /invitation:show
+      parameters:
+      - name: domain_id
+        in: path
+        description: Target domain id
+        required: true
+        schema:
+          type: string
+      - name: invitation_id
+        in: path
+        description: Invitation id
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Invitation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationResponse'
+        '404':
+          description: No such invitation
+      security:
+      - x-auth: []
+    delete:
+      tags:
+      - invitation
+      summary: Revoke a pending invitation. The record stays visible as `revoked`.
+      operationId: /invitation:delete
+      parameters:
+      - name: domain_id
+        in: path
+        description: Target domain id
+        required: true
+        schema:
+          type: string
+      - name: invitation_id
+        in: path
+        description: Invitation id
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Invitation revoked
+        '404':
+          description: No such invitation
+        '409':
+          description: The invitation is no longer pending
+      security:
+      - x-auth: []
   /v4/domains/{domain_id}/users/{user_id}/roles:
     get:
       tags:
@@ -13153,6 +13307,266 @@ components:
           description: |-
             `refresh_token` or `access_token`; only a lookup-order hint
             (RFC 7662 §2.1). Unknown values are ignored.
+    Invitation:
+      type: object
+      description: An invitation. Never carries the token.
+      required:
+      - created_at
+      - domain_id
+      - expires_at
+      - grants
+      - id
+      - invited_by
+      - invitee
+      - state
+      properties:
+        accepted_by:
+          oneOf:
+          - $ref: '#/components/schemas/UserRef'
+            description: The user who accepted.
+          - type: 'null'
+        created_at:
+          type: string
+          format: date-time
+          description: Creation time.
+        domain_id:
+          type: string
+          description: Target domain.
+        ended_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: Time the invitation reached its end state.
+        expires_at:
+          type: string
+          format: date-time
+          description: Expiry.
+        grants:
+          type: array
+          items:
+            $ref: '#/components/schemas/InvitationGrant'
+          description: Offered grants.
+        id:
+          type: string
+          description: Invitation id.
+        invited_by:
+          $ref: '#/components/schemas/UserRef'
+          description: The inviter.
+        invitee:
+          $ref: '#/components/schemas/Invitee'
+          description: The intended invitee.
+        state:
+          $ref: '#/components/schemas/InvitationState'
+          description: Lifecycle state.
+    InvitationCreate:
+      type: object
+      description: Invitation creation payload. The target domain is the path parameter.
+      required:
+      - grants
+      - invitee
+      properties:
+        grants:
+          type: array
+          items:
+            $ref: '#/components/schemas/InvitationGrant'
+          description: Offered grants.
+        invitee:
+          $ref: '#/components/schemas/InviteeCreate'
+          description: The intended invitee.
+        lifetime_secs:
+          type:
+          - integer
+          - 'null'
+          format: int64
+          description: Lifetime in seconds; defaults to 72 hours, at most 30 days.
+        max_auth_age_secs:
+          type:
+          - integer
+          - 'null'
+          format: int64
+          description: Maximum age of the accepting login in seconds; defaults to 600.
+    InvitationCreateRequest:
+      type: object
+      description: Invitation creation request.
+      required:
+      - invitation
+      properties:
+        invitation:
+          $ref: '#/components/schemas/InvitationCreate'
+          description: The invitation to create.
+    InvitationCreatedResponse:
+      type: object
+      description: 'Creation response: the invitation and its token, shown once.'
+      required:
+      - invitation
+      - token
+      properties:
+        invitation:
+          $ref: '#/components/schemas/Invitation'
+          description: The invitation.
+        token:
+          type: string
+          description: The token. It is not retrievable again.
+    InvitationGrant:
+      oneOf:
+      - type: object
+        description: Roles on the target domain.
+        required:
+        - role_ids
+        - type
+        properties:
+          role_ids:
+            type: array
+            items:
+              type: string
+            description: Role ids.
+          type:
+            type: string
+            enum:
+            - domain
+      - type: object
+        description: Roles on a project of the target domain.
+        required:
+        - project_id
+        - role_ids
+        - type
+        properties:
+          project_id:
+            type: string
+            description: Project id.
+          role_ids:
+            type: array
+            items:
+              type: string
+            description: Role ids.
+          type:
+            type: string
+            enum:
+            - project
+      - type: object
+        description: Membership in a group of the target domain.
+        required:
+        - group_id
+        - type
+        properties:
+          group_id:
+            type: string
+            description: Group id.
+          type:
+            type: string
+            enum:
+            - group
+      description: One offered grant.
+    InvitationList:
+      type: object
+      description: Invitation list response.
+      required:
+      - invitations
+      properties:
+        invitations:
+          type: array
+          items:
+            $ref: '#/components/schemas/Invitation'
+          description: Invitations visible to the caller.
+        links:
+          type:
+          - array
+          - 'null'
+          items:
+            $ref: '#/components/schemas/Link'
+          description: Pagination links.
+    InvitationResponse:
+      type: object
+      description: Single invitation response.
+      required:
+      - invitation
+      properties:
+        invitation:
+          $ref: '#/components/schemas/Invitation'
+          description: The invitation.
+    InvitationState:
+      type: string
+      description: Invitation lifecycle state.
+      enum:
+      - pending
+      - accepting
+      - accepted
+      - declined
+      - revoked
+      - expired
+    Invitee:
+      oneOf:
+      - type: object
+        description: Constrained to a verified email address (not disclosed).
+        required:
+        - type
+        properties:
+          type:
+            type: string
+            enum:
+            - email
+      - type: object
+        description: Anyone holding the link.
+        required:
+        - type
+        properties:
+          type:
+            type: string
+            enum:
+            - link_only
+      - type: object
+        description: A named user.
+        required:
+        - user
+        - type
+        properties:
+          type:
+            type: string
+            enum:
+            - user
+          user:
+            $ref: '#/components/schemas/UserRef'
+            description: The named user.
+      description: The invitee as reported back. An email address is never returned.
+    InviteeCreate:
+      oneOf:
+      - type: object
+        description: Delivery address and match constraint. Not an identity.
+        required:
+        - email
+        - type
+        properties:
+          email:
+            type: string
+            description: The address.
+          type:
+            type: string
+            enum:
+            - email
+      - type: object
+        description: Whoever authenticates and redeems the link first.
+        required:
+        - type
+        properties:
+          type:
+            type: string
+            enum:
+            - link_only
+      - type: object
+        description: A named user; only that user may accept.
+        required:
+        - user
+        - type
+        properties:
+          type:
+            type: string
+            enum:
+            - user
+          user:
+            $ref: '#/components/schemas/UserRef'
+            description: The named user.
+      description: The invitee as supplied at creation.
     JwksRevocationResponse:
       type: object
       description: Response body for `jwks/revocation`.
@@ -17518,6 +17932,19 @@ components:
         user:
           $ref: '#/components/schemas/UserPassword'
           description: User object.
+    UserRef:
+      type: object
+      description: A principal reference.
+      required:
+      - issuer
+      - user_id
+      properties:
+        issuer:
+          type: string
+          description: Issuing authority.
+        user_id:
+          type: string
+          description: User id within the issuer.
     UserResponse:
       type: object
       description: Complete response with the user data.
@@ -17847,6 +18274,8 @@ tags:
     Kubernetes authentication instances (Kubernetes Clusters) API.
 
     Authentication Instance represents a remote Kubernetes cluster that issues the JWT token for the service account which could be exchanged for the Keystone token using the unified mapping engine.
+- name: invitation
+  description: "Domain member invitations (ADR 0046).\n\nAn invitation is a pending offer of role assignments on a domain. Accepting it\ngives the accepting user, who keeps their own domain and identity, the offered\nassignments. The token is returned once, at creation.\n        "
 - name: mapping
   description: "Mapping engine API.\n\nThe unified mapping engine provides a centralized, protocol-blind rules engine for identity federation.\nRulesets map external claims to localized authorization contexts.\n        "
 - name: mapping_ruleset
