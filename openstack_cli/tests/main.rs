@@ -15,6 +15,8 @@
 //! Integration tests of OpenStackCLI
 
 mod api;
+#[cfg(feature = "baremetal")]
+mod baremetal;
 #[cfg(feature = "block_storage")]
 mod block_storage;
 mod catalog;

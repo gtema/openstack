@@ -20,7 +20,6 @@
 //! Wraps invoking of the `v1/inspection_rules` with `GET` method
 
 use clap::Args;
-use eyre::{OptionExt, WrapErr};
 use tracing::info;
 
 use openstack_cli_core::cli::CliArgs;
@@ -30,7 +29,6 @@ use openstack_sdk::AsyncOpenStack;
 
 use openstack_sdk::api::QueryAsync;
 use openstack_sdk::api::baremetal::v1::inspection_rule::list_196;
-use openstack_sdk::api::{Pagination, paged};
 
 /// Lists all inspection rules.
 ///
