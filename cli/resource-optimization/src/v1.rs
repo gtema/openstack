@@ -19,6 +19,17 @@ use clap::{Parser, Subcommand};
 use openstack_cli_core::{cli::CliArgs, error::OpenStackCliError};
 use openstack_sdk::{AsyncOpenStack, types::ServiceType};
 
+pub mod action;
+pub mod action_plan;
+pub mod audit;
+pub mod audit_template;
+pub mod data_model;
+pub mod goal;
+pub mod scoring_engine;
+pub mod service;
+pub mod strategy;
+pub mod version;
+
 /// Resource-optimization (Watcher) service operations
 #[derive(Parser)]
 pub struct ResourceOptimizationCommand {
@@ -30,19 +41,57 @@ pub struct ResourceOptimizationCommand {
 /// Resource-optimization resources commands
 #[allow(missing_docs)]
 #[derive(Subcommand)]
-pub enum ResourceOptimizationCommands {}
+pub enum ResourceOptimizationCommands {
+    Action(Box<action::ActionCommand>),
+    ActionPlan(Box<action_plan::ActionPlanCommand>),
+    Audit(Box<audit::AuditCommand>),
+    AuditTemplate(Box<audit_template::AuditTemplateCommand>),
+    DataModel(Box<data_model::DataModelCommand>),
+    Goal(Box<goal::GoalCommand>),
+    ScoringEngine(Box<scoring_engine::ScoringEngineCommand>),
+    Service(Box<service::ServiceCommand>),
+    Strategy(Box<strategy::StrategyCommand>),
+    Version(Box<version::VersionCommand>),
+}
 
 impl ResourceOptimizationCommand {
     /// Perform command action
     pub async fn take_action<C: CliArgs>(
         &self,
-        _parsed_args: &C,
+        parsed_args: &C,
         session: &mut AsyncOpenStack,
     ) -> Result<(), OpenStackCliError> {
         session
             .discover_service_endpoint(&ServiceType::ResourceOptimization)
             .await?;
 
-        Ok(())
+        match &self.command {
+            ResourceOptimizationCommands::Action(cmd) => {
+                cmd.take_action(parsed_args, session).await
+            }
+            ResourceOptimizationCommands::ActionPlan(cmd) => {
+                cmd.take_action(parsed_args, session).await
+            }
+            ResourceOptimizationCommands::Audit(cmd) => cmd.take_action(parsed_args, session).await,
+            ResourceOptimizationCommands::AuditTemplate(cmd) => {
+                cmd.take_action(parsed_args, session).await
+            }
+            ResourceOptimizationCommands::DataModel(cmd) => {
+                cmd.take_action(parsed_args, session).await
+            }
+            ResourceOptimizationCommands::Goal(cmd) => cmd.take_action(parsed_args, session).await,
+            ResourceOptimizationCommands::ScoringEngine(cmd) => {
+                cmd.take_action(parsed_args, session).await
+            }
+            ResourceOptimizationCommands::Service(cmd) => {
+                cmd.take_action(parsed_args, session).await
+            }
+            ResourceOptimizationCommands::Strategy(cmd) => {
+                cmd.take_action(parsed_args, session).await
+            }
+            ResourceOptimizationCommands::Version(cmd) => {
+                cmd.take_action(parsed_args, session).await
+            }
+        }
     }
 }

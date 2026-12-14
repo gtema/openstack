@@ -20,7 +20,6 @@
 //! Wraps invoking of the `v1/action_plans/{action_plan_uuid}` with `PATCH` method
 
 use clap::Args;
-use eyre::{OptionExt, WrapErr};
 use tracing::info;
 
 use openstack_cli_core::cli::CliArgs;

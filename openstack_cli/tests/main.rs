@@ -45,6 +45,8 @@ mod network;
 mod object_store;
 #[cfg(feature = "placement")]
 mod placement;
+#[cfg(feature = "resource_optimization")]
+mod resource_optimization;
 #[cfg(feature = "shared_file_system")]
 mod shared_file_system;
 
