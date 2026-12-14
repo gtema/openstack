@@ -26,6 +26,7 @@ pub mod delete;
 pub mod set_10;
 pub mod set_112;
 pub mod set_128;
+pub mod set_134;
 pub mod set_138;
 pub mod set_18;
 pub mod show;
@@ -53,6 +54,7 @@ pub enum AllocationCommands {
     Delete(Box<delete::AllocationCommand>),
     #[command(visible_alias = "set")]
     Set138(Box<set_138::AllocationCommand>),
+    Set134(Box<set_134::AllocationCommand>),
     Set128(Box<set_128::AllocationCommand>),
     Set112(Box<set_112::AllocationCommand>),
     Set18(Box<set_18::AllocationCommand>),
@@ -73,6 +75,7 @@ impl AllocationCommand {
             AllocationCommands::Create128(cmd) => cmd.take_action(parsed_args, session).await,
             AllocationCommands::Create113(cmd) => cmd.take_action(parsed_args, session).await,
             AllocationCommands::Delete(cmd) => cmd.take_action(parsed_args, session).await,
+            AllocationCommands::Set134(cmd) => cmd.take_action(parsed_args, session).await,
             AllocationCommands::Set128(cmd) => cmd.take_action(parsed_args, session).await,
             AllocationCommands::Set138(cmd) => cmd.take_action(parsed_args, session).await,
             AllocationCommands::Set112(cmd) => cmd.take_action(parsed_args, session).await,

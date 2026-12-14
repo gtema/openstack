@@ -21,6 +21,7 @@ use openstack_sdk::AsyncOpenStack;
 pub mod create_12;
 pub mod delete_12;
 pub mod list_12;
+pub mod set_12;
 pub mod set_17;
 pub mod show_12;
 
@@ -47,6 +48,7 @@ pub enum ResourceClassCommands {
     List12(Box<list_12::ResourceClassesCommand>),
     #[command(visible_alias = "set")]
     Set17(Box<set_17::ResourceClassCommand>),
+    Set12(Box<set_12::ResourceClassCommand>),
     #[command(visible_alias = "show")]
     Show12(Box<show_12::ResourceClassCommand>),
 }
@@ -63,6 +65,7 @@ impl ResourceClassCommand {
             ResourceClassCommands::Delete12(cmd) => cmd.take_action(parsed_args, session).await,
             ResourceClassCommands::List12(cmd) => cmd.take_action(parsed_args, session).await,
             ResourceClassCommands::Set17(cmd) => cmd.take_action(parsed_args, session).await,
+            ResourceClassCommands::Set12(cmd) => cmd.take_action(parsed_args, session).await,
             ResourceClassCommands::Show12(cmd) => cmd.take_action(parsed_args, session).await,
         }
     }

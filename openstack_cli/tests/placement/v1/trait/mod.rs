@@ -12,9 +12,13 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+mod delete_16_autogen;
 mod delete_autogen;
+mod list_16_autogen;
 mod list_autogen;
+mod set_16_autogen;
 mod set_autogen;
+mod show_16_autogen;
 mod show_autogen;
 
 use assert_cmd::prelude::*;

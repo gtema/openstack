@@ -40,7 +40,7 @@ pub struct TraitCommand {
 #[derive(Subcommand)]
 pub enum TraitCommands {
     #[command(visible_alias = "set")]
-    Create(Box<set_16::TraitCommand>),
+    Set16(Box<set_16::TraitCommand>),
     #[command(visible_alias = "delete")]
     Delete16(Box<delete_16::TraitCommand>),
     #[command(visible_alias = "list")]
@@ -57,7 +57,7 @@ impl TraitCommand {
         session: &mut AsyncOpenStack,
     ) -> Result<(), OpenStackCliError> {
         match &self.command {
-            TraitCommands::Create(cmd) => cmd.take_action(parsed_args, session).await,
+            TraitCommands::Set16(cmd) => cmd.take_action(parsed_args, session).await,
             TraitCommands::Delete16(cmd) => cmd.take_action(parsed_args, session).await,
             TraitCommands::List16(cmd) => cmd.take_action(parsed_args, session).await,
             TraitCommands::Show16(cmd) => cmd.take_action(parsed_args, session).await,

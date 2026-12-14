@@ -19,6 +19,8 @@ mod create_138_autogen;
 mod delete_autogen;
 mod set_10_autogen;
 mod set_112_autogen;
+mod set_128_autogen;
+mod set_134_autogen;
 mod set_138_autogen;
 mod set_18_autogen;
 mod show_autogen;

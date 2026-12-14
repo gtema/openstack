@@ -18,6 +18,7 @@ use clap::{Parser, Subcommand};
 use openstack_cli_core::{cli::CliArgs, error::OpenStackCliError};
 use openstack_sdk::AsyncOpenStack;
 
+pub mod create_130;
 pub mod create_134;
 pub mod create_138;
 
@@ -35,6 +36,7 @@ pub enum ReshaperCommands {
     #[command(visible_alias = "create")]
     Create138(Box<create_138::ReshaperCommand>),
     Create134(Box<create_134::ReshaperCommand>),
+    Create130(Box<create_130::ReshaperCommand>),
 }
 
 impl ReshaperCommand {
@@ -47,6 +49,7 @@ impl ReshaperCommand {
         match &self.command {
             ReshaperCommands::Create138(cmd) => cmd.take_action(parsed_args, session).await,
             ReshaperCommands::Create134(cmd) => cmd.take_action(parsed_args, session).await,
+            ReshaperCommands::Create130(cmd) => cmd.take_action(parsed_args, session).await,
         }
     }
 }

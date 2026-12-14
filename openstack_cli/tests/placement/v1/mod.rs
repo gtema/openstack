@@ -19,6 +19,7 @@ mod resource_class;
 mod resource_provider;
 mod r#trait;
 mod usage;
+mod version;
 
 use assert_cmd::prelude::*;
 use std::process::Command;

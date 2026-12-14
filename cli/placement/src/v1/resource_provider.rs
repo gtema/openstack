@@ -58,7 +58,7 @@ pub enum ResourceProviderCommands {
     Set114(Box<set_114::ResourceProviderCommand>),
     Set10(Box<set_10::ResourceProviderCommand>),
     Show(Box<show::ResourceProviderCommand>),
-    Trait(r#trait::TraitCommand),
+    Trait(Box<r#trait::TraitCommand>),
     Usage(Box<usage::UsageCommand>),
 }
 

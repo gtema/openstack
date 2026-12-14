@@ -26,6 +26,7 @@ pub mod resource_class;
 pub mod resource_provider;
 pub mod r#trait;
 pub mod usage;
+pub mod version;
 
 /// The placement API service was introduced in the 14.0.0 Newton release within the nova
 /// repository and extracted to the placement repository in the 19.0.0 Stein release. This is a
@@ -63,6 +64,7 @@ pub enum PlacementCommands {
     ResourceProvider(Box<resource_provider::ResourceProviderCommand>),
     Trait(Box<r#trait::TraitCommand>),
     Usage(Box<usage::UsageCommand>),
+    Version(Box<version::VersionCommand>),
 }
 
 impl PlacementCommand {
@@ -86,6 +88,7 @@ impl PlacementCommand {
             PlacementCommands::ResourceProvider(cmd) => cmd.take_action(parsed_args, session).await,
             PlacementCommands::Trait(cmd) => cmd.take_action(parsed_args, session).await,
             PlacementCommands::Usage(cmd) => cmd.take_action(parsed_args, session).await,
+            PlacementCommands::Version(cmd) => cmd.take_action(parsed_args, session).await,
         }
     }
 }
