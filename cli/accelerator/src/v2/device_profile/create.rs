@@ -20,7 +20,7 @@
 //! Wraps invoking of the `v2/device_profiles` with `POST` method
 
 use clap::Args;
-use eyre::{OptionExt, WrapErr};
+use eyre::OptionExt;
 use tracing::info;
 
 use openstack_cli_core::cli::CliArgs;
@@ -32,7 +32,6 @@ use openstack_sdk::api::QueryAsync;
 use openstack_sdk::api::accelerator::v2::device_profile::create;
 use openstack_types::accelerator::v2::device_profile::response;
 use serde_json::Value;
-use std::collections::BTreeMap;
 
 /// Creates a device profile. The payload should have these fields:
 ///
@@ -123,7 +122,7 @@ impl DeviceProfileCommand {
                             obj.into_iter()
                                 .map(|(k, val)| {
                                     let v = match val {
-                                        serde_json::Value::String(s) => (&*s as &str).into(),
+                                        serde_json::Value::String(s) => (s as &str).into(),
                                         _ => val.to_string().into(),
                                     };
                                     (k.into(), v)

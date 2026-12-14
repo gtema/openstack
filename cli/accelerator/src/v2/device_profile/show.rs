@@ -20,7 +20,6 @@
 //! Wraps invoking of the `v2/device_profiles/{dp_uuid_or_name}` with `GET` method
 
 use clap::Args;
-use eyre::{OptionExt, WrapErr};
 use tracing::info;
 
 use openstack_cli_core::cli::CliArgs;
