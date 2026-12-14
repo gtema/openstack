@@ -20,7 +20,6 @@
 //! Wraps invoking of the `share-backups` with `POST` method
 
 use clap::Args;
-use eyre::{OptionExt, WrapErr};
 use tracing::info;
 
 use openstack_cli_core::cli::CliArgs;
@@ -31,8 +30,6 @@ use openstack_sdk::AsyncOpenStack;
 use openstack_cli_core::common::parse_key_val;
 use openstack_sdk::api::QueryAsync;
 use openstack_sdk::api::shared_file_system::v2::share_backup::create_280;
-use openstack_sdk::api::shared_file_system::v2::share_backup::get_280 as get;
-use openstack_sdk::api::{wait_deleted, wait_for_status_typed};
 use serde_json::Value;
 
 /// Add a backup to an existing share.

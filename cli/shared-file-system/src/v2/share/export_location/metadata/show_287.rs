@@ -20,7 +20,6 @@
 //! Wraps invoking of the `shares/{share_id}/export_locations/{resource_id}/metadata/{key}` with `GET` method
 
 use clap::Args;
-use eyre::{OptionExt, WrapErr};
 use tracing::info;
 
 use openstack_cli_core::cli::CliArgs;

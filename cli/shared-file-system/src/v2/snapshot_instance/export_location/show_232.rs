@@ -20,7 +20,6 @@
 //! Wraps invoking of the `snapshot-instances/{snapshot_instance_id}/export-locations/{export_location_id}` with `GET` method
 
 use clap::Args;
-use eyre::{OptionExt, WrapErr};
 use tracing::info;
 
 use openstack_cli_core::cli::CliArgs;

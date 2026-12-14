@@ -20,7 +20,6 @@
 //! Wraps invoking of the `share-group-types/{id}` with `GET` method
 
 use clap::Args;
-use eyre::{OptionExt, WrapErr};
 use tracing::info;
 
 use openstack_cli_core::cli::CliArgs;

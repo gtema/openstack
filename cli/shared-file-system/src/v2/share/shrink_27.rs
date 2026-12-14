@@ -20,7 +20,7 @@
 //! Wraps invoking of the `shares/{id}/action` with `POST` method
 
 use clap::Args;
-use eyre::{OptionExt, WrapErr};
+use eyre::WrapErr;
 use tracing::info;
 
 use openstack_cli_core::cli::CliArgs;
@@ -28,10 +28,8 @@ use openstack_cli_core::error::OpenStackCliError;
 use openstack_cli_core::output::OutputProcessor;
 use openstack_sdk::AsyncOpenStack;
 
-use openstack_cli_core::common::parse_key_val;
 use openstack_sdk::api::QueryAsync;
 use openstack_sdk::api::shared_file_system::v2::share::shrink_27;
-use serde_json::Value;
 
 /// Command without description in OpenAPI
 #[derive(Args)]

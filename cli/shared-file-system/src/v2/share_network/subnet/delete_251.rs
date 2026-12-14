@@ -20,7 +20,6 @@
 //! Wraps invoking of the `share-networks/{share_network_id}/subnets/{share_network_subnet_id}` with `DELETE` method
 
 use clap::Args;
-use eyre::{OptionExt, WrapErr};
 use tracing::info;
 
 use openstack_cli_core::cli::CliArgs;

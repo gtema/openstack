@@ -20,7 +20,6 @@
 //! Wraps invoking of the `quota-class-sets/{id}` with `GET` method
 
 use clap::Args;
-use eyre::{OptionExt, WrapErr};
 use tracing::info;
 
 use openstack_cli_core::cli::CliArgs;

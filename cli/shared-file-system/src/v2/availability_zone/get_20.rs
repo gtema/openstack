@@ -20,7 +20,6 @@
 //! Wraps invoking of the `os-availability-zone` with `GET` method
 
 use clap::Args;
-use eyre::{OptionExt, WrapErr};
 use tracing::info;
 
 use openstack_cli_core::cli::CliArgs;
