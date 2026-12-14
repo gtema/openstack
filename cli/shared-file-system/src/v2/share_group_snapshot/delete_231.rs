@@ -20,7 +20,6 @@
 //! Wraps invoking of the `share-group-snapshots/{id}` with `DELETE` method
 
 use clap::Args;
-use eyre::{OptionExt, WrapErr};
 use tracing::info;
 
 use openstack_cli_core::cli::CliArgs;
@@ -31,7 +30,7 @@ use openstack_sdk::AsyncOpenStack;
 use openstack_sdk::api::QueryAsync;
 use openstack_sdk::api::shared_file_system::v2::share_group_snapshot::delete_231;
 use openstack_sdk::api::shared_file_system::v2::share_group_snapshot::get_231 as get;
-use openstack_sdk::api::{wait_deleted, wait_for_status_typed};
+use openstack_sdk::api::wait_deleted;
 
 /// Command without description in OpenAPI
 #[derive(Args)]

@@ -20,7 +20,6 @@
 //! Wraps invoking of the `share-backups/{id}` with `DELETE` method
 
 use clap::Args;
-use eyre::{OptionExt, WrapErr};
 use tracing::info;
 
 use openstack_cli_core::cli::CliArgs;
@@ -31,7 +30,7 @@ use openstack_sdk::AsyncOpenStack;
 use openstack_sdk::api::QueryAsync;
 use openstack_sdk::api::shared_file_system::v2::share_backup::delete_280;
 use openstack_sdk::api::shared_file_system::v2::share_backup::get_280 as get;
-use openstack_sdk::api::{wait_deleted, wait_for_status_typed};
+use openstack_sdk::api::wait_deleted;
 
 /// Delete a backup.
 #[derive(Args)]

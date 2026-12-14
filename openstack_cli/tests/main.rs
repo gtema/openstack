@@ -45,6 +45,8 @@ mod network;
 mod object_store;
 #[cfg(feature = "placement")]
 mod placement;
+#[cfg(feature = "shared_file_system")]
+mod shared_file_system;
 
 use assert_cmd::prelude::*;
 use clap::CommandFactory;
