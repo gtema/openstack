@@ -19,6 +19,13 @@ use clap::{Parser, Subcommand};
 use openstack_cli_core::{cli::CliArgs, error::OpenStackCliError};
 use openstack_sdk::{AsyncOpenStack, types::ServiceType};
 
+pub mod accelerator_request;
+pub mod attribute;
+pub mod deployable;
+pub mod device;
+pub mod device_profile;
+pub mod version;
+
 /// Accelerator (Cyborg) service operations
 #[derive(Parser)]
 pub struct AcceleratorCommand {
@@ -30,19 +37,35 @@ pub struct AcceleratorCommand {
 /// Accelerator resources commands
 #[allow(missing_docs)]
 #[derive(Subcommand)]
-pub enum AcceleratorCommands {}
+pub enum AcceleratorCommands {
+    AcceleratorRequest(Box<accelerator_request::AcceleratorRequestCommand>),
+    Attribute(Box<attribute::AttributeCommand>),
+    Deployable(Box<deployable::DeployableCommand>),
+    Device(Box<device::DeviceCommand>),
+    DeviceProfile(Box<device_profile::DeviceProfileCommand>),
+    Version(Box<version::VersionCommand>),
+}
 
 impl AcceleratorCommand {
     /// Perform command action
     pub async fn take_action<C: CliArgs>(
         &self,
-        _parsed_args: &C,
+        parsed_args: &C,
         session: &mut AsyncOpenStack,
     ) -> Result<(), OpenStackCliError> {
         session
             .discover_service_endpoint(&ServiceType::Accelerator)
             .await?;
 
-        Ok(())
+        match &self.command {
+            AcceleratorCommands::AcceleratorRequest(cmd) => {
+                cmd.take_action(parsed_args, session).await
+            }
+            AcceleratorCommands::Attribute(cmd) => cmd.take_action(parsed_args, session).await,
+            AcceleratorCommands::Deployable(cmd) => cmd.take_action(parsed_args, session).await,
+            AcceleratorCommands::Device(cmd) => cmd.take_action(parsed_args, session).await,
+            AcceleratorCommands::DeviceProfile(cmd) => cmd.take_action(parsed_args, session).await,
+            AcceleratorCommands::Version(cmd) => cmd.take_action(parsed_args, session).await,
+        }
     }
 }

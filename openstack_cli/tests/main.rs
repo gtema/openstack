@@ -14,6 +14,8 @@
 
 //! Integration tests of OpenStackCLI
 
+#[cfg(feature = "accelerator")]
+mod accelerator;
 mod api;
 #[cfg(feature = "baremetal")]
 mod baremetal;
