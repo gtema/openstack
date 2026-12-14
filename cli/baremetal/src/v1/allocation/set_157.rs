@@ -20,7 +20,6 @@
 //! Wraps invoking of the `v1/allocations/{allocation_id}` with `PATCH` method
 
 use clap::Args;
-use eyre::{OptionExt, WrapErr};
 use tracing::info;
 
 use openstack_cli_core::cli::CliArgs;
@@ -29,7 +28,6 @@ use openstack_cli_core::output::OutputProcessor;
 use openstack_sdk::AsyncOpenStack;
 
 use clap::ValueEnum;
-use openstack_cli_core::common::parse_key_val;
 use openstack_sdk::api::AsyncClient;
 use openstack_sdk::api::QueryAsync;
 use openstack_sdk::api::RestEndpoint;
