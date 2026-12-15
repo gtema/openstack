@@ -8853,6 +8853,12 @@ components:
                     region:
                       description: Region name of the endpoint
                       type: string
+                    region_id:
+                      description: (Since v3.2) The ID of the region that 
+                        contains the service endpoint.
+                      type: string
+                      x-openstack:
+                        min-ver: '3.2'
                     url:
                       description: The endpoint url
                       format: uri
@@ -8979,6 +8985,12 @@ components:
                         region:
                           description: Region name of the endpoint
                           type: string
+                        region_id:
+                          description: (Since v3.2) The ID of the region that 
+                            contains the service endpoint.
+                          type: string
+                          x-openstack:
+                            min-ver: '3.2'
                         url:
                           description: The endpoint url
                           format: uri
@@ -9006,7 +9018,7 @@ components:
               description: The date and time when the token expires.
               format: date-time
               type: string
-            issues_at:
+            issued_at:
               description: The date and time when the token was issued.
               format: date-time
               type: string
@@ -9034,8 +9046,7 @@ components:
                 domain:
                   properties:
                     id:
-                      description: A user domain UUID
-                      format: uuid
+                      description: A user domain ID
                       type: string
                     name:
                       description: A user domain name
@@ -9051,7 +9062,9 @@ components:
                 password_expires_at:
                   description: DateTime of the user password expiration
                   format: date-time
-                  type: string
+                  type:
+                    - 'null'
+                    - string
               type: object
           type: object
       type: object
@@ -9097,6 +9110,12 @@ components:
                         region:
                           description: Region name of the endpoint
                           type: string
+                        region_id:
+                          description: (Since v3.2) The ID of the region that 
+                            contains the service endpoint.
+                          type: string
+                          x-openstack:
+                            min-ver: '3.2'
                         url:
                           description: The endpoint url
                           format: uri
@@ -9124,7 +9143,7 @@ components:
               description: The date and time when the token expires.
               format: date-time
               type: string
-            issues_at:
+            issued_at:
               description: The date and time when the token was issued.
               format: date-time
               type: string
@@ -9152,8 +9171,7 @@ components:
                 domain:
                   properties:
                     id:
-                      description: A user domain UUID
-                      format: uuid
+                      description: A user domain ID
                       type: string
                     name:
                       description: A user domain name
@@ -9169,7 +9187,9 @@ components:
                 password_expires_at:
                   description: DateTime of the user password expiration
                   format: date-time
-                  type: string
+                  type:
+                    - 'null'
+                    - string
               type: object
           type: object
       type: object
@@ -9649,6 +9669,12 @@ components:
                         region:
                           description: Region name of the endpoint
                           type: string
+                        region_id:
+                          description: (Since v3.2) The ID of the region that 
+                            contains the service endpoint.
+                          type: string
+                          x-openstack:
+                            min-ver: '3.2'
                         url:
                           description: The endpoint url
                           format: uri
@@ -9676,7 +9702,7 @@ components:
               description: The date and time when the token expires.
               format: date-time
               type: string
-            issues_at:
+            issued_at:
               description: The date and time when the token was issued.
               format: date-time
               type: string
@@ -9704,8 +9730,7 @@ components:
                 domain:
                   properties:
                     id:
-                      description: A user domain UUID
-                      format: uuid
+                      description: A user domain ID
                       type: string
                     name:
                       description: A user domain name
@@ -9721,7 +9746,9 @@ components:
                 password_expires_at:
                   description: DateTime of the user password expiration
                   format: date-time
-                  type: string
+                  type:
+                    - 'null'
+                    - string
               type: object
           type: object
       type: object
@@ -9767,6 +9794,12 @@ components:
                         region:
                           description: Region name of the endpoint
                           type: string
+                        region_id:
+                          description: (Since v3.2) The ID of the region that 
+                            contains the service endpoint.
+                          type: string
+                          x-openstack:
+                            min-ver: '3.2'
                         url:
                           description: The endpoint url
                           format: uri
@@ -9794,7 +9827,7 @@ components:
               description: The date and time when the token expires.
               format: date-time
               type: string
-            issues_at:
+            issued_at:
               description: The date and time when the token was issued.
               format: date-time
               type: string
@@ -9822,8 +9855,7 @@ components:
                 domain:
                   properties:
                     id:
-                      description: A user domain UUID
-                      format: uuid
+                      description: A user domain ID
                       type: string
                     name:
                       description: A user domain name
@@ -9839,7 +9871,9 @@ components:
                 password_expires_at:
                   description: DateTime of the user password expiration
                   format: date-time
-                  type: string
+                  type:
+                    - 'null'
+                    - string
               type: object
           type: object
       type: object
@@ -9912,7 +9946,7 @@ components:
               description: The date and time when the token expires.
               format: date-time
               type: string
-            issues_at:
+            issued_at:
               description: The date and time when the token was issued.
               format: date-time
               type: string
@@ -9940,8 +9974,7 @@ components:
                 domain:
                   properties:
                     id:
-                      description: A user domain UUID
-                      format: uuid
+                      description: A user domain ID
                       type: string
                     name:
                       description: A user domain name
@@ -9957,7 +9990,9 @@ components:
                 password_expires_at:
                   description: DateTime of the user password expiration
                   format: date-time
-                  type: string
+                  type:
+                    - 'null'
+                    - string
               type: object
           type: object
         required_auth_methods:
@@ -10021,6 +10056,12 @@ components:
                         region:
                           description: Region name of the endpoint
                           type: string
+                        region_id:
+                          description: (Since v3.2) The ID of the region that 
+                            contains the service endpoint.
+                          type: string
+                          x-openstack:
+                            min-ver: '3.2'
                         url:
                           description: The endpoint url
                           format: uri
@@ -10050,8 +10091,7 @@ components:
                 included in tokens that are scoped to a domain.
               properties:
                 id:
-                  description: A domain UUID
-                  format: uuid
+                  description: A domain ID
                   type: string
                 name:
                   description: A domain name
@@ -10072,10 +10112,25 @@ components:
                 A `null` value indicates that the token never expires.
               format: date-time
               type: string
+            is_admin_project:
+              description: (Since v3.7) Indicates whether the project the token 
+                is scoped to is the admin project.
+              type: boolean
+              x-openstack:
+                min-ver: '3.7'
             is_domain:
               type: boolean
-            issues_at:
-              description: The date and time when the token was issued.
+            issued_at:
+              description: |-
+                The date and time when the token was issued.
+
+                The date and time stamp format is [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601):
+
+                ```
+                CCYY-MM-DDThh:mm:ss.sssZ
+                ```
+
+                For example, `2015-08-27T09:49:58.000000Z`.
               format: date-time
               type: string
             methods:
@@ -10101,12 +10156,22 @@ components:
                 representing the project the token is scoped to. This is only included in
                 tokens that are scoped to a project.
               properties:
+                domain:
+                  description: A domain object including the id and name of the 
+                    domain the project belongs to.
+                  properties:
+                    id:
+                      description: A domain ID
+                      type: string
+                    name:
+                      description: A domain name
+                      type: string
+                  type: object
                 id:
-                  description: A user domain UUID
-                  format: uuid
+                  description: A project ID
                   type: string
                 name:
-                  description: A user domain name
+                  description: A project name
                   type: string
               type: object
             roles:
@@ -10145,8 +10210,7 @@ components:
                     scoped to a domain.
                   properties:
                     id:
-                      description: A user domain UUID
-                      format: uuid
+                      description: A user domain ID
                       type: string
                     name:
                       description: A user domain name
@@ -10162,7 +10226,9 @@ components:
                 password_expires_at:
                   description: DateTime of the user password expiration
                   format: date-time
-                  type: string
+                  type:
+                    - 'null'
+                    - string
               type: object
           type: object
       type: object
@@ -10422,6 +10488,12 @@ components:
                         region:
                           description: Region name of the endpoint
                           type: string
+                        region_id:
+                          description: (Since v3.2) The ID of the region that 
+                            contains the service endpoint.
+                          type: string
+                          x-openstack:
+                            min-ver: '3.2'
                         url:
                           description: The endpoint url
                           format: uri
@@ -10451,8 +10523,7 @@ components:
                 included in tokens that are scoped to a domain.
               properties:
                 id:
-                  description: A domain UUID
-                  format: uuid
+                  description: A domain ID
                   type: string
                 name:
                   description: A domain name
@@ -10473,10 +10544,25 @@ components:
                 A `null` value indicates that the token never expires.
               format: date-time
               type: string
+            is_admin_project:
+              description: (Since v3.7) Indicates whether the project the token 
+                is scoped to is the admin project.
+              type: boolean
+              x-openstack:
+                min-ver: '3.7'
             is_domain:
               type: boolean
-            issues_at:
-              description: The date and time when the token was issued.
+            issued_at:
+              description: |-
+                The date and time when the token was issued.
+
+                The date and time stamp format is [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601):
+
+                ```
+                CCYY-MM-DDThh:mm:ss.sssZ
+                ```
+
+                For example, `2015-08-27T09:49:58.000000Z`.
               format: date-time
               type: string
             methods:
@@ -10502,12 +10588,22 @@ components:
                 representing the project the token is scoped to. This is only included in
                 tokens that are scoped to a project.
               properties:
+                domain:
+                  description: A domain object including the id and name of the 
+                    domain the project belongs to.
+                  properties:
+                    id:
+                      description: A domain ID
+                      type: string
+                    name:
+                      description: A domain name
+                      type: string
+                  type: object
                 id:
-                  description: A user domain UUID
-                  format: uuid
+                  description: A project ID
                   type: string
                 name:
-                  description: A user domain name
+                  description: A project name
                   type: string
               type: object
             roles:
@@ -10546,8 +10642,7 @@ components:
                     scoped to a domain.
                   properties:
                     id:
-                      description: A user domain UUID
-                      format: uuid
+                      description: A user domain ID
                       type: string
                     name:
                       description: A user domain name
@@ -10563,7 +10658,9 @@ components:
                 password_expires_at:
                   description: DateTime of the user password expiration
                   format: date-time
-                  type: string
+                  type:
+                    - 'null'
+                    - string
               type: object
           type: object
       type: object
@@ -14222,6 +14319,12 @@ components:
                         region:
                           description: Region name of the endpoint
                           type: string
+                        region_id:
+                          description: (Since v3.2) The ID of the region that 
+                            contains the service endpoint.
+                          type: string
+                          x-openstack:
+                            min-ver: '3.2'
                         url:
                           description: The endpoint url
                           format: uri
@@ -14249,7 +14352,7 @@ components:
               description: The date and time when the token expires.
               format: date-time
               type: string
-            issues_at:
+            issued_at:
               description: The date and time when the token was issued.
               format: date-time
               type: string
@@ -14277,8 +14380,7 @@ components:
                 domain:
                   properties:
                     id:
-                      description: A user domain UUID
-                      format: uuid
+                      description: A user domain ID
                       type: string
                     name:
                       description: A user domain name
@@ -14294,7 +14396,9 @@ components:
                 password_expires_at:
                   description: DateTime of the user password expiration
                   format: date-time
-                  type: string
+                  type:
+                    - 'null'
+                    - string
               type: object
           type: object
       type: object
@@ -14347,6 +14451,12 @@ components:
                         region:
                           description: Region name of the endpoint
                           type: string
+                        region_id:
+                          description: (Since v3.2) The ID of the region that 
+                            contains the service endpoint.
+                          type: string
+                          x-openstack:
+                            min-ver: '3.2'
                         url:
                           description: The endpoint url
                           format: uri
@@ -14374,7 +14484,7 @@ components:
               description: The date and time when the token expires.
               format: date-time
               type: string
-            issues_at:
+            issued_at:
               description: The date and time when the token was issued.
               format: date-time
               type: string
@@ -14402,8 +14512,7 @@ components:
                 domain:
                   properties:
                     id:
-                      description: A user domain UUID
-                      format: uuid
+                      description: A user domain ID
                       type: string
                     name:
                       description: A user domain name
@@ -14419,7 +14528,9 @@ components:
                 password_expires_at:
                   description: DateTime of the user password expiration
                   format: date-time
-                  type: string
+                  type:
+                    - 'null'
+                    - string
               type: object
           type: object
       type: object

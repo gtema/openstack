@@ -50,7 +50,7 @@ pub struct WebssoResponse {
     /// The date and time when the token was issued.
     #[serde(default)]
     #[structable(optional)]
-    pub issues_at: Option<String>,
+    pub issued_at: Option<String>,
 
     /// The authentication methods, which are commonly password, token, or
     /// other methods. Indicates the accumulated set of authentication methods
@@ -108,6 +108,8 @@ pub struct Endpoints {
     pub interface: Option<Interface>,
     #[serde(default)]
     pub region: Option<String>,
+    #[serde(default)]
+    pub region_id: Option<String>,
     #[serde(default)]
     pub url: Option<String>,
 }

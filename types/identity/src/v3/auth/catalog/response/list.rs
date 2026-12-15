@@ -81,5 +81,7 @@ pub struct Endpoints {
     #[serde(default)]
     pub region: Option<String>,
     #[serde(default)]
+    pub region_id: Option<String>,
+    #[serde(default)]
     pub url: Option<String>,
 }
