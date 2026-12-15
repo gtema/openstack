@@ -65,14 +65,29 @@ pub struct TokenResponse {
     #[structable(optional)]
     pub expires_at: Option<String>,
 
+    /// (Since v3.7) Indicates whether the project the token is scoped to is
+    /// the admin project.
+    #[serde(default)]
+    #[structable(optional)]
+    pub is_admin_project: Option<bool>,
+
     #[serde(default)]
     #[structable(optional)]
     pub is_domain: Option<bool>,
 
     /// The date and time when the token was issued.
+    ///
+    /// The date and time stamp format is
+    /// [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601):
+    ///
+    /// ```text
+    /// CCYY-MM-DDThh:mm:ss.sssZ
+    /// ```
+    ///
+    /// For example, `2015-08-27T09:49:58.000000Z`.
     #[serde(default)]
     #[structable(optional)]
-    pub issues_at: Option<String>,
+    pub issued_at: Option<String>,
 
     /// The authentication methods, which are commonly `password`, `token`, or
     /// other methods. Indicates the accumulated set of authentication methods
@@ -152,6 +167,8 @@ pub struct Endpoints {
     #[serde(default)]
     pub region: Option<String>,
     #[serde(default)]
+    pub region_id: Option<String>,
+    #[serde(default)]
     pub url: Option<String>,
 }
 
@@ -179,12 +196,25 @@ pub struct Domain {
     pub name: Option<String>,
 }
 
+/// A domain object including the id and name of the domain the project belongs
+/// to.
+/// `ProjectDomain` type
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct ProjectDomain {
+    #[serde(default)]
+    pub id: Option<String>,
+    #[serde(default)]
+    pub name: Option<String>,
+}
+
 /// A `project` object including the `id`, `name` and `domain` object
 /// representing the project the token is scoped to. This is only included in
 /// tokens that are scoped to a project.
 /// `Project` type
 #[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct Project {
+    #[serde(default)]
+    pub domain: Option<ProjectDomain>,
     #[serde(default)]
     pub id: Option<String>,
     #[serde(default)]
