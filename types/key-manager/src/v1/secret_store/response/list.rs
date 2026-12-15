@@ -41,12 +41,48 @@ pub struct SecretStoreResponse {
     #[structable()]
     pub name: String,
 
+    #[serde(default)]
+    #[structable(optional)]
+    pub secret_store_plugin: Option<String>,
+
     /// URL for referencing a specific secret store
     #[structable()]
     pub secret_store_ref: ResourceRef,
+
+    /// Current status of the secret store.
+    #[serde(default)]
+    #[structable(optional, serialize)]
+    pub status: Option<Status>,
 
     /// Date and time secret store was last updated
     #[serde(default)]
     #[structable(optional)]
     pub updated: Option<String>,
+}
+
+#[derive(Debug, Deserialize, Clone, Serialize)]
+pub enum Status {
+    // Active
+    #[serde(rename = "ACTIVE")]
+    Active,
+
+    // Error
+    #[serde(rename = "ERROR")]
+    Error,
+
+    // Pending
+    #[serde(rename = "PENDING")]
+    Pending,
+}
+
+impl std::str::FromStr for Status {
+    type Err = ();
+    fn from_str(input: &str) -> Result<Self, Self::Err> {
+        match input {
+            "ACTIVE" => Ok(Self::Active),
+            "ERROR" => Ok(Self::Error),
+            "PENDING" => Ok(Self::Pending),
+            _ => Err(()),
+        }
+    }
 }

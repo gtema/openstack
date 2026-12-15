@@ -22,9 +22,21 @@ use structable::{StructTable, StructTableOptions};
 /// Consumer response representation
 #[derive(Clone, Deserialize, Serialize, StructTable)]
 pub struct ConsumerResponse {
+    #[serde(default)]
+    #[structable(optional)]
+    pub created: Option<String>,
+
     /// The name of the consumer set by the user.
     #[structable()]
     pub name: String,
+
+    #[serde(default)]
+    #[structable(optional)]
+    pub status: Option<String>,
+
+    #[serde(default)]
+    #[structable(optional)]
+    pub updated: Option<String>,
 
     /// The URL for the user or service using the container.
     #[serde(rename = "URL")]

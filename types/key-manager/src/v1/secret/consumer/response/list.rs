@@ -22,6 +22,10 @@ use structable::{StructTable, StructTableOptions};
 /// Consumer response representation
 #[derive(Clone, Deserialize, Serialize, StructTable)]
 pub struct ConsumerResponse {
+    #[serde(default)]
+    #[structable(optional)]
+    pub created: Option<String>,
+
     /// Unique identifier for the resource using this secret.
     #[structable()]
     pub resource_id: String,
@@ -34,4 +38,12 @@ pub struct ConsumerResponse {
     /// Consume service type
     #[structable()]
     pub service: String,
+
+    #[serde(default)]
+    #[structable(optional)]
+    pub status: Option<String>,
+
+    #[serde(default)]
+    #[structable(optional)]
+    pub updated: Option<String>,
 }

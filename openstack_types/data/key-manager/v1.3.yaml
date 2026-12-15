@@ -1430,14 +1430,25 @@ components:
       properties:
         consumers:
           items:
+            additionalProperties: false
             properties:
               URL:
                 description: The URL for the user or service using the 
                   container.
                 type: string
+              created:
+                format: date-time
+                type: string
               name:
                 description: The name of the consumer set by the user.
                 type: string
+              status:
+                type: string
+              updated:
+                format: date-time
+                type:
+                  - 'null'
+                  - string
             required:
               - URL
               - name
@@ -2121,8 +2132,17 @@ components:
         name:
           description: store and crypto plugin name delimited by ‘+’ (plus) sign
           type: string
+        secret_store_plugin:
+          type: string
         secret_store_ref:
           description: URL for referencing a specific secret store
+          type: string
+        status:
+          description: Current status of the secret store.
+          enum:
+            - ACTIVE
+            - ERROR
+            - PENDING
           type: string
         updated:
           description: Date and time secret store was last updated
@@ -2152,8 +2172,17 @@ components:
         name:
           description: store and crypto plugin name delimited by ‘+’ (plus) sign
           type: string
+        secret_store_plugin:
+          type: string
         secret_store_ref:
           description: URL for referencing a specific secret store
+          type: string
+        status:
+          description: Current status of the secret store.
+          enum:
+            - ACTIVE
+            - ERROR
+            - PENDING
           type: string
         updated:
           description: Date and time secret store was last updated
@@ -2189,8 +2218,17 @@ components:
                 description: store and crypto plugin name delimited by ‘+’ 
                   (plus) sign
                 type: string
+              secret_store_plugin:
+                type: string
               secret_store_ref:
                 description: URL for referencing a specific secret store
+                type: string
+              status:
+                description: Current status of the secret store.
+                enum:
+                  - ACTIVE
+                  - ERROR
+                  - PENDING
                 type: string
               updated:
                 description: Date and time secret store was last updated
@@ -2224,8 +2262,17 @@ components:
         name:
           description: store and crypto plugin name delimited by ‘+’ (plus) sign
           type: string
+        secret_store_plugin:
+          type: string
         secret_store_ref:
           description: URL for referencing a specific secret store
+          type: string
+        status:
+          description: Current status of the secret store.
+          enum:
+            - ACTIVE
+            - ERROR
+            - PENDING
           type: string
         updated:
           description: Date and time secret store was last updated
@@ -2457,7 +2504,11 @@ components:
       properties:
         consumers:
           items:
+            additionalProperties: false
             properties:
+              created:
+                format: date-time
+                type: string
               resource_id:
                 description: Unique identifier for the resource using this 
                   secret.
@@ -2469,6 +2520,13 @@ components:
               service:
                 description: Consume service type
                 type: string
+              status:
+                type: string
+              updated:
+                format: date-time
+                type:
+                  - 'null'
+                  - string
             required:
               - resource_id
               - resource_type
