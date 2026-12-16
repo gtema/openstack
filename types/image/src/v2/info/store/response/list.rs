@@ -41,6 +41,7 @@ pub struct StoreResponse {
     #[structable(optional, title = "read-only", wide)]
     pub read_only: Option<String>,
 
-    #[structable(wide)]
-    pub read_random: bool,
+    #[serde(default)]
+    #[structable(optional, wide)]
+    pub read_random: Option<bool>,
 }
