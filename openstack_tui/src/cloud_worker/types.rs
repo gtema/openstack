@@ -71,6 +71,28 @@ impl From<ApiRequest> for ServiceType {
 }
 
 impl ApiRequest {
+    /// Identity of a read-only *list* request, independent of its filter.
+    ///
+    /// A newer list request with the same key makes an older one obsolete (i.e. the user
+    /// changed the filter while the previous, possibly multi-page, listing is still being
+    /// fetched), so the older one can be cancelled. `None` for everything that is not a plain
+    /// list (mutations must never be cancelled half way).
+    pub fn supersede_key(&self) -> Option<String> {
+        let mut value = serde_json::to_value(self).ok()?;
+        let mut path: Vec<String> = Vec::new();
+        // Requests serialise as nested single-key objects: `{"Network": {"Network": {"List":
+        // {<filter fields>}}}}`. Follow them down to the filter struct.
+        while let serde_json::Value::Object(map) = value {
+            if map.len() != 1 {
+                break;
+            }
+            let (key, inner) = map.into_iter().next()?;
+            path.push(key);
+            value = inner;
+        }
+        (path.last().map(String::as_str) == Some("List")).then(|| path.join("/"))
+    }
+
     /// Whether this request is a best-effort *usage probe*: a read of a
     /// quota/usage endpoint that is not guaranteed to exist on every cloud
     /// (the service may be absent, or the quota disabled server-side, e.g.
@@ -201,6 +223,32 @@ pub trait ExecuteApiRequest {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn supersede_key_for_list_ignores_filter() {
+        let a = ApiRequest::from(NetworkNetworkApiRequest::List(Box::default()));
+        let b = ApiRequest::from(NetworkNetworkApiRequest::List(Box::new(
+            NetworkNetworkList {
+                router_external: Some(true),
+                ..Default::default()
+            },
+        )));
+        assert_eq!(a.supersede_key().as_deref(), Some("Network/Network/List"));
+        assert_eq!(a.supersede_key(), b.supersede_key());
+    }
+
+    #[test]
+    fn supersede_key_differs_between_resources() {
+        let net = ApiRequest::from(NetworkNetworkApiRequest::List(Box::default()));
+        let subnet = ApiRequest::from(NetworkSubnetApiRequest::List(Box::default()));
+        assert_ne!(net.supersede_key(), subnet.supersede_key());
+    }
+
+    #[test]
+    fn supersede_key_none_for_mutations() {
+        let del = ApiRequest::from(NetworkNetworkApiRequest::Delete(Box::default()));
+        assert_eq!(del.supersede_key(), None);
+    }
+
     use super::*;
 
     #[test]

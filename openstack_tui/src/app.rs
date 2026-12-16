@@ -289,6 +289,18 @@ impl App {
         );
         // END GENERATED rust-tui-view app-insert network.security_group_rule
         // GENERATED-ANCHOR: component insert
+        // BEGIN GENERATED rust-tui-view app-insert network.floatingip_pool
+        components.insert(
+            Mode::Resource(crate::mode::NETWORK_FLOATINGIP_POOL),
+            Box::new(crate::components::network::floatingip_pools::NetworkFloatingipPools::new()),
+        );
+        // END GENERATED rust-tui-view app-insert network.floatingip_pool
+        // BEGIN GENERATED rust-tui-view app-insert network.floatingip
+        components.insert(
+            Mode::Resource(crate::mode::NETWORK_FLOATINGIP),
+            Box::new(crate::components::network::floatingips::NetworkFloatingips::new()),
+        );
+        // END GENERATED rust-tui-view app-insert network.floatingip
         // BEGIN GENERATED rust-tui-view app-insert network.subnet
         components.insert(
             Mode::Resource(crate::mode::NETWORK_SUBNET),
@@ -448,6 +460,16 @@ impl App {
                 .is_some_and(|component| component.captures_input());
         if input_captured && key != KeyEvent::new(KeyCode::Char('c'), KeyModifiers::CONTROL) {
             // Delivered to the component by `handle_events`
+        } else if key.code == KeyCode::Esc
+            && self.active_popup.is_none()
+            && let Some(request) = self
+                .components
+                .get(&self.mode)
+                .and_then(|component| component.pending_request())
+        {
+            // Esc stops the listing that is still being fetched (the pages loaded so far stay)
+            // instead of leaving the view
+            action_tx.send(Action::CancelApiRequest(request))?;
         } else if self.active_popup.is_none()
             && let Some(action) = self.config.global_keybindings.get(&vec![key])
         {
@@ -723,6 +745,11 @@ impl App {
                 Action::PerformApiRequest(ref request) => {
                     self.cloud_worker_tx
                         .send(Action::PerformApiRequest(request.clone()))?;
+                    self.render(tui)?;
+                }
+                Action::CancelApiRequest(ref request) => {
+                    self.cloud_worker_tx
+                        .send(Action::CancelApiRequest(request.clone()))?;
                     self.render(tui)?;
                 }
                 Action::ConnectToCloud(ref cloud) => {

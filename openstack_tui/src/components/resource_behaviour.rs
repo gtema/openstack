@@ -143,6 +143,15 @@ pub trait ResourceBehaviour {
         None
     }
 
+    /// Narrow down the listing received from the server. Meant for filters that the service does
+    /// not support (i.e. it silently ignores the query parameter) and which therefore need to be
+    /// applied on the client side. Called with every (partial) listing received. Default keeps
+    /// everything.
+    fn filter_response(filter: &Self::Filter, data: Vec<Value>) -> Vec<Value> {
+        let _ = filter;
+        data
+    }
+
     /// Translate an incoming Action (that is not a generic UI action) into an optional ApiRequest.
     /// Return `None` if the action is not handled specially for this resource.
     fn action_to_request(action: &Action, selected: Option<&Value>) -> Option<ApiRequest> {

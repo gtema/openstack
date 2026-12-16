@@ -12,6 +12,8 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+pub mod floatingip_pools;
+pub mod floatingips;
 pub(crate) mod generated;
 pub mod networks;
 pub mod routers;

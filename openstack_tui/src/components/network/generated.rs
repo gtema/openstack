@@ -17,6 +17,12 @@
 // once per service, as the anchor new resources' lines get inserted after.
 
 // GENERATED-ANCHOR: resource mods
+// BEGIN GENERATED rust-resource-behaviour mod floatingip_pool
+pub(crate) mod floatingip_pool;
+// END GENERATED rust-resource-behaviour mod floatingip_pool
+// BEGIN GENERATED rust-resource-behaviour mod floatingip
+pub(crate) mod floatingip;
+// END GENERATED rust-resource-behaviour mod floatingip
 // BEGIN GENERATED rust-resource-behaviour mod router
 pub(crate) mod router;
 // END GENERATED rust-resource-behaviour mod router

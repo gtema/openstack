@@ -79,6 +79,11 @@ where
         self.base.set_command_tx(tx)
     }
 
+    fn pending_request(&self) -> Option<crate::cloud_worker::types::ApiRequest> {
+        (self.base.is_loading() && B::is_filter_ready(self.base.get_filters()))
+            .then(|| B::request_from_filter(self.base.get_filters()))
+    }
+
     fn captures_input(&self) -> bool {
         self.base.is_searching()
     }
@@ -166,6 +171,11 @@ where
             if B::mode() != current_mode {
                 return Ok(None);
             }
+            // The stored filter may never have been normalised (the view was not the
+            // active one when the cloud connected), so apply defaults such as the
+            // page size and sorting before the request is built.
+            let filter = B::normalise_filter(self.base.get_filters().clone());
+            self.base.set_filters(filter);
             if !B::is_filter_ready(self.base.get_filters()) {
                 return Ok(None);
             }
@@ -208,12 +218,29 @@ where
         } = &action
         {
             if B::matches_request(request) {
-                self.base.set_data(data.clone())?;
+                // The listing is delivered page by page: keep showing it as loading until
+                // `ApiRequestFinished`
+                let loading = self.base.is_loading();
+                self.base
+                    .set_data(B::filter_response(self.base.get_filters(), data.clone()))?;
+                self.base.set_loading(loading);
                 return Ok(None);
             }
             // --- Singular API response: delegate to behaviour ---
             if let Some(action) = B::handle_singular_response_data(request, data) {
                 return Ok(Some(action));
+            }
+            return Ok(None);
+        }
+
+        // --- Request completed or cancelled: stop showing the loading state, but only when it
+        // is the request that is currently displayed (not an obsolete one) ---
+        if let Action::ApiRequestFinished(request) | Action::CancelApiRequest(request) = &action {
+            if B::matches_request(request)
+                && B::is_filter_ready(self.base.get_filters())
+                && *request == B::request_from_filter(self.base.get_filters())
+            {
+                self.base.set_loading(false);
             }
             return Ok(None);
         }
@@ -607,6 +634,122 @@ mod tests {
             None,
             "Refresh must not fire a list request while user_id is unset"
         );
+    }
+
+    #[test]
+    fn refresh_applies_default_page_size_to_inactive_view() {
+        use crate::cloud_worker::types::{self as cloud_types, ApiRequest};
+        use crate::components::network::networks::{NetworkNetworks, NetworkNetworksBehaviour};
+        use crate::components::resource_behaviour::ResourceBehaviour;
+
+        // Never normalised: the view was not active when the cloud connected
+        let mut comp: NetworkNetworks = GenericResourceView::new();
+        let result = comp
+            .update(Action::Refresh, NetworkNetworksBehaviour::mode())
+            .unwrap();
+
+        let Some(Action::PerformApiRequest(ApiRequest::Network(
+            cloud_types::NetworkApiRequest::Network(req),
+        ))) = result
+        else {
+            panic!("expected a network list request, got {result:?}");
+        };
+        let cloud_types::NetworkNetworkApiRequest::List(filter) = *req else {
+            panic!("expected a list request");
+        };
+        assert_eq!(filter.limit, Some(50));
+        assert_eq!(filter.sort_key, Some(Vec::from(["name".into()])));
+    }
+
+    /// A network view that requested its listing and is waiting for the pages
+    fn loading_network_view() -> (
+        crate::components::network::networks::NetworkNetworks,
+        crate::cloud_worker::types::ApiRequest,
+    ) {
+        use crate::components::network::networks::{NetworkNetworks, NetworkNetworksBehaviour};
+        use crate::components::resource_behaviour::ResourceBehaviour;
+
+        let mut comp: NetworkNetworks = GenericResourceView::new();
+        let Some(Action::PerformApiRequest(request)) = comp
+            .update(Action::Refresh, NetworkNetworksBehaviour::mode())
+            .unwrap()
+        else {
+            panic!("expected a list request");
+        };
+        (comp, request)
+    }
+
+    fn networks_page(count: usize) -> Vec<Value> {
+        (0..count)
+            .map(|i| serde_json::json!({"id": format!("net-{i}"), "name": format!("n{i}")}))
+            .collect()
+    }
+
+    #[test]
+    fn partial_pages_keep_loading_until_finished() {
+        use crate::components::network::networks::NetworkNetworksBehaviour;
+        use crate::components::resource_behaviour::ResourceBehaviour;
+        let mode = NetworkNetworksBehaviour::mode();
+        let (mut comp, request) = loading_network_view();
+        assert_eq!(comp.pending_request(), Some(request.clone()));
+
+        comp.update(
+            Action::ApiResponsesData {
+                request: request.clone(),
+                data: networks_page(50),
+                negotiated_version: None,
+            },
+            mode,
+        )
+        .unwrap();
+        assert!(comp.base.is_loading(), "more pages are still coming");
+        assert_eq!(comp.pending_request(), Some(request.clone()));
+
+        comp.update(Action::ApiRequestFinished(request), mode)
+            .unwrap();
+        assert!(!comp.base.is_loading());
+        assert_eq!(comp.pending_request(), None);
+    }
+
+    #[test]
+    fn finished_of_obsolete_request_is_ignored() {
+        use crate::cloud_worker::types::{self as cloud_types, ApiRequest};
+        use crate::components::network::networks::NetworkNetworksBehaviour;
+        use crate::components::resource_behaviour::ResourceBehaviour;
+        let mode = NetworkNetworksBehaviour::mode();
+        let (mut comp, _) = loading_network_view();
+        let obsolete = ApiRequest::from(cloud_types::NetworkNetworkApiRequest::List(Box::new(
+            cloud_types::NetworkNetworkList {
+                router_external: Some(true),
+                ..Default::default()
+            },
+        )));
+
+        comp.update(Action::ApiRequestFinished(obsolete), mode)
+            .unwrap();
+        assert!(comp.base.is_loading());
+    }
+
+    #[test]
+    fn cancel_stops_loading_but_keeps_loaded_pages() {
+        use crate::components::network::networks::NetworkNetworksBehaviour;
+        use crate::components::resource_behaviour::ResourceBehaviour;
+        let mode = NetworkNetworksBehaviour::mode();
+        let (mut comp, request) = loading_network_view();
+        comp.update(
+            Action::ApiResponsesData {
+                request: request.clone(),
+                data: networks_page(50),
+                negotiated_version: None,
+            },
+            mode,
+        )
+        .unwrap();
+
+        comp.update(Action::CancelApiRequest(request), mode)
+            .unwrap();
+        assert!(!comp.base.is_loading());
+        assert_eq!(comp.base.item_count(), 50);
     }
 
     #[test]

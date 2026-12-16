@@ -267,14 +267,75 @@ mode_keybindings:
       action:
         ShowResource: "network.subnet"
       description: Subnets
+    "f":
+      action:
+        ShowResource: "network.floatingip"
+      description: Floating IPs
+    "p":
+      action:
+        ShowResource: "network.floatingip_pool"
+      description: FIP Pools
+    "0":
+      action:
+        SetNetworkNetworkListFilters: {}
+      description: All
+      type: Filter
+    "1":
+      action:
+        SetNetworkNetworkListFilters: {"router_external": "true"}
+      description: External
+      type: Filter
+    "2":
+      action:
+        SetNetworkNetworkListFilters: {"provider_network_type": "flat"}
+      description: flat
+      type: Filter
+    "3":
+      action:
+        SetNetworkNetworkListFilters: {"provider_network_type": "vlan"}
+      description: vlan
+      type: Filter
+    "4":
+      action:
+        SetNetworkNetworkListFilters: {"provider_network_type": "geneve"}
+      description: geneve
+      type: Filter
   "Resource(network.router)":
     "y":
       action: DescribeApiResponse
       description: YAML
+  "Resource(network.floatingip)":
+    "y":
+      action: DescribeApiResponse
+      description: YAML
+    "n":
+      action:
+        ShowResource: "network.network"
+      description: Network
+    "r":
+      action:
+        ShowResource: "network.router"
+      description: Router
+  "Resource(network.floatingip_pool)":
+    "y":
+      action: DescribeApiResponse
+      description: YAML
+    "n":
+      action:
+        ShowResource: "network.network"
+      description: Network
+    "s":
+      action:
+        ShowResource: "network.subnet"
+      description: Subnet
   "Resource(network.subnet)":
     "y":
       action: DescribeApiResponse
       description: YAML
+    "p":
+      action:
+        ShowResource: "network.floatingip_pool"
+      description: FIP Pools
     "0":
       action:
         SetNetworkSubnetListFilters: {}
@@ -392,6 +453,10 @@ mode_aliases:
   "projects": "Resource(identity.project)"
   "recordsets (dns)": "Resource(dns.recordset)"
   "routers": "Resource(network.router)"
+  "floating ips (network)": "Resource(network.floatingip)"
+  "fip": "Resource(network.floatingip)"
+  "floating ip pools (network)": "Resource(network.floatingip_pool)"
+  "fippools": "Resource(network.floatingip_pool)"
   "security groups (network)": "Resource(network.security_group)"
   "security group rules (network)": "Resource(network.security_group_rule)"
   "servers": "Resource(compute.server)"
@@ -468,6 +533,10 @@ views:
   # network
   network.network:
     default_fields: [id, name, status, description, created_at, updated_at]
+  network.floatingip:
+    default_fields: [id, floating_ip_address, fixed_ip_address, status, floating_network_id, router_id, port_id]
+  network.floatingip_pool:
+    default_fields: [network_id, subnet_id, cidr, network_name, subnet_name]
   network.router:
     default_fields: [id, name, status, description, created_at, updated_at]
   network.subnet:

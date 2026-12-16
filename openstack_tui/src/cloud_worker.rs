@@ -24,9 +24,11 @@ use openstack_sdk::{
     config::{CloudConfig, ConfigFile},
 };
 use secrecy::SecretString;
+use std::collections::HashMap;
 use std::path::PathBuf;
 use tokio::sync::mpsc::{self, UnboundedReceiver, UnboundedSender};
 use tokio::sync::oneshot;
+use tokio::task::AbortHandle;
 use tracing::{debug, instrument, trace, warn};
 
 use futures::future::join_all;
@@ -264,8 +266,21 @@ impl Cloud {
         action_rx: &mut UnboundedReceiver<Action>,
     ) -> Result<(), TuiError> {
         self.auth_helper.set_action_tx(app_tx.clone())?;
+        // In-flight list requests by `ApiRequest::supersede_key`. Requests run in their own
+        // tasks so that a long multi-page listing neither blocks the worker nor delays the
+        // request that replaces it (i.e. after the user applied a filter).
+        let mut in_flight: HashMap<String, AbortHandle> = HashMap::new();
         while let Some(action) = action_rx.recv().await {
             debug!("Got action {:?}", action);
+            // Results of anything started against the previous cloud/region/scope are stale
+            if matches!(
+                action,
+                Action::ConnectToCloud(_) | Action::CloudChangeScope(_) | Action::SwitchToRegion(_)
+            ) {
+                for (_, handle) in in_flight.drain() {
+                    handle.abort();
+                }
+            }
             match action {
                 ref ac @ Action::ConnectToCloud(ref cloud) => {
                     match self.connect_to_cloud(cloud.clone()).await {
@@ -347,7 +362,7 @@ impl Cloud {
                     }
                 }
                 ref ac @ Action::PerformApiRequest(ref request) => {
-                    if let Some(ref mut conn) = self.cloud {
+                    if let Some(ref conn) = self.cloud {
                         // No pre-request expiry check needed: the
                         // background task from `enable_auto_renew`
                         // (spawned in `connect_to_cloud`) keeps the token
@@ -355,15 +370,42 @@ impl Cloud {
                         // MFA/SSO cloud with no stored credentials),
                         // `rest_async`'s own 401 retry falls back to
                         // `TuiAuthHelper` and prompts the user.
-                        request
-                            .execute_request(conn, request, &app_tx)
-                            .await
-                            .or_else(|err| {
-                                app_tx.send(Action::Error {
+                        in_flight.retain(|_, handle| !handle.is_finished());
+                        let key = request.supersede_key();
+                        if let Some(key) = &key
+                            && let Some(previous) = in_flight.remove(key)
+                        {
+                            debug!("Cancelling obsolete request {key}");
+                            previous.abort();
+                        }
+                        let mut conn = conn.clone();
+                        let request = request.clone();
+                        let failed_action = ac.clone();
+                        let task_tx = app_tx.clone();
+                        let handle = tokio::spawn(async move {
+                            if let Err(err) =
+                                request.execute_request(&mut conn, &request, &task_tx).await
+                            {
+                                let _ = task_tx.send(Action::Error {
                                     msg: format!("Error performing API request\n\n{err:?}"),
-                                    action: Some(Box::new(ac.clone())),
-                                })
-                            })?;
+                                    action: Some(Box::new(failed_action)),
+                                });
+                            }
+                            // Tell the UI that nothing else is coming (also after a failure).
+                            // Not reached when the task is aborted, the canceller informs the UI.
+                            let _ = task_tx.send(Action::ApiRequestFinished(request));
+                        });
+                        if let Some(key) = key {
+                            in_flight.insert(key, handle.abort_handle());
+                        }
+                    }
+                }
+                Action::CancelApiRequest(ref request) => {
+                    if let Some(key) = request.supersede_key()
+                        && let Some(handle) = in_flight.remove(&key)
+                    {
+                        debug!("Cancelling request {key}");
+                        handle.abort();
                     }
                 }
                 _ => {}

@@ -779,6 +779,45 @@ mod tests {
     }
 
     #[test]
+    fn default_config_yaml_has_floating_ip_and_external_network_bindings() {
+        let config = Config::new().expect("default config.yaml must load");
+        let bindings = config
+            .mode_keybindings
+            .get(&Mode::Resource(crate::mode::NETWORK_NETWORK))
+            .expect("Resource(network.network) keybindings must be present");
+        assert!(bindings.0.values().any(|cmd| matches!(
+            &cmd.action,
+            Action::SetNetworkNetworkListFilters(f) if f.router_external == Some(true)
+        )));
+        for network_type in ["flat", "vlan", "geneve"] {
+            assert!(
+                bindings.0.values().any(|cmd| matches!(
+                    &cmd.action,
+                    Action::SetNetworkNetworkListFilters(f)
+                    if f.provider_network_type.as_deref() == Some(network_type)
+                )),
+                "network view must filter by the {network_type} network type"
+            );
+        }
+        for key in [
+            crate::mode::NETWORK_FLOATINGIP,
+            crate::mode::NETWORK_FLOATINGIP_POOL,
+        ] {
+            assert!(
+                bindings
+                    .0
+                    .values()
+                    .any(|cmd| matches!(cmd.action, Action::ShowResource(k) if k == key)),
+                "network view must navigate to {key}"
+            );
+            assert!(
+                config.mode_keybindings.contains_key(&Mode::Resource(key)),
+                "{key} keybindings must be present"
+            );
+        }
+    }
+
+    #[test]
     fn default_config_yaml_loads_and_has_migrated_block_storage_keybindings() {
         let config = Config::new().expect("default config.yaml must load");
         let volume_mode = Mode::Resource(crate::mode::BLOCK_STORAGE_VOLUME);

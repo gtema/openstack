@@ -104,6 +104,11 @@ pub trait Component {
     fn captures_input(&self) -> bool {
         false
     }
+    /// API request of the component that is still being fetched (i.e. remaining pages are being
+    /// loaded). `Esc` cancels it instead of leaving the view.
+    fn pending_request(&self) -> Option<crate::cloud_worker::types::ApiRequest> {
+        None
+    }
     /// Handle incoming events and produce actions if necessary.
     ///
     /// # Arguments
