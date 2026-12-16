@@ -22214,8 +22214,46 @@ components:
       in: header
       name: X-Auth-Token
       type: apiKey
+    TokenlessCert:
+      type: mutualTLS
+    X-Domain-Id:
+      in: header
+      name: X-Domain-Id
+      type: apiKey
+    X-Domain-Name:
+      in: header
+      name: X-Domain-Name
+      type: apiKey
+    X-Project-Domain-Id:
+      in: header
+      name: X-Project-Domain-Id
+      type: apiKey
+    X-Project-Domain-Name:
+      in: header
+      name: X-Project-Domain-Name
+      type: apiKey
+    X-Project-Id:
+      in: header
+      name: X-Project-Id
+      type: apiKey
+    X-Project-Name:
+      in: header
+      name: X-Project-Name
+      type: apiKey
 security:
   - ApiKeyAuth: []
+  - TokenlessCert: []
+    X-Domain-Id: []
+  - TokenlessCert: []
+    X-Domain-Name: []
+  - TokenlessCert: []
+    X-Project-Id: []
+  - TokenlessCert: []
+    X-Project-Domain-Id: []
+    X-Project-Name: []
+  - TokenlessCert: []
+    X-Project-Domain-Name: []
+    X-Project-Name: []
 tags:
   - name: OS-EP-FILTER
   - name: OS-FEDERATION
