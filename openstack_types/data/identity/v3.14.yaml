@@ -8882,6 +8882,25 @@ components:
                 type: string
             type: object
           type: array
+        links:
+          additionalProperties: false
+          properties:
+            next:
+              format: uri
+              type:
+                - 'null'
+                - string
+            previous:
+              format: uri
+              type:
+                - 'null'
+                - string
+            self:
+              format: uri
+              type: string
+          required:
+            - self
+          type: object
       type: object
     AuthDomainsGetResponse:
       properties:
@@ -8903,21 +8922,16 @@ components:
                 format: uuid
                 type: string
               links:
+                additionalProperties: false
                 description: |-
                   The links to the `domain` resource.
-                items:
-                  description: Links to the resources in question. See [API 
-                    Guide / Links and 
-                    References](https://docs.openstack.org/api-guide/compute/links_and_references.html)
-                    for more info.
-                  properties:
-                    href:
-                      format: uri
-                      type: string
-                    rel:
-                      type: string
-                  type: object
-                type: array
+                properties:
+                  self:
+                    format: uri
+                    type: string
+                required:
+                  - self
+                type: object
               name:
                 description: |-
                   The name of the domain.
@@ -8925,23 +8939,24 @@ components:
             type: object
           type: array
         links:
-          description: Links to the resources in question. See [API Guide / 
-            Links and 
-            References](https://docs.openstack.org/api-guide/compute/links_and_references.html)
-            for more info.
-          items:
-            description: Links to the resources in question. See [API Guide / 
-              Links and 
-              References](https://docs.openstack.org/api-guide/compute/links_and_references.html)
-              for more info.
-            properties:
-              href:
-                format: uri
-                type: string
-              rel:
-                type: string
-            type: object
-          type: array
+          additionalProperties: false
+          properties:
+            next:
+              format: uri
+              type:
+                - 'null'
+                - string
+            previous:
+              format: uri
+              type:
+                - 'null'
+                - string
+            self:
+              format: uri
+              type: string
+          required:
+            - self
+          type: object
       type: object
     AuthOs_FederationIdentity_ProvidersProtocolsWebssoGetResponse:
       properties:
@@ -9880,23 +9895,24 @@ components:
     AuthProjectsGetResponse:
       properties:
         links:
-          description: Links to the resources in question. See [API Guide / 
-            Links and 
-            References](https://docs.openstack.org/api-guide/compute/links_and_references.html)
-            for more info.
-          items:
-            description: Links to the resources in question. See [API Guide / 
-              Links and 
-              References](https://docs.openstack.org/api-guide/compute/links_and_references.html)
-              for more info.
-            properties:
-              href:
-                format: uri
-                type: string
-              rel:
-                type: string
-            type: object
-          type: array
+          additionalProperties: false
+          properties:
+            next:
+              format: uri
+              type:
+                - 'null'
+                - string
+            previous:
+              format: uri
+              type:
+                - 'null'
+                - string
+            self:
+              format: uri
+              type: string
+          required:
+            - self
+          type: object
         projects:
           items:
             properties:
@@ -9916,21 +9932,16 @@ components:
                 format: uuid
                 type: string
               links:
+                additionalProperties: false
                 description: |-
                   The links for the `project` resource.
-                items:
-                  description: Links to the resources in question. See [API 
-                    Guide / Links and 
-                    References](https://docs.openstack.org/api-guide/compute/links_and_references.html)
-                    for more info.
-                  properties:
-                    href:
-                      format: uri
-                      type: string
-                    rel:
-                      type: string
-                  type: object
-                type: array
+                properties:
+                  self:
+                    format: uri
+                    type: string
+                required:
+                  - self
+                type: object
               name:
                 description: |-
                   The name of the project.
@@ -10004,6 +10015,27 @@ components:
       type: object
     AuthSystemGetResponse:
       properties:
+        links:
+          additionalProperties: false
+          description: |-
+            The links to the `domain` resource.
+          properties:
+            next:
+              format: uri
+              type:
+                - 'null'
+                - string
+            previous:
+              format: uri
+              type:
+                - 'null'
+                - string
+            self:
+              format: uri
+              type: string
+          required:
+            - self
+          type: object
         system:
           description: |-
             A list of systems to access based on role assignments.
@@ -13602,21 +13634,16 @@ components:
                 format: uuid
                 type: string
               links:
+                additionalProperties: false
                 description: |-
                   The links to the `domain` resource.
-                items:
-                  description: Links to the resources in question. See [API 
-                    Guide / Links and 
-                    References](https://docs.openstack.org/api-guide/compute/links_and_references.html)
-                    for more info.
-                  properties:
-                    href:
-                      format: uri
-                      type: string
-                    rel:
-                      type: string
-                  type: object
-                type: array
+                properties:
+                  self:
+                    format: uri
+                    type: string
+                required:
+                  - self
+                type: object
               name:
                 description: |-
                   The name of the domain.
@@ -13624,23 +13651,24 @@ components:
             type: object
           type: array
         links:
-          description: Links to the resources in question. See [API Guide / 
-            Links and 
-            References](https://docs.openstack.org/api-guide/compute/links_and_references.html)
-            for more info.
-          items:
-            description: Links to the resources in question. See [API Guide / 
-              Links and 
-              References](https://docs.openstack.org/api-guide/compute/links_and_references.html)
-              for more info.
-            properties:
-              href:
-                format: uri
-                type: string
-              rel:
-                type: string
-            type: object
-          type: array
+          additionalProperties: false
+          properties:
+            next:
+              format: uri
+              type:
+                - 'null'
+                - string
+            previous:
+              format: uri
+              type:
+                - 'null'
+                - string
+            self:
+              format: uri
+              type: string
+          required:
+            - self
+          type: object
       type: object
     Os_FederationIdentity_ProviderGetResponse:
       additionalProperties: true
@@ -15678,23 +15706,24 @@ components:
     Os_FederationProjectsGetResponse:
       properties:
         links:
-          description: Links to the resources in question. See [API Guide / 
-            Links and 
-            References](https://docs.openstack.org/api-guide/compute/links_and_references.html)
-            for more info.
-          items:
-            description: Links to the resources in question. See [API Guide / 
-              Links and 
-              References](https://docs.openstack.org/api-guide/compute/links_and_references.html)
-              for more info.
-            properties:
-              href:
-                format: uri
-                type: string
-              rel:
-                type: string
-            type: object
-          type: array
+          additionalProperties: false
+          properties:
+            next:
+              format: uri
+              type:
+                - 'null'
+                - string
+            previous:
+              format: uri
+              type:
+                - 'null'
+                - string
+            self:
+              format: uri
+              type: string
+          required:
+            - self
+          type: object
         projects:
           items:
             properties:
@@ -15714,21 +15743,16 @@ components:
                 format: uuid
                 type: string
               links:
+                additionalProperties: false
                 description: |-
                   The links for the `project` resource.
-                items:
-                  description: Links to the resources in question. See [API 
-                    Guide / Links and 
-                    References](https://docs.openstack.org/api-guide/compute/links_and_references.html)
-                    for more info.
-                  properties:
-                    href:
-                      format: uri
-                      type: string
-                    rel:
-                      type: string
-                  type: object
-                type: array
+                properties:
+                  self:
+                    format: uri
+                    type: string
+                required:
+                  - self
+                type: object
               name:
                 description: |-
                   The name of the project.
