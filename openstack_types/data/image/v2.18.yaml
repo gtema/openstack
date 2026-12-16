@@ -4476,7 +4476,6 @@ components:
             required:
               - id
               - properties
-              - read_random
               - type
               - weight
             type: object
@@ -4531,7 +4530,6 @@ components:
                 type: boolean
             required:
               - id
-              - read_random
             type: object
           type: array
       type: object
