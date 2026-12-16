@@ -44,14 +44,10 @@ pub struct ProjectResponse {
     pub name: Option<String>,
 }
 
-/// Links to the resources in question. See
-/// [API Guide / Links and References](https://docs.openstack.org/api-guide/compute/links_and_references.html)
-/// for more info.
+/// The links for the `project` resource.
 /// `Links` type
 #[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct Links {
-    #[serde(default)]
-    pub href: Option<String>,
-    #[serde(default)]
-    pub rel: Option<String>,
+    #[serde(rename = "self")]
+    pub _self: String,
 }
