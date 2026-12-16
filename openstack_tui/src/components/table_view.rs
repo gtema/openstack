@@ -143,6 +143,15 @@ where
         Ok(())
     }
 
+    /// Number of entries loaded so far
+    pub fn item_count(&self) -> usize {
+        self.raw_items.len()
+    }
+
+    pub fn is_loading(&self) -> bool {
+        self.is_loading
+    }
+
     pub fn set_loading(&mut self, loading: bool) {
         self.is_loading = loading;
     }
@@ -724,6 +733,17 @@ where
         if self.is_loading {
             title.push(Span::styled(
                 " ...Loading... ",
+                self.config.styles.title_loading_fg,
+            ));
+            // Pages arrive one by one: show how many entries are there so far
+            if !self.raw_items.is_empty() {
+                title.push(Span::styled(
+                    format!("({}) ", self.raw_items.len()),
+                    self.config.styles.title_details_fg,
+                ));
+            }
+            title.push(Span::styled(
+                "(esc to abort) ",
                 self.config.styles.title_loading_fg,
             ));
         } else {

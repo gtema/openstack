@@ -25,6 +25,12 @@ pub const NETWORK_SECURITY_GROUP: ViewKey = "network.security_group";
 pub const NETWORK_SECURITY_GROUP_RULE: ViewKey = "network.security_group_rule";
 // END GENERATED rust-tui-view mode-const network.security_group_rule
 // GENERATED-ANCHOR: view-key consts
+// BEGIN GENERATED rust-tui-view mode-const network.floatingip_pool
+pub const NETWORK_FLOATINGIP_POOL: ViewKey = "network.floatingip_pool";
+// END GENERATED rust-tui-view mode-const network.floatingip_pool
+// BEGIN GENERATED rust-tui-view mode-const network.floatingip
+pub const NETWORK_FLOATINGIP: ViewKey = "network.floatingip";
+// END GENERATED rust-tui-view mode-const network.floatingip
 // BEGIN GENERATED rust-tui-view mode-const network.network
 pub const NETWORK_NETWORK: ViewKey = "network.network";
 // END GENERATED rust-tui-view mode-const network.network
@@ -114,6 +120,12 @@ pub(crate) const ALL_VIEW_KEYS: &[(&str, ViewKey)] = &[
     ("NETWORK_SECURITY_GROUP_RULE", NETWORK_SECURITY_GROUP_RULE),
     // END GENERATED rust-tui-view mode-all_view_keys network.security_group_rule
     // GENERATED-ANCHOR: ALL_VIEW_KEYS entries
+    // BEGIN GENERATED rust-tui-view mode-all_view_keys network.floatingip_pool
+    ("NETWORK_FLOATINGIP_POOL", NETWORK_FLOATINGIP_POOL),
+    // END GENERATED rust-tui-view mode-all_view_keys network.floatingip_pool
+    // BEGIN GENERATED rust-tui-view mode-all_view_keys network.floatingip
+    ("NETWORK_FLOATINGIP", NETWORK_FLOATINGIP),
+    // END GENERATED rust-tui-view mode-all_view_keys network.floatingip
     // BEGIN GENERATED rust-tui-view mode-all_view_keys network.network
     ("NETWORK_NETWORK", NETWORK_NETWORK),
     // END GENERATED rust-tui-view mode-all_view_keys network.network
@@ -211,6 +223,12 @@ pub(crate) fn resolve_view_key(s: &str) -> Option<ViewKey> {
         "network.security_group_rule" => Some(NETWORK_SECURITY_GROUP_RULE),
         // END GENERATED rust-tui-view mode-resolve network.security_group_rule
         // GENERATED-ANCHOR: resolve_view_key arms
+        // BEGIN GENERATED rust-tui-view mode-resolve network.floatingip_pool
+        "network.floatingip_pool" => Some(NETWORK_FLOATINGIP_POOL),
+        // END GENERATED rust-tui-view mode-resolve network.floatingip_pool
+        // BEGIN GENERATED rust-tui-view mode-resolve network.floatingip
+        "network.floatingip" => Some(NETWORK_FLOATINGIP),
+        // END GENERATED rust-tui-view mode-resolve network.floatingip
         // BEGIN GENERATED rust-tui-view mode-resolve network.network
         "network.network" => Some(NETWORK_NETWORK),
         // END GENERATED rust-tui-view mode-resolve network.network

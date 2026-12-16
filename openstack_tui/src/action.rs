@@ -78,6 +78,10 @@ pub enum Action {
     ConnectedToCloud(Box<openstack_sdk::types::identity::v3::TokenInfo>),
     /// Perform API request
     PerformApiRequest(cloud_types::ApiRequest),
+    /// Stop fetching (the remaining pages of) the API request
+    CancelApiRequest(cloud_types::ApiRequest),
+    /// The API request completed: no more data will be delivered for it
+    ApiRequestFinished(cloud_types::ApiRequest),
     /// Propagate single resource data to components
     ApiResponseData {
         request: cloud_types::ApiRequest,
@@ -270,6 +274,14 @@ pub enum Action {
     SetNetworkSecurityGroupRuleListFilters(cloud_types::NetworkSecurityGroupRuleList),
     // END GENERATED rust-tui-view action network.security_group_rule
     // GENERATED-ANCHOR: action variants
+    // BEGIN GENERATED rust-tui-view action network.floatingip_pool
+    /// Set network.floatingip_pool filters
+    SetNetworkFloatingipPoolListFilters(cloud_types::NetworkFloatingipPoolList),
+    // END GENERATED rust-tui-view action network.floatingip_pool
+    // BEGIN GENERATED rust-tui-view action network.floatingip
+    /// Set network.floatingip filters
+    SetNetworkFloatingipListFilters(cloud_types::NetworkFloatingipList),
+    // END GENERATED rust-tui-view action network.floatingip
     // BEGIN GENERATED rust-tui-view action compute.hypervisor
     /// Set compute.hypervisor filters
     SetComputeHypervisorListFilters(cloud_types::ComputeHypervisorList),

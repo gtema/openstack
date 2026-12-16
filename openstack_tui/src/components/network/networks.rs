@@ -33,6 +33,9 @@ impl TryFrom<&serde_json::Value> for NetworkSubnetList {
     }
 }
 
+/// Server-side page size used for listing.
+const LIST_PAGE_SIZE: u32 = 50;
+
 pub struct NetworkNetworksBehaviour;
 
 impl ResourceBehaviour for NetworkNetworksBehaviour {
@@ -52,6 +55,11 @@ impl ResourceBehaviour for NetworkNetworksBehaviour {
             filter.sort_key = Some(Vec::from(["name".into()]));
             filter.sort_dir = Some(Vec::from(["asc".into()]));
         }
+        // Small server-side pages let the first rows show up quickly
+        // while the remaining pages are still being fetched.
+        if filter.limit.is_none() {
+            filter.limit = Some(LIST_PAGE_SIZE);
+        }
         filter
     }
     fn request_from_filter(filter: &Self::Filter) -> ApiRequest {
@@ -68,9 +76,10 @@ impl ResourceBehaviour for NetworkNetworksBehaviour {
         selected: Option<&serde_json::Value>,
         _filter: &Self::Filter,
     ) -> Vec<Action> {
-        if let Action::ShowResource(key) = action
-            && *key == crate::mode::NETWORK_SUBNET
-            && let Some(sel) = selected
+        let (Action::ShowResource(key), Some(sel)) = (action, selected) else {
+            return Vec::new();
+        };
+        if *key == crate::mode::NETWORK_SUBNET
             && let Ok(list) = NetworkSubnetList::try_from(sel)
         {
             return vec![
@@ -80,6 +89,34 @@ impl ResourceBehaviour for NetworkNetworksBehaviour {
                 },
                 Action::SetNetworkSubnetListFilters(list),
             ];
+        }
+        if let Some(id) = crate::components::view_render::get_str(sel, "/id") {
+            if *key == crate::mode::NETWORK_FLOATINGIP {
+                return vec![
+                    Action::Mode {
+                        mode: Mode::Resource(crate::mode::NETWORK_FLOATINGIP),
+                        stack: true,
+                    },
+                    Action::SetNetworkFloatingipListFilters(cloud_types::NetworkFloatingipList {
+                        floating_network_id: Some(id.to_string()),
+                        ..Default::default()
+                    }),
+                ];
+            }
+            if *key == crate::mode::NETWORK_FLOATINGIP_POOL {
+                return vec![
+                    Action::Mode {
+                        mode: Mode::Resource(crate::mode::NETWORK_FLOATINGIP_POOL),
+                        stack: true,
+                    },
+                    Action::SetNetworkFloatingipPoolListFilters(
+                        cloud_types::NetworkFloatingipPoolList {
+                            network_id: Some(id.to_string()),
+                            ..Default::default()
+                        },
+                    ),
+                ];
+            }
         }
         Vec::new()
     }
@@ -122,6 +159,23 @@ mod tests {
         let norm = NetworkNetworksBehaviour::normalise_filter(filter);
         assert_eq!(norm.sort_key, Some(Vec::from(["name".into()])));
         assert_eq!(norm.sort_dir, Some(Vec::from(["asc".into()])));
+    }
+
+    #[test]
+    fn normalise_filter_sets_default_limit() {
+        let norm =
+            NetworkNetworksBehaviour::normalise_filter(cloud_types::NetworkNetworkList::default());
+        assert_eq!(norm.limit, Some(50));
+    }
+
+    #[test]
+    fn normalise_filter_preserves_user_limit() {
+        let f = cloud_types::NetworkNetworkList {
+            limit: Some(10),
+            ..Default::default()
+        };
+        let norm = NetworkNetworksBehaviour::normalise_filter(f);
+        assert_eq!(norm.limit, Some(10));
     }
 
     #[test]
@@ -191,6 +245,33 @@ mod tests {
             }
         ));
         assert!(matches!(actions[1], Action::SetNetworkSubnetListFilters(_)));
+    }
+
+    #[test]
+    fn filter_carry_action_show_floating_ips_and_pools() {
+        let net = make_network("net-1", "ext");
+        let actions = NetworkNetworksBehaviour::filter_carry_action(
+            &Action::ShowResource(crate::mode::NETWORK_FLOATINGIP),
+            Some(&net),
+            &cloud_types::NetworkNetworkList::default(),
+        );
+        assert_eq!(actions.len(), 2);
+        assert!(matches!(
+            &actions[1],
+            Action::SetNetworkFloatingipListFilters(f)
+            if f.floating_network_id.as_deref() == Some("net-1")
+        ));
+        let actions = NetworkNetworksBehaviour::filter_carry_action(
+            &Action::ShowResource(crate::mode::NETWORK_FLOATINGIP_POOL),
+            Some(&net),
+            &cloud_types::NetworkNetworkList::default(),
+        );
+        assert_eq!(actions.len(), 2);
+        assert!(matches!(
+            &actions[1],
+            Action::SetNetworkFloatingipPoolListFilters(f)
+            if f.network_id.as_deref() == Some("net-1")
+        ));
     }
 
     #[test]

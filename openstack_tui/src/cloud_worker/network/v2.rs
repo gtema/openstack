@@ -27,6 +27,8 @@ use crate::action::Action;
 use crate::cloud_worker::common::CloudWorkerError;
 use crate::cloud_worker::types::{ApiRequest, ConfirmableRequest, ExecuteApiRequest};
 
+pub mod floatingip;
+pub mod floatingip_pool;
 pub mod network;
 pub mod quota;
 pub mod router;
@@ -34,6 +36,8 @@ pub mod security_group;
 pub mod security_group_rule;
 pub mod subnet;
 
+pub use floatingip::*;
+pub use floatingip_pool::*;
 pub use network::*;
 pub use quota::*;
 pub use router::*;
@@ -43,6 +47,10 @@ pub use subnet::*;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum NetworkApiRequest {
+    /// Floatingip
+    Floatingip(Box<NetworkFloatingipApiRequest>),
+    /// FloatingipPool
+    FloatingipPool(Box<NetworkFloatingipPoolApiRequest>),
     /// Network
     Network(Box<NetworkNetworkApiRequest>),
     /// Quota
@@ -60,6 +68,18 @@ pub enum NetworkApiRequest {
 impl From<NetworkApiRequest> for ApiRequest {
     fn from(item: NetworkApiRequest) -> Self {
         ApiRequest::Network(item)
+    }
+}
+
+impl From<NetworkFloatingipApiRequest> for NetworkApiRequest {
+    fn from(item: NetworkFloatingipApiRequest) -> Self {
+        NetworkApiRequest::Floatingip(Box::new(item))
+    }
+}
+
+impl From<NetworkFloatingipPoolApiRequest> for NetworkApiRequest {
+    fn from(item: NetworkFloatingipPoolApiRequest) -> Self {
+        NetworkApiRequest::FloatingipPool(Box::new(item))
     }
 }
 
@@ -102,6 +122,10 @@ impl From<NetworkSubnetApiRequest> for NetworkApiRequest {
 impl ConfirmableRequest for NetworkApiRequest {
     fn get_confirm_message(&self) -> Option<String> {
         match &self {
+            NetworkApiRequest::Floatingip(req) => req.get_confirm_message(),
+
+            NetworkApiRequest::FloatingipPool(req) => req.get_confirm_message(),
+
             NetworkApiRequest::Network(req) => req.get_confirm_message(),
 
             NetworkApiRequest::Quota(req) => req.get_confirm_message(),
@@ -124,6 +148,12 @@ impl ExecuteApiRequest for NetworkApiRequest {
         app_tx: &UnboundedSender<Action>,
     ) -> Result<(), CloudWorkerError> {
         match self {
+            NetworkApiRequest::Floatingip(req) => {
+                req.execute_request(session, request, app_tx).await?;
+            }
+            NetworkApiRequest::FloatingipPool(req) => {
+                req.execute_request(session, request, app_tx).await?;
+            }
             NetworkApiRequest::Network(req) => {
                 req.execute_request(session, request, app_tx).await?;
             }
