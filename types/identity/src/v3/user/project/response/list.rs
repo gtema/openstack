@@ -22,28 +22,61 @@ use structable::{StructTable, StructTableOptions};
 /// Project response representation
 #[derive(Clone, Deserialize, Serialize, StructTable)]
 pub struct ProjectResponse {
-    /// The description of the project.
     #[serde(default)]
     #[structable(optional, wide)]
     pub description: Option<String>,
 
-    /// The ID of the domain of the project.
+    /// The ID of the domain for the project.
     #[serde(default)]
     #[structable(optional, wide)]
     pub domain_id: Option<String>,
 
-    /// The ID of the project.
+    /// If set to `true`, project is enabled. If set to `false`, project is
+    /// disabled.
+    #[serde(default)]
+    #[structable(optional, wide)]
+    pub enabled: Option<bool>,
+
+    /// The ID for the project.
     #[serde(default)]
     #[structable(optional)]
     pub id: Option<String>,
+
+    /// If set to `true`, project is enabled. If set to `false`, project is
+    /// disabled.
+    #[serde(default)]
+    #[structable(optional, wide)]
+    pub is_domain: Option<bool>,
 
     /// The name of the project.
     #[serde(default)]
     #[structable(optional)]
     pub name: Option<String>,
 
-    /// The parent id of the project.
+    #[serde(default)]
+    #[structable(optional, serialize, wide)]
+    pub options: Option<Options>,
+
     #[serde(default)]
     #[structable(optional, wide)]
     pub parent_id: Option<String>,
+
+    #[serde(default)]
+    #[structable(optional, serialize, wide)]
+    pub tags: Option<Vec<String>>,
+}
+
+/// The links for the `project` resource.
+/// `Links` type
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct Links {
+    #[serde(default, rename = "self")]
+    pub _self: Option<String>,
+}
+
+/// `Options` type
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct Options {
+    #[serde(default)]
+    pub immutable: Option<bool>,
 }

@@ -9893,9 +9893,11 @@ components:
           type: object
       type: object
     AuthProjectsGetResponse:
+      additionalProperties: false
       properties:
         links:
           additionalProperties: false
+          description: Links for the collection of resources.
           properties:
             next:
               format: uri
@@ -9910,27 +9912,92 @@ components:
             self:
               format: uri
               type: string
+          readOnly: true
           required:
             - self
           type: object
         projects:
           items:
+            additionalProperties: true
             properties:
+              description:
+                type:
+                  - 'null'
+                  - string
               domain_id:
                 description: |-
                   The ID of the domain for the project.
-                format: uuid
-                type: string
+                maxLength: 64
+                minLength: 1
+                pattern: ^[a-zA-Z0-9-]+$
+                type:
+                  - 'null'
+                  - string
               enabled:
                 description: |-
                   If set to `true`, project is enabled. If set to
                   `false`, project is disabled.
-                type: boolean
+                enum:
+                  - ''
+                  - '0'
+                  - '1'
+                  - 'FALSE'
+                  - false
+                  - 'False'
+                  - N
+                  - OFF
+                  - ON
+                  - 'TRUE'
+                  - true
+                  - 'True'
+                  - Y
+                  - 'false'
+                  - n
+                  - no
+                  - off
+                  - on
+                  - 'true'
+                  - y
+                  - yes
+                type:
+                  - boolean
+                  - 'null'
+                  - string
               id:
                 description: |-
                   The ID for the project.
-                format: uuid
+                readOnly: true
                 type: string
+              is_domain:
+                description: |-
+                  If set to `true`, project is enabled. If set to
+                  `false`, project is disabled.
+                enum:
+                  - ''
+                  - '0'
+                  - '1'
+                  - 'FALSE'
+                  - false
+                  - 'False'
+                  - N
+                  - OFF
+                  - ON
+                  - 'TRUE'
+                  - true
+                  - 'True'
+                  - Y
+                  - 'false'
+                  - n
+                  - no
+                  - off
+                  - on
+                  - 'true'
+                  - y
+                  - yes
+                type:
+                  - boolean
+                  - 'null'
+                  - string
               links:
                 additionalProperties: false
                 description: |-
@@ -9939,15 +10006,50 @@ components:
                   self:
                     format: uri
                     type: string
-                required:
-                  - self
+                readOnly: true
                 type: object
               name:
                 description: |-
                   The name of the project.
+                maxLength: 64
+                minLength: 1
+                pattern: '[\S]+'
                 type: string
+              options:
+                additionalProperties: false
+                properties:
+                  immutable:
+                    enum:
+                      - 
+                      - false
+                      - true
+                    type:
+                      - boolean
+                      - 'null'
+                type: object
+              parent_id:
+                maxLength: 64
+                minLength: 1
+                pattern: ^[a-zA-Z0-9-]+$
+                type:
+                  - 'null'
+                  - string
+              tags:
+                items:
+                  maxLength: 255
+                  minLength: 1
+                  pattern: ^[^,/]*$
+                  type: string
+                maxItems: 80
+                required: []
+                type: array
+                uniqueItems: true
             type: object
           type: array
+        truncated:
+          description: Flag indicating that the amount of entities exceeds 
+            global response limit
+          type: boolean
       type: object
     AuthReceiptSchema:
       properties:
@@ -15704,9 +15806,11 @@ components:
           type: array
       type: object
     Os_FederationProjectsGetResponse:
+      additionalProperties: false
       properties:
         links:
           additionalProperties: false
+          description: Links for the collection of resources.
           properties:
             next:
               format: uri
@@ -15721,27 +15825,92 @@ components:
             self:
               format: uri
               type: string
+          readOnly: true
           required:
             - self
           type: object
         projects:
           items:
+            additionalProperties: true
             properties:
+              description:
+                type:
+                  - 'null'
+                  - string
               domain_id:
                 description: |-
                   The ID of the domain for the project.
-                format: uuid
-                type: string
+                maxLength: 64
+                minLength: 1
+                pattern: ^[a-zA-Z0-9-]+$
+                type:
+                  - 'null'
+                  - string
               enabled:
                 description: |-
                   If set to `true`, project is enabled. If set to
                   `false`, project is disabled.
-                type: boolean
+                enum:
+                  - ''
+                  - '0'
+                  - '1'
+                  - 'FALSE'
+                  - false
+                  - 'False'
+                  - N
+                  - OFF
+                  - ON
+                  - 'TRUE'
+                  - true
+                  - 'True'
+                  - Y
+                  - 'false'
+                  - n
+                  - no
+                  - off
+                  - on
+                  - 'true'
+                  - y
+                  - yes
+                type:
+                  - boolean
+                  - 'null'
+                  - string
               id:
                 description: |-
                   The ID for the project.
-                format: uuid
+                readOnly: true
                 type: string
+              is_domain:
+                description: |-
+                  If set to `true`, project is enabled. If set to
+                  `false`, project is disabled.
+                enum:
+                  - ''
+                  - '0'
+                  - '1'
+                  - 'FALSE'
+                  - false
+                  - 'False'
+                  - N
+                  - OFF
+                  - ON
+                  - 'TRUE'
+                  - true
+                  - 'True'
+                  - Y
+                  - 'false'
+                  - n
+                  - no
+                  - off
+                  - on
+                  - 'true'
+                  - y
+                  - yes
+                type:
+                  - boolean
+                  - 'null'
+                  - string
               links:
                 additionalProperties: false
                 description: |-
@@ -15750,15 +15919,50 @@ components:
                   self:
                     format: uri
                     type: string
-                required:
-                  - self
+                readOnly: true
                 type: object
               name:
                 description: |-
                   The name of the project.
+                maxLength: 64
+                minLength: 1
+                pattern: '[\S]+'
                 type: string
+              options:
+                additionalProperties: false
+                properties:
+                  immutable:
+                    enum:
+                      - 
+                      - false
+                      - true
+                    type:
+                      - boolean
+                      - 'null'
+                type: object
+              parent_id:
+                maxLength: 64
+                minLength: 1
+                pattern: ^[a-zA-Z0-9-]+$
+                type:
+                  - 'null'
+                  - string
+              tags:
+                items:
+                  maxLength: 255
+                  minLength: 1
+                  pattern: ^[^,/]*$
+                  type: string
+                maxItems: 80
+                required: []
+                type: array
+                uniqueItems: true
             type: object
           type: array
+        truncated:
+          description: Flag indicating that the amount of entities exceeds 
+            global response limit
+          type: boolean
       type: object
     Os_FederationSaml2MetadataGetResponse:
       description: Identity Provider metadata information in XML format
@@ -22207,31 +22411,163 @@ components:
         - user
       type: object
     UsersProjectsGetResponse:
+      additionalProperties: false
       properties:
+        links:
+          additionalProperties: false
+          description: Links for the collection of resources.
+          properties:
+            next:
+              format: uri
+              type:
+                - 'null'
+                - string
+            previous:
+              format: uri
+              type:
+                - 'null'
+                - string
+            self:
+              format: uri
+              type: string
+          readOnly: true
+          required:
+            - self
+          type: object
         projects:
-          description: A list of project objects
           items:
+            additionalProperties: true
             properties:
               description:
-                description: The description of the project.
-                type: string
+                type:
+                  - 'null'
+                  - string
               domain_id:
-                description: The ID of the domain of the project.
-                format: uuid
-                type: string
+                description: |-
+                  The ID of the domain for the project.
+                maxLength: 64
+                minLength: 1
+                pattern: ^[a-zA-Z0-9-]+$
+                type:
+                  - 'null'
+                  - string
+              enabled:
+                description: |-
+                  If set to `true`, project is enabled. If set to
+                  `false`, project is disabled.
+                enum:
+                  - ''
+                  - '0'
+                  - '1'
+                  - 'FALSE'
+                  - false
+                  - 'False'
+                  - N
+                  - OFF
+                  - ON
+                  - 'TRUE'
+                  - true
+                  - 'True'
+                  - Y
+                  - 'false'
+                  - n
+                  - no
+                  - off
+                  - on
+                  - 'true'
+                  - y
+                  - yes
+                type:
+                  - boolean
+                  - 'null'
+                  - string
               id:
-                description: The ID of the project.
-                format: uuid
+                description: |-
+                  The ID for the project.
+                readOnly: true
                 type: string
+              is_domain:
+                description: |-
+                  If set to `true`, project is enabled. If set to
+                  `false`, project is disabled.
+                enum:
+                  - ''
+                  - '0'
+                  - '1'
+                  - 'FALSE'
+                  - false
+                  - 'False'
+                  - N
+                  - OFF
+                  - ON
+                  - 'TRUE'
+                  - true
+                  - 'True'
+                  - Y
+                  - 'false'
+                  - n
+                  - no
+                  - off
+                  - on
+                  - 'true'
+                  - y
+                  - yes
+                type:
+                  - boolean
+                  - 'null'
+                  - string
+              links:
+                additionalProperties: false
+                description: |-
+                  The links for the `project` resource.
+                properties:
+                  self:
+                    format: uri
+                    type: string
+                readOnly: true
+                type: object
               name:
-                description: The name of the project.
+                description: |-
+                  The name of the project.
+                maxLength: 64
+                minLength: 1
+                pattern: '[\S]+'
                 type: string
+              options:
+                additionalProperties: false
+                properties:
+                  immutable:
+                    enum:
+                      - 
+                      - false
+                      - true
+                    type:
+                      - boolean
+                      - 'null'
+                type: object
               parent_id:
-                description: The parent id of the project.
-                format: uuid
-                type: string
+                maxLength: 64
+                minLength: 1
+                pattern: ^[a-zA-Z0-9-]+$
+                type:
+                  - 'null'
+                  - string
+              tags:
+                items:
+                  maxLength: 255
+                  minLength: 1
+                  pattern: ^[^,/]*$
+                  type: string
+                maxItems: 80
+                required: []
+                type: array
+                uniqueItems: true
             type: object
           type: array
+        truncated:
+          description: Flag indicating that the amount of entities exceeds 
+            global response limit
+          type: boolean
       type: object
   securitySchemes:
     ApiKeyAuth:
