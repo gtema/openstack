@@ -3757,7 +3757,7 @@ checksum = "7e036b411754132fd6b74e94b74e9a13c5cf606fa93d1885c35860d3060820b1"
 
 [[package]]
 name = "openstack-cli-accelerator"
-version = "0.1.0"
+version = "0.16.0"
 dependencies = [
  "clap",
  "eyre",
@@ -3772,7 +3772,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-cli-api"
-version = "0.15.0"
+version = "0.16.0"
 dependencies = [
  "clap",
  "eyre",
@@ -3785,7 +3785,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-cli-auth"
-version = "0.15.0"
+version = "0.16.0"
 dependencies = [
  "clap",
  "dialoguer",
@@ -3802,7 +3802,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-cli-baremetal"
-version = "0.1.0"
+version = "0.16.0"
 dependencies = [
  "clap",
  "eyre",
@@ -3817,7 +3817,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-cli-block-storage"
-version = "0.15.0"
+version = "0.16.0"
 dependencies = [
  "clap",
  "eyre",
@@ -3832,7 +3832,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-cli-catalog"
-version = "0.15.0"
+version = "0.16.0"
 dependencies = [
  "clap",
  "openstack-cli-core",
@@ -3846,7 +3846,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-cli-compute"
-version = "0.15.0"
+version = "0.16.0"
 dependencies = [
  "base64 0.23.1",
  "clap",
@@ -3868,7 +3868,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-cli-config"
-version = "0.15.0"
+version = "0.16.0"
 dependencies = [
  "clap",
  "config",
@@ -3892,7 +3892,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-cli-container-infrastructure-management"
-version = "0.15.0"
+version = "0.16.0"
 dependencies = [
  "clap",
  "eyre",
@@ -3907,7 +3907,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-cli-core"
-version = "0.15.0"
+version = "0.16.0"
 dependencies = [
  "base64 0.23.1",
  "clap",
@@ -3939,7 +3939,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-cli-dns"
-version = "0.15.0"
+version = "0.16.0"
 dependencies = [
  "clap",
  "eyre",
@@ -3954,7 +3954,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-cli-identity"
-version = "0.15.0"
+version = "0.16.0"
 dependencies = [
  "base64 0.23.1",
  "clap",
@@ -3974,7 +3974,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-cli-image"
-version = "0.15.0"
+version = "0.16.0"
 dependencies = [
  "clap",
  "eyre",
@@ -3990,7 +3990,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-cli-key-manager"
-version = "0.1.0"
+version = "0.16.0"
 dependencies = [
  "clap",
  "eyre",
@@ -4005,7 +4005,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-cli-load-balancer"
-version = "0.15.0"
+version = "0.16.0"
 dependencies = [
  "clap",
  "eyre",
@@ -4020,7 +4020,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-cli-network"
-version = "0.15.0"
+version = "0.16.0"
 dependencies = [
  "clap",
  "eyre",
@@ -4035,7 +4035,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-cli-object-store"
-version = "0.15.0"
+version = "0.16.0"
 dependencies = [
  "bytes",
  "clap",
@@ -4053,7 +4053,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-cli-placement"
-version = "0.15.0"
+version = "0.16.0"
 dependencies = [
  "clap",
  "eyre",
@@ -4068,7 +4068,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-cli-plugin"
-version = "0.13.9"
+version = "0.16.0"
 dependencies = [
  "clap",
  "dialoguer",
@@ -4083,7 +4083,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-cli-resource-optimization"
-version = "0.1.0"
+version = "0.16.0"
 dependencies = [
  "clap",
  "eyre",
@@ -4098,7 +4098,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-cli-shared-file-system"
-version = "0.1.0"
+version = "0.16.0"
 dependencies = [
  "clap",
  "eyre",
@@ -4113,7 +4113,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-sdk-accelerator"
-version = "0.1.0"
+version = "0.25.0"
 dependencies = [
  "bytes",
  "derive_builder",
@@ -4244,7 +4244,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-sdk-auth-oidcaccesstoken"
-version = "0.22.9"
+version = "0.24.0"
 dependencies = [
  "async-trait",
  "httpmock",
@@ -4403,7 +4403,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-sdk-baremetal"
-version = "0.1.0"
+version = "0.25.0"
 dependencies = [
  "bytes",
  "derive_builder",
@@ -4419,7 +4419,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-sdk-block-storage"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "bytes",
  "derive_builder",
@@ -4435,7 +4435,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-sdk-compute"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "bytes",
  "derive_builder",
@@ -4451,7 +4451,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-sdk-container-infrastructure-management"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "bytes",
  "derive_builder",
@@ -4467,7 +4467,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-sdk-dns"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "bytes",
  "derive_builder",
@@ -4483,7 +4483,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-sdk-identity"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "bytes",
  "derive_builder",
@@ -4500,7 +4500,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-sdk-image"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "bytes",
  "derive_builder",
@@ -4517,7 +4517,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-sdk-key-manager"
-version = "0.1.0"
+version = "0.25.0"
 dependencies = [
  "bytes",
  "derive_builder",
@@ -4533,7 +4533,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-sdk-load-balancer"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "bytes",
  "derive_builder",
@@ -4549,7 +4549,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-sdk-network"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "bytes",
  "derive_builder",
@@ -4565,7 +4565,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-sdk-object-store"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "async-trait",
  "bytes",
@@ -4583,7 +4583,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-sdk-placement"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "bytes",
  "derive_builder",
@@ -4599,7 +4599,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-sdk-plugin-wasm"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
@@ -4628,7 +4628,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-sdk-resource-optimization"
-version = "0.1.0"
+version = "0.25.0"
 dependencies = [
  "bytes",
  "derive_builder",
@@ -4644,7 +4644,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-sdk-shared-file-system"
-version = "0.1.0"
+version = "0.25.0"
 dependencies = [
  "bytes",
  "derive_builder",
@@ -4680,7 +4680,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-types-accelerator"
-version = "0.1.0"
+version = "0.25.0"
 dependencies = [
  "openstack-types-core",
  "serde",
@@ -4690,7 +4690,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-types-baremetal"
-version = "0.1.0"
+version = "0.25.0"
 dependencies = [
  "openstack-types-core",
  "serde",
@@ -4700,7 +4700,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-types-block-storage"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "openstack-types-core",
  "serde",
@@ -4710,7 +4710,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-types-compute"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "openstack-types-core",
  "serde",
@@ -4720,7 +4720,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-types-container-infrastructure-management"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -4729,7 +4729,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-types-core"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -4737,7 +4737,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-types-dns"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -4746,7 +4746,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-types-identity"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -4755,7 +4755,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-types-image"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -4764,7 +4764,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-types-key-manager"
-version = "0.1.0"
+version = "0.25.0"
 dependencies = [
  "openstack-types-core",
  "serde",
@@ -4774,7 +4774,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-types-load-balancer"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "openstack-types-core",
  "serde",
@@ -4784,7 +4784,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-types-network"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "openstack-types-core",
  "serde",
@@ -4794,7 +4794,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-types-object-store"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "serde",
  "structable",
@@ -4802,7 +4802,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-types-placement"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -4811,7 +4811,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-types-resource-optimization"
-version = "0.1.0"
+version = "0.25.0"
 dependencies = [
  "openstack-types-core",
  "serde",
@@ -4821,7 +4821,7 @@ dependencies = [
 
 [[package]]
 name = "openstack-types-shared-file-system"
-version = "0.1.0"
+version = "0.25.0"
 dependencies = [
  "openstack-types-core",
  "serde",
@@ -4831,7 +4831,7 @@ dependencies = [
 
 [[package]]
 name = "openstack_cli"
-version = "0.15.0"
+version = "0.16.0"
 dependencies = [
  "assert_cmd",
  "clap",
@@ -4877,7 +4877,7 @@ dependencies = [
 
 [[package]]
 name = "openstack_sdk"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "arc-swap",
  "async-trait",
@@ -4954,7 +4954,7 @@ dependencies = [
 
 [[package]]
 name = "openstack_sdk_core"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
@@ -4989,7 +4989,7 @@ dependencies = [
 
 [[package]]
 name = "openstack_tui"
-version = "0.15.0"
+version = "0.16.0"
 dependencies = [
  "async-trait",
  "clap",
@@ -5031,7 +5031,7 @@ dependencies = [
 
 [[package]]
 name = "openstack_types"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "openstack-types-accelerator",
  "openstack-types-baremetal",

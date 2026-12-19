@@ -7,6 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.25.0](https://github.com/gtema/openstack/compare/openstack_types-v0.24.0...openstack_types-v0.25.0) - 2026-12-19
+
+### Added
+
+- Add tokenless auth headers to openapi ([#2286](https://github.com/gtema/openstack/pull/2286))
+- *(ironic)* Build sdk and cli ([#2265](https://github.com/gtema/openstack/pull/2265))
+- *(watcher)* Generate types, sdk and cli ([#2263](https://github.com/gtema/openstack/pull/2263))
+- *(image)* Expand few usage schemas ([#2258](https://github.com/gtema/openstack/pull/2258))
+- Bootstrap sdk/cli for 4 new services ([#2241](https://github.com/gtema/openstack/pull/2241))
+
+### Fixed
+
+- *(glance)* Info stores required parameters ([#2289](https://github.com/gtema/openstack/pull/2289))
+- *(keystone)* Switch links to object instead of array ([#2287](https://github.com/gtema/openstack/pull/2287))
+- *(identity)* Auth schemas ([#2285](https://github.com/gtema/openstack/pull/2285))
+- *(barbican)* Add parameters to consumers and secret_stores ([#2284](https://github.com/gtema/openstack/pull/2284))
+- *(glance)* vendored schemas ([#2276](https://github.com/gtema/openstack/pull/2276))
+- *(load-balancer)* Removed empty stub body ([#2257](https://github.com/gtema/openstack/pull/2257))
+- *(barbican)* Match canonical path for 2 endpoints ([#2256](https://github.com/gtema/openstack/pull/2256))
+- *(cinder)* Vendored schemas ([#2251](https://github.com/gtema/openstack/pull/2251))
+- *(placement)* Allocation and inventories responses ([#2249](https://github.com/gtema/openstack/pull/2249))
+- *(baremetal)* Regenerate baremetal ([#2244](https://github.com/gtema/openstack/pull/2244))
+- *(placement)* Regenerate placement ([#2243](https://github.com/gtema/openstack/pull/2243))
+
+### Other
+
+- *(keystone)* use Keystone's schema where available ([#2291](https://github.com/gtema/openstack/pull/2291))
+- Replace latest openapi spec with symlink ([#2253](https://github.com/gtema/openstack/pull/2253))
+- *(image)* Regenerate image ([#2250](https://github.com/gtema/openstack/pull/2250))
+- *(placement)* Extract schemas and versions by introspection ([#2247](https://github.com/gtema/openstack/pull/2247))
+- Regenerate baremetal ([#2246](https://github.com/gtema/openstack/pull/2246))
+- Regenerate compute ([#2245](https://github.com/gtema/openstack/pull/2245))
+
 ## [0.24.0](https://github.com/gtema/openstack/compare/openstack_types-v0.23.0...openstack_types-v0.24.0) - 2026-12-07
 
 ### Added
