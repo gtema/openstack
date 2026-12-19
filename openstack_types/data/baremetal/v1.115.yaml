@@ -9285,22 +9285,20 @@ components:
           type: array
         nodes:
           items:
-            items:
-              additionalProperties: false
-              properties:
-                href:
-                  format: uri
-                  type: string
-                rel:
-                  enum:
-                    - bookmark
-                    - self
-                  type: string
-              required:
-                - href
-                - rel
-              type: object
-            type: array
+            additionalProperties: false
+            properties:
+              href:
+                format: uri
+                type: string
+              rel:
+                enum:
+                  - bookmark
+                  - self
+                type: string
+            required:
+              - href
+              - rel
+            type: object
           type: array
         updated_at:
           format: date-time
@@ -9358,8 +9356,8 @@ components:
             - object
         links:
           description: |-
-            A list of relative links. Includes the self and
-            bookmark links.
+            Links to the collection of nodes contained in
+            this chassis.
           items:
             additionalProperties: false
             properties:
@@ -9381,25 +9379,20 @@ components:
             Links to the collection of nodes contained in
             this chassis.
           items:
-            description: |-
-              A list of relative links. Includes the self and
-              bookmark links.
-            items:
-              additionalProperties: false
-              properties:
-                href:
-                  format: uri
-                  type: string
-                rel:
-                  enum:
-                    - bookmark
-                    - self
-                  type: string
-              required:
-                - href
-                - rel
-              type: object
-            type: array
+            additionalProperties: false
+            properties:
+              href:
+                format: uri
+                type: string
+              rel:
+                enum:
+                  - bookmark
+                  - self
+                type: string
+            required:
+              - href
+              - rel
+            type: object
           type: array
         updated_at:
           description: |-
@@ -9462,22 +9455,20 @@ components:
                 type: array
               nodes:
                 items:
-                  items:
-                    additionalProperties: false
-                    properties:
-                      href:
-                        format: uri
-                        type: string
-                      rel:
-                        enum:
-                          - bookmark
-                          - self
-                        type: string
-                    required:
-                      - href
-                      - rel
-                    type: object
-                  type: array
+                  additionalProperties: false
+                  properties:
+                    href:
+                      format: uri
+                      type: string
+                    rel:
+                      enum:
+                        - bookmark
+                        - self
+                      type: string
+                  required:
+                    - href
+                    - rel
+                  type: object
                 type: array
               updated_at:
                 format: date-time
@@ -9526,8 +9517,8 @@ components:
                   - object
               links:
                 description: |-
-                  A list of relative links. Includes the self and
-                  bookmark links.
+                  Links to the collection of nodes contained in
+                  this chassis.
                 items:
                   additionalProperties: false
                   properties:
@@ -9549,25 +9540,20 @@ components:
                   Links to the collection of nodes contained in
                   this chassis.
                 items:
-                  description: |-
-                    A list of relative links. Includes the self and
-                    bookmark links.
-                  items:
-                    additionalProperties: false
-                    properties:
-                      href:
-                        format: uri
-                        type: string
-                      rel:
-                        enum:
-                          - bookmark
-                          - self
-                        type: string
-                    required:
-                      - href
-                      - rel
-                    type: object
-                  type: array
+                  additionalProperties: false
+                  properties:
+                    href:
+                      format: uri
+                      type: string
+                    rel:
+                      enum:
+                        - bookmark
+                        - self
+                      type: string
+                  required:
+                    - href
+                    - rel
+                  type: object
                 type: array
               updated_at:
                 description: |-
@@ -9640,8 +9626,8 @@ components:
             - object
         links:
           description: |-
-            A list of relative links. Includes the self and
-            bookmark links.
+            Links to the collection of nodes contained in
+            this chassis.
           items:
             additionalProperties: false
             properties:
@@ -9663,25 +9649,20 @@ components:
             Links to the collection of nodes contained in
             this chassis.
           items:
-            description: |-
-              A list of relative links. Includes the self and
-              bookmark links.
-            items:
-              additionalProperties: false
-              properties:
-                href:
-                  format: uri
-                  type: string
-                rel:
-                  enum:
-                    - bookmark
-                    - self
-                  type: string
-              required:
-                - href
-                - rel
-              type: object
-            type: array
+            additionalProperties: false
+            properties:
+              href:
+                format: uri
+                type: string
+              rel:
+                enum:
+                  - bookmark
+                  - self
+                type: string
+            required:
+              - href
+              - rel
+            type: object
           type: array
         updated_at:
           description: |-
@@ -12879,9 +12860,10 @@ components:
           type: integer
         sensitive:
           description: |-
-            Indicates whether the rule contains sensitive information. A sensitive
-            rule will also have the ability to see sensitive fields on inspection
-            data.
+            Indicates whether the rule contains sensitive information. The
+            conditions and actions of a sensitive rule are not returned by the API.
+            If the `[inspection_rules]mask_secrets` option is `sensitive`, a
+            sensitive rule also sees unmasked secrets in the inspection data.
           type:
             - boolean
             - 'null'

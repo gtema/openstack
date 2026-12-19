@@ -77,9 +77,10 @@ pub struct InspectionRuleCommand {
     #[arg(help_heading = "Body parameters", long)]
     priority: Option<u32>,
 
-    /// Indicates whether the rule contains sensitive information. A sensitive
-    /// rule will also have the ability to see sensitive fields on inspection
-    /// data.
+    /// Indicates whether the rule contains sensitive information. The
+    /// conditions and actions of a sensitive rule are not returned by the API.
+    /// If the `[inspection_rules]mask_secrets` option is `sensitive`, a
+    /// sensitive rule also sees unmasked secrets in the inspection data.
     #[arg(action=clap::ArgAction::Set, help_heading = "Body parameters", long)]
     sensitive: Option<Option<bool>>,
 
