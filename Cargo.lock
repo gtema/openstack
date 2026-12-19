@@ -2903,6 +2903,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "itertools"
+version = "0.16.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "de7aab33a5f321dcd218eee5771b2b5fab21fcc09c39b40b7e2adb8fd882bfe8"
+dependencies = [
+ "either",
+]
+
+[[package]]
 name = "itoa"
 version = "1.0.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3910,7 +3919,7 @@ dependencies = [
  "eyre",
  "http",
  "indicatif",
- "itertools 0.15.0",
+ "itertools 0.16.0",
  "openstack-sdk-auth-core",
  "openstack_sdk_core",
  "owo-colors",
@@ -4957,7 +4966,7 @@ dependencies = [
  "futures-util",
  "http",
  "httpmock",
- "itertools 0.15.0",
+ "itertools 0.16.0",
  "jiff 1.1.0",
  "openstack-sdk-auth-core",
  "postcard",
@@ -4993,7 +5002,7 @@ dependencies = [
  "edit",
  "eyre",
  "futures",
- "itertools 0.15.0",
+ "itertools 0.16.0",
  "jiff 1.1.0",
  "jsonschema",
  "open",
