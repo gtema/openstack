@@ -77,7 +77,7 @@ hyper = { version = "^1.11" }
 hyper-util = { version = "^0.1" }
 indexmap = { version = "^2.14" }
 inventory = { version = "0.3" }
-itertools = { version = "^0.15" }
+itertools = { version = "^0.16.0" }
 jiff = { version = "^1.0", default-features = false, features = ["std", "serde"] }
 jsonschema = { version = "0.65", default-features = false }
 json-patch = { version = "^6.0.0" }
