@@ -12,6 +12,7 @@ repository.workspace = true
 async-trait.workspace = true
 base64.workspace = true
 derive_builder.workspace = true
+dialoguer = { workspace = true, features = ["password"] }
 inventory.workspace = true
 openstack-sdk-auth-core.workspace = true
 secrecy.workspace = true
@@ -23,6 +24,10 @@ tokio = { workspace = true, features = ["rt"] }
 url.workspace = true
 webauthn-authenticator-rs.workspace = true
 webauthn-rs-proto.workspace = true
+
+[target.'cfg(unix)'.dev-dependencies]
+nix = { version = "0.32", features = ["term"] }
+rexpect = "0.7"
 
 [lints]
 workspace = true

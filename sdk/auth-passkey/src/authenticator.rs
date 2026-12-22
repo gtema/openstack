@@ -17,10 +17,9 @@ use webauthn_authenticator_rs::{
     AuthenticatorBackend,
     ctap2::select_one_device,
     transport::{AnyTransport, Transport},
-    ui::Cli,
 };
 
-use crate::PasskeyError;
+use crate::{PasskeyError, ui::TerminalUi};
 
 /// Run closure with the first available CTAP2 authenticator.
 ///
@@ -34,7 +33,7 @@ where
     let handle = tokio::runtime::Handle::current();
     tokio::task::spawn_blocking(move || {
         handle.block_on(async {
-            let ui = Cli {};
+            let ui = TerminalUi;
             let transport = AnyTransport::new().await?;
             let stream = transport.watch().await?;
             let mut auth = select_one_device(stream, &ui)

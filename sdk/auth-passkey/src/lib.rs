@@ -32,6 +32,7 @@ mod authenticator;
 mod error;
 mod finish;
 mod start;
+mod ui;
 
 use secrecy::{ExposeSecret, SecretString};
 use serde_json::{Value, json};
