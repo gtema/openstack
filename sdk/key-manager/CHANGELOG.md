@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.25.0](https://github.com/gtema/openstack/compare/openstack-sdk-key-manager-v0.1.0...openstack-sdk-key-manager-v0.25.0) - 2026-12-22
+
+### Fixed
+
+- *(barbican)* Add parameters to consumers and secret_stores ([#2284](https://github.com/gtema/openstack/pull/2284))
+- *(barbican)* Match canonical path for 2 endpoints ([#2256](https://github.com/gtema/openstack/pull/2256))
+
 ## [0.1.0](https://github.com/gtema/openstack/releases/tag/openstack-sdk-key-manager-v0.1.0) - 2026-12-07
 
 ### Added

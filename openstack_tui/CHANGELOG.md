@@ -6,6 +6,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.0](https://github.com/gtema/openstack/compare/openstack_tui-v0.15.0...openstack_tui-v0.16.0) - 2026-12-22
+
+### Added
+
+- *(tui)* Add floating ip views and filters ([#2288](https://github.com/gtema/openstack/pull/2288))
+- Bootstrap sdk/cli for 4 new services ([#2241](https://github.com/gtema/openstack/pull/2241))
+
+### Fixed
+
+- *(tui)* Keep input responsive during listing ([#2301](https://github.com/gtema/openstack/pull/2301))
+- *(cinder)* Vendored schemas ([#2251](https://github.com/gtema/openstack/pull/2251))
+
 ## [0.15.0](https://github.com/gtema/openstack/compare/openstack_tui-v0.14.0...openstack_tui-v0.15.0) - 2026-12-07
 
 ### Added

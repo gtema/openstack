@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.0](https://github.com/gtema/openstack/compare/openstack-cli-placement-v0.15.0...openstack-cli-placement-v0.16.0) - 2026-12-22
+
+### Added
+
+- Add tokenless auth headers to openapi ([#2286](https://github.com/gtema/openstack/pull/2286))
+- *(placement)* Wire remaining cli commands ([#2279](https://github.com/gtema/openstack/pull/2279))
+
+### Fixed
+
+- *(placement)* Regenerate placement ([#2243](https://github.com/gtema/openstack/pull/2243))
+
+### Other
+
+- *(placement)* Extract schemas and versions by introspection ([#2247](https://github.com/gtema/openstack/pull/2247))
+
 ## [0.15.0](https://github.com/gtema/openstack/compare/openstack-cli-placement-v0.14.0...openstack-cli-placement-v0.15.0) - 2026-12-07
 
 ### Added

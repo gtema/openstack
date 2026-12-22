@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.25.0](https://github.com/gtema/openstack/compare/openstack-types-identity-v0.24.0...openstack-types-identity-v0.25.0) - 2026-12-22
+
+### Fixed
+
+- *(keystone)* Switch links to object instead of array ([#2287](https://github.com/gtema/openstack/pull/2287))
+- *(identity)* Auth schemas ([#2285](https://github.com/gtema/openstack/pull/2285))
+
+### Other
+
+- *(keystone)* use Keystone's schema where available ([#2291](https://github.com/gtema/openstack/pull/2291))
+
 ## [0.24.0](https://github.com/gtema/openstack/compare/openstack-types-identity-v0.23.0...openstack-types-identity-v0.24.0) - 2026-12-07
 
 ### Other

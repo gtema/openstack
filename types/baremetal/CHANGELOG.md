@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.25.0](https://github.com/gtema/openstack/compare/openstack-types-baremetal-v0.1.0...openstack-types-baremetal-v0.25.0) - 2026-12-22
+
+### Other
+
+- Regenerate baremetal ([#2306](https://github.com/gtema/openstack/pull/2306))
+
 ## [0.1.0](https://github.com/gtema/openstack/releases/tag/openstack-types-baremetal-v0.1.0) - 2026-12-07
 
 ### Added

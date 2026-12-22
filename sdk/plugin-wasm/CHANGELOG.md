@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1](https://github.com/gtema/openstack/compare/openstack-sdk-plugin-wasm-v0.2.0...openstack-sdk-plugin-wasm-v0.2.1) - 2026-12-22
+
+### Fixed
+
+- *(wasm)* Pin P-256 leaf key in tests ([#2302](https://github.com/gtema/openstack/pull/2302))
+
 ## [0.2.0](https://github.com/gtema/openstack/compare/openstack-sdk-plugin-wasm-v0.1.1...openstack-sdk-plugin-wasm-v0.2.0) - 2026-12-07
 
 ### Fixed
