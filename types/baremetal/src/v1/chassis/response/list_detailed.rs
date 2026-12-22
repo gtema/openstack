@@ -40,7 +40,7 @@ pub struct ChassisResponse {
 
     #[serde(default)]
     #[structable(optional, serialize)]
-    pub nodes: Option<Vec<Vec<Nodes>>>,
+    pub nodes: Option<Vec<Nodes>>,
 
     #[serde(default)]
     #[structable(optional)]

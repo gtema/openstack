@@ -40,7 +40,7 @@ pub struct ChassisResponse {
     #[structable(optional, serialize)]
     pub extra: Option<BTreeMap<String, Value>>,
 
-    /// A list of relative links. Includes the self and bookmark links.
+    /// Links to the collection of nodes contained in this chassis.
     #[serde(default)]
     #[structable(optional, serialize)]
     pub links: Option<Vec<Links>>,
@@ -48,7 +48,7 @@ pub struct ChassisResponse {
     /// Links to the collection of nodes contained in this chassis.
     #[serde(default)]
     #[structable(optional, serialize)]
-    pub nodes: Option<Vec<Vec<Nodes>>>,
+    pub nodes: Option<Vec<Nodes>>,
 
     /// The UTC date and time when the resource was updated,
     /// [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. May be
