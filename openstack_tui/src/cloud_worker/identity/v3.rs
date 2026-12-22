@@ -28,11 +28,13 @@ use crate::cloud_worker::common::CloudWorkerError;
 use crate::cloud_worker::types::{ApiRequest, ConfirmableRequest, ExecuteApiRequest};
 
 pub mod auth;
+pub mod domain;
 pub mod group;
 pub mod project;
 pub mod user;
 
 pub use auth::*;
+pub use domain::*;
 pub use group::*;
 pub use project::*;
 pub use user::*;
@@ -41,6 +43,8 @@ pub use user::*;
 pub enum IdentityApiRequest {
     /// Auth
     Auth(Box<IdentityAuthApiRequest>),
+    /// Domain
+    Domain(Box<IdentityDomainApiRequest>),
     /// Group
     Group(Box<IdentityGroupApiRequest>),
     /// Project
@@ -58,6 +62,12 @@ impl From<IdentityApiRequest> for ApiRequest {
 impl From<IdentityAuthApiRequest> for IdentityApiRequest {
     fn from(item: IdentityAuthApiRequest) -> Self {
         IdentityApiRequest::Auth(Box::new(item))
+    }
+}
+
+impl From<IdentityDomainApiRequest> for IdentityApiRequest {
+    fn from(item: IdentityDomainApiRequest) -> Self {
+        IdentityApiRequest::Domain(Box::new(item))
     }
 }
 
@@ -84,6 +94,8 @@ impl ConfirmableRequest for IdentityApiRequest {
         match &self {
             IdentityApiRequest::Auth(req) => req.get_confirm_message(),
 
+            IdentityApiRequest::Domain(req) => req.get_confirm_message(),
+
             IdentityApiRequest::Group(req) => req.get_confirm_message(),
 
             IdentityApiRequest::Project(req) => req.get_confirm_message(),
@@ -101,6 +113,9 @@ impl ExecuteApiRequest for IdentityApiRequest {
     ) -> Result<(), CloudWorkerError> {
         match self {
             IdentityApiRequest::Auth(req) => {
+                req.execute_request(session, request, app_tx).await?;
+            }
+            IdentityApiRequest::Domain(req) => {
                 req.execute_request(session, request, app_tx).await?;
             }
             IdentityApiRequest::Group(req) => {

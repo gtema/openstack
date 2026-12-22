@@ -30,9 +30,11 @@ use crate::cloud_worker::types::{ApiRequest, ConfirmableRequest, ExecuteApiReque
 
 pub mod delete;
 pub mod list;
+pub mod set;
 
 pub use delete::*;
 pub use list::*;
+pub use set::*;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum IdentityProjectApiRequest {
@@ -40,6 +42,8 @@ pub enum IdentityProjectApiRequest {
     Delete(Box<IdentityProjectDelete>),
     /// List
     List(Box<IdentityProjectList>),
+    /// Set
+    Set(Box<IdentityProjectSet>),
 }
 
 impl From<IdentityProjectApiRequest> for ApiRequest {
@@ -52,6 +56,8 @@ impl ConfirmableRequest for IdentityProjectApiRequest {
     fn get_confirm_message(&self) -> Option<String> {
         match &self {
             IdentityProjectApiRequest::Delete(req) => req.get_confirm_message(),
+
+            IdentityProjectApiRequest::Set(req) => req.get_confirm_message(),
 
             _ => None,
         }
@@ -69,6 +75,9 @@ impl ExecuteApiRequest for IdentityProjectApiRequest {
                 req.execute_request(session, request, app_tx).await?;
             }
             IdentityProjectApiRequest::List(req) => {
+                req.execute_request(session, request, app_tx).await?;
+            }
+            IdentityProjectApiRequest::Set(req) => {
                 req.execute_request(session, request, app_tx).await?;
             }
         }

@@ -1753,6 +1753,43 @@ paths:
     parameters:
       - $ref: '#/components/parameters/stores_image_id'
       - $ref: '#/components/parameters/stores_store_id'
+  /v2/stores/{store_id}/{image_id}/tempurl:
+    get:
+      description: |-
+        *(Since Image API v2.19)*
+
+        Returns a URL that reads the data of an image straight from one of its
+        stores, without going through the Image service and without any other
+        credential, until it expires.
+
+        The store must hold a copy of the image and give temporary URLs: see
+        `temp_url_enabled` in the [store discovery](#store-discovery-call). The
+        caller needs the `generate_image_temp_url` policy, given by default to
+        admins and to the `service` role, on the user token or on a service
+        token, and must also pass `download_image` and `download_from_store`
+        with the user token, which is the only one that grants access to the image.
+
+        Anyone holding the URL can read the image until `expires_at`: the
+        response is not cached, and the URL is not logged nor sent in
+        notifications.
+
+        Normal response codes: 200
+
+        Error response codes: 400, 401, 403, 404, 405, 409
+      operationId: stores/store_id/image_id/tempurl:get
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoresTempurlGet_Temp_UrlResponse'
+          description: Ok
+      summary: Get a temporary URL for image data
+      tags:
+        - stores
+    parameters:
+      - $ref: '#/components/parameters/stores_tempurl_image_id'
+      - $ref: '#/components/parameters/stores_tempurl_store_id'
   /v2/tasks:
     get:
       deprecated: true
@@ -2204,6 +2241,22 @@ components:
         type: string
     stores_store_id:
       description: store_id parameter for /v2/stores/{store_id}/{image_id} API
+      in: path
+      name: store_id
+      required: true
+      schema:
+        type: string
+    stores_tempurl_image_id:
+      description: image_id parameter for 
+        /v2/stores/{store_id}/{image_id}/tempurl API
+      in: path
+      name: image_id
+      required: true
+      schema:
+        type: string
+    stores_tempurl_store_id:
+      description: store_id parameter for 
+        /v2/stores/{store_id}/{image_id}/tempurl API
       in: path
       name: store_id
       required: true
@@ -4448,6 +4501,10 @@ components:
 
             `properties`
             :   Contains store specific properties
+
+            `temp_url_enabled`
+            :   Whether the store gives temporary URLs to read image data from it.
+                (See [Get a temporary URL for image data](#image-temp-url).) *(Since Image API v2.19)*
           items:
             additionalProperties: false
             properties:
@@ -9520,6 +9577,402 @@ components:
     SchemasTasksResponse:
       description: Schema data as string
       type: string
+    StoresTempurlGet_Temp_UrlRequest:
+      additionalProperties:
+        type: string
+      properties:
+        checksum:
+          description: md5 hash of image contents.
+          maxLength: 32
+          readOnly: true
+          type:
+            - 'null'
+            - string
+        container_format:
+          description: Format of the container
+          enum:
+            - 
+            - aki
+            - ami
+            - ari
+            - bare
+            - compressed
+            - docker
+            - luks
+            - ova
+            - ovf
+          type:
+            - 'null'
+            - string
+        created_at:
+          description: Date and time of image registration
+          readOnly: true
+          type: string
+        direct_url:
+          description: URL to access the image file kept in external store
+          readOnly: true
+          type: string
+        disk_format:
+          description: Format of the disk
+          enum:
+            - 
+            - aki
+            - ami
+            - ari
+            - iso
+            - ploop
+            - qcow2
+            - raw
+            - vdi
+            - vhd
+            - vhdx
+            - vmdk
+          type:
+            - 'null'
+            - string
+        file:
+          description: An image file url
+          readOnly: true
+          type: string
+        id:
+          description: An identifier for the image
+          pattern: 
+            ^([0-9a-fA-F]){8}-([0-9a-fA-F]){4}-([0-9a-fA-F]){4}-([0-9a-fA-F]){4}-([0-9a-fA-F]){12}$
+          type: string
+        locations:
+          description: A set of URLs to access the image file kept in external 
+            store
+          items:
+            properties:
+              metadata:
+                type: object
+              url:
+                maxLength: 255
+                type: string
+              validation_data:
+                additionalProperties: false
+                description: Values to be used to populate the corresponding 
+                  image properties. If the image status is not 'queued', values 
+                  must exactly match those already contained in the image 
+                  properties.
+                properties:
+                  checksum:
+                    maxLength: 32
+                    minLength: 32
+                    type: string
+                  os_hash_algo:
+                    maxLength: 64
+                    type: string
+                  os_hash_value:
+                    maxLength: 128
+                    type: string
+                required:
+                  - os_hash_algo
+                  - os_hash_value
+                type: object
+                writeOnly: true
+            required:
+              - metadata
+              - url
+            type: object
+          type: array
+        min_disk:
+          description: Amount of disk space (in GB) required to boot image.
+          type: integer
+        min_ram:
+          description: Amount of ram (in MB) required to boot image.
+          type: integer
+        name:
+          description: Descriptive name for the image
+          maxLength: 255
+          type:
+            - 'null'
+            - string
+        os_hash_algo:
+          description: Algorithm to calculate the os_hash_value
+          maxLength: 64
+          readOnly: true
+          type:
+            - 'null'
+            - string
+        os_hash_value:
+          description: Hexdigest of the image contents using the algorithm 
+            specified by the os_hash_algo
+          maxLength: 128
+          readOnly: true
+          type:
+            - 'null'
+            - string
+        os_hidden:
+          description: If true, image will not appear in default image list 
+            response.
+          type: boolean
+        owner:
+          description: Owner of the image
+          maxLength: 255
+          type:
+            - 'null'
+            - string
+        protected:
+          description: If true, image will not be deletable.
+          type: boolean
+        schema:
+          description: An image schema url
+          readOnly: true
+          type: string
+        self:
+          description: An image self url
+          readOnly: true
+          type: string
+        size:
+          description: Size of image file in bytes
+          readOnly: true
+          type:
+            - integer
+            - 'null'
+        status:
+          description: Status of the image
+          enum:
+            - active
+            - deactivated
+            - deleted
+            - importing
+            - killed
+            - pending_delete
+            - queued
+            - saving
+            - uploading
+          readOnly: true
+          type: string
+        stores:
+          description: Store in which image data resides.  Only present when the
+            operator has enabled multiple stores.  May be a comma-separated list
+            of store identifiers.
+          readOnly: true
+          type: string
+        tags:
+          description: List of strings related to the image
+          items:
+            maxLength: 255
+            type: string
+          type: array
+        updated_at:
+          description: Date and time of the last image modification
+          readOnly: true
+          type: string
+        virtual_size:
+          description: Virtual size of image in bytes
+          readOnly: true
+          type:
+            - integer
+            - 'null'
+        visibility:
+          description: Scope of image accessibility
+          enum:
+            - community
+            - private
+            - public
+            - shared
+          type: string
+      type: object
+    StoresTempurlGet_Temp_UrlResponse:
+      additionalProperties:
+        type: string
+      properties:
+        checksum:
+          description: md5 hash of image contents.
+          maxLength: 32
+          readOnly: true
+          type:
+            - 'null'
+            - string
+        container_format:
+          description: Format of the container
+          enum:
+            - 
+            - aki
+            - ami
+            - ari
+            - bare
+            - compressed
+            - docker
+            - luks
+            - ova
+            - ovf
+          type:
+            - 'null'
+            - string
+        created_at:
+          description: Date and time of image registration
+          readOnly: true
+          type: string
+        direct_url:
+          description: URL to access the image file kept in external store
+          readOnly: true
+          type: string
+        disk_format:
+          description: Format of the disk
+          enum:
+            - 
+            - aki
+            - ami
+            - ari
+            - iso
+            - ploop
+            - qcow2
+            - raw
+            - vdi
+            - vhd
+            - vhdx
+            - vmdk
+          type:
+            - 'null'
+            - string
+        file:
+          description: An image file url
+          readOnly: true
+          type: string
+        id:
+          description: An identifier for the image
+          pattern: 
+            ^([0-9a-fA-F]){8}-([0-9a-fA-F]){4}-([0-9a-fA-F]){4}-([0-9a-fA-F]){4}-([0-9a-fA-F]){12}$
+          type: string
+        locations:
+          description: A set of URLs to access the image file kept in external 
+            store
+          items:
+            properties:
+              metadata:
+                type: object
+              url:
+                maxLength: 255
+                type: string
+              validation_data:
+                additionalProperties: false
+                description: Values to be used to populate the corresponding 
+                  image properties. If the image status is not 'queued', values 
+                  must exactly match those already contained in the image 
+                  properties.
+                properties:
+                  checksum:
+                    maxLength: 32
+                    minLength: 32
+                    type: string
+                  os_hash_algo:
+                    maxLength: 64
+                    type: string
+                  os_hash_value:
+                    maxLength: 128
+                    type: string
+                required:
+                  - os_hash_algo
+                  - os_hash_value
+                type: object
+                writeOnly: true
+            required:
+              - metadata
+              - url
+            type: object
+          type: array
+        min_disk:
+          description: Amount of disk space (in GB) required to boot image.
+          type: integer
+        min_ram:
+          description: Amount of ram (in MB) required to boot image.
+          type: integer
+        name:
+          description: Descriptive name for the image
+          maxLength: 255
+          type:
+            - 'null'
+            - string
+        os_hash_algo:
+          description: Algorithm to calculate the os_hash_value
+          maxLength: 64
+          readOnly: true
+          type:
+            - 'null'
+            - string
+        os_hash_value:
+          description: Hexdigest of the image contents using the algorithm 
+            specified by the os_hash_algo
+          maxLength: 128
+          readOnly: true
+          type:
+            - 'null'
+            - string
+        os_hidden:
+          description: If true, image will not appear in default image list 
+            response.
+          type: boolean
+        owner:
+          description: Owner of the image
+          maxLength: 255
+          type:
+            - 'null'
+            - string
+        protected:
+          description: If true, image will not be deletable.
+          type: boolean
+        schema:
+          description: An image schema url
+          readOnly: true
+          type: string
+        self:
+          description: An image self url
+          readOnly: true
+          type: string
+        size:
+          description: Size of image file in bytes
+          readOnly: true
+          type:
+            - integer
+            - 'null'
+        status:
+          description: Status of the image
+          enum:
+            - active
+            - deactivated
+            - deleted
+            - importing
+            - killed
+            - pending_delete
+            - queued
+            - saving
+            - uploading
+          readOnly: true
+          type: string
+        stores:
+          description: Store in which image data resides.  Only present when the
+            operator has enabled multiple stores.  May be a comma-separated list
+            of store identifiers.
+          readOnly: true
+          type: string
+        tags:
+          description: List of strings related to the image
+          items:
+            maxLength: 255
+            type: string
+          type: array
+        updated_at:
+          description: Date and time of the last image modification
+          readOnly: true
+          type: string
+        virtual_size:
+          description: Virtual size of image in bytes
+          readOnly: true
+          type:
+            - integer
+            - 'null'
+        visibility:
+          description: Scope of image accessibility
+          enum:
+            - community
+            - private
+            - public
+            - shared
+          type: string
+      type: object
     TaskGetResponse:
       additionalProperties: false
       properties:
