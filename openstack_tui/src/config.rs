@@ -940,6 +940,33 @@ mod tests {
     }
 
     #[test]
+    fn default_config_yaml_binds_identity_enable_disable() {
+        let config = Config::new().expect("default config must load");
+        for (key, action) in [
+            (
+                crate::mode::IDENTITY_PROJECT,
+                Action::IdentityProjectOp {
+                    key: crate::mode::IDENTITY_PROJECT,
+                    op: crate::action::IdentityProjectOp::FlipEnable,
+                },
+            ),
+            (
+                crate::mode::IDENTITY_DOMAIN,
+                Action::IdentityDomainOp {
+                    key: crate::mode::IDENTITY_DOMAIN,
+                    op: crate::action::IdentityDomainOp::FlipEnable,
+                },
+            ),
+        ] {
+            let bindings = config
+                .mode_keybindings
+                .get(&Mode::Resource(key))
+                .expect("keybindings must be present");
+            assert!(bindings.0.values().any(|cmd| cmd.action == action));
+        }
+    }
+
+    #[test]
     fn default_config_yaml_loads_and_has_migrated_identity_keybindings() {
         let config = Config::new().expect("default config.yaml must load");
         let group_mode = Mode::Resource(crate::mode::IDENTITY_GROUP);

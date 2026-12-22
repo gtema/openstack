@@ -72,53 +72,39 @@ impl ResourceBehaviour for IdentityUsersBehaviour {
     fn matches_request(request: &ApiRequest) -> bool {
         super::generated::user::Generated::matches_request(request)
     }
-    fn action_to_request(
-        action: &Action,
-        selected: Option<&serde_json::Value>,
-    ) -> Option<ApiRequest> {
-        if let Action::IdentityUserOp {
-            key,
-            op: crate::action::IdentityUserOp::FlipEnable,
-        } = action
-            && *key == Self::view_key()
-        {
-            let sel = selected?;
-            let enabled = crate::components::view_render::get(sel, "/enabled")?.as_bool()?;
-            let id = crate::components::view_render::get_str(sel, "/id")?;
-            let req: crate::cloud_worker::identity::v3::user::set::User =
-                crate::cloud_worker::identity::v3::user::set::UserBuilder::default()
-                    .enabled(!enabled)
-                    .build()
-                    .ok()?;
-            let set_req = crate::cloud_worker::identity::v3::IdentityUserSetBuilder::default()
-                .id(id.to_string())
-                .user(req)
-                .build()
-                .ok()?;
-            Some(ApiRequest::from(cloud_types::IdentityUserApiRequest::Set(
-                Box::new(set_req),
-            )))
-        } else {
-            None
-        }
-    }
     fn confirm_request(
         action: &Action,
         selected: Option<&serde_json::Value>,
     ) -> Option<ApiRequest> {
-        if let Action::IdentityUserOp {
-            key,
-            op: crate::action::IdentityUserOp::Delete,
-        } = action
-            && *key == Self::view_key()
-        {
-            let del = cloud_types::IdentityUserDelete::try_from(selected?).ok()?;
-            Some(ApiRequest::from(
-                cloud_types::IdentityUserApiRequest::Delete(Box::new(del)),
-            ))
-        } else {
-            None
+        let Action::IdentityUserOp { key, op } = action else {
+            return None;
+        };
+        if *key != Self::view_key() {
+            return None;
         }
+        let sel = selected?;
+        let request = match op {
+            crate::action::IdentityUserOp::Delete => {
+                let del = cloud_types::IdentityUserDelete::try_from(sel).ok()?;
+                cloud_types::IdentityUserApiRequest::Delete(Box::new(del))
+            }
+            crate::action::IdentityUserOp::FlipEnable => {
+                let enabled = crate::components::view_render::get(sel, "/enabled")?.as_bool()?;
+                let id = crate::components::view_render::get_str(sel, "/id")?;
+                let user = crate::cloud_worker::identity::v3::user::set::UserBuilder::default()
+                    .enabled(!enabled)
+                    .build()
+                    .ok()?;
+                let mut builder =
+                    crate::cloud_worker::identity::v3::IdentityUserSetBuilder::default();
+                builder.id(id.to_string()).user(user);
+                if let Some(name) = crate::components::view_render::get_str(sel, "/name") {
+                    builder.name(name.to_string());
+                }
+                cloud_types::IdentityUserApiRequest::Set(Box::new(builder.build().ok()?))
+            }
+        };
+        Some(ApiRequest::from(request))
     }
     fn filter_carry_action(
         action: &Action,
@@ -223,48 +209,70 @@ mod tests {
         assert!(result.is_none());
     }
 
-    #[test]
-    fn action_to_request_flip_enable_with_selected() {
-        let user = make_user("user-1", "test-user", true);
-        let result = IdentityUsersBehaviour::action_to_request(
-            &Action::IdentityUserOp {
-                key: crate::mode::IDENTITY_USER,
-                op: crate::action::IdentityUserOp::FlipEnable,
-            },
-            Some(&user),
-        );
-        assert!(result.is_some());
-        let request = result.unwrap();
-        assert!(matches!(
-            request,
-            ApiRequest::Identity(cloud_types::IdentityApiRequest::User(boxreq))
-            if matches!(*boxreq, cloud_types::IdentityUserApiRequest::Set(_))
-        ));
+    fn flip(key: crate::mode::ViewKey) -> Action {
+        Action::IdentityUserOp {
+            key,
+            op: crate::action::IdentityUserOp::FlipEnable,
+        }
     }
 
     #[test]
-    fn action_to_request_flip_enable_without_selected() {
-        let result = IdentityUsersBehaviour::action_to_request(
-            &Action::IdentityUserOp {
-                key: crate::mode::IDENTITY_USER,
-                op: crate::action::IdentityUserOp::FlipEnable,
-            },
-            None,
-        );
-        assert!(result.is_none());
+    fn confirm_request_flip_enable_inverts_state() {
+        for enabled in [true, false] {
+            let user = make_user("user-1", "test-user", enabled);
+            let request = IdentityUsersBehaviour::confirm_request(
+                &flip(crate::mode::IDENTITY_USER),
+                Some(&user),
+            );
+            let body = crate::cloud_worker::identity::v3::user::set::UserBuilder::default()
+                .enabled(!enabled)
+                .build()
+                .unwrap();
+            let expected = crate::cloud_worker::identity::v3::IdentityUserSetBuilder::default()
+                .id("user-1".into())
+                .name("test-user".into())
+                .user(body)
+                .build()
+                .unwrap();
+            assert_eq!(
+                request,
+                Some(ApiRequest::from(cloud_types::IdentityUserApiRequest::Set(
+                    Box::new(expected)
+                )))
+            );
+        }
     }
 
     #[test]
-    fn action_to_request_ignores_flip_enable_for_other_resource() {
+    fn flip_enable_is_never_sent_without_confirmation() {
         let user = make_user("user-1", "test-user", true);
-        let result = IdentityUsersBehaviour::action_to_request(
-            &Action::IdentityUserOp {
-                key: crate::mode::IDENTITY_GROUP,
-                op: crate::action::IdentityUserOp::FlipEnable,
-            },
-            Some(&user),
+        assert!(
+            IdentityUsersBehaviour::action_to_request(
+                &flip(crate::mode::IDENTITY_USER),
+                Some(&user)
+            )
+            .is_none()
         );
-        assert!(result.is_none());
+    }
+
+    #[test]
+    fn confirm_request_flip_enable_without_selected() {
+        assert!(
+            IdentityUsersBehaviour::confirm_request(&flip(crate::mode::IDENTITY_USER), None)
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn confirm_request_ignores_flip_enable_for_other_resource() {
+        let user = make_user("user-1", "test-user", true);
+        assert!(
+            IdentityUsersBehaviour::confirm_request(
+                &flip(crate::mode::IDENTITY_GROUP),
+                Some(&user)
+            )
+            .is_none()
+        );
     }
 
     #[test]

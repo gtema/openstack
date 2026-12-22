@@ -17,6 +17,9 @@
 // once per service, as the anchor new resources' lines get inserted after.
 
 // GENERATED-ANCHOR: resource mods
+// BEGIN GENERATED rust-resource-behaviour mod domain
+pub(crate) mod domain;
+// END GENERATED rust-resource-behaviour mod domain
 // BEGIN GENERATED rust-resource-behaviour mod user
 pub(crate) mod user;
 // END GENERATED rust-resource-behaviour mod user

@@ -25,6 +25,9 @@ pub const NETWORK_SECURITY_GROUP: ViewKey = "network.security_group";
 pub const NETWORK_SECURITY_GROUP_RULE: ViewKey = "network.security_group_rule";
 // END GENERATED rust-tui-view mode-const network.security_group_rule
 // GENERATED-ANCHOR: view-key consts
+// BEGIN GENERATED rust-tui-view mode-const identity.domain
+pub const IDENTITY_DOMAIN: ViewKey = "identity.domain";
+// END GENERATED rust-tui-view mode-const identity.domain
 // BEGIN GENERATED rust-tui-view mode-const network.floatingip_pool
 pub const NETWORK_FLOATINGIP_POOL: ViewKey = "network.floatingip_pool";
 // END GENERATED rust-tui-view mode-const network.floatingip_pool
@@ -120,6 +123,9 @@ pub(crate) const ALL_VIEW_KEYS: &[(&str, ViewKey)] = &[
     ("NETWORK_SECURITY_GROUP_RULE", NETWORK_SECURITY_GROUP_RULE),
     // END GENERATED rust-tui-view mode-all_view_keys network.security_group_rule
     // GENERATED-ANCHOR: ALL_VIEW_KEYS entries
+    // BEGIN GENERATED rust-tui-view mode-all_view_keys identity.domain
+    ("IDENTITY_DOMAIN", IDENTITY_DOMAIN),
+    // END GENERATED rust-tui-view mode-all_view_keys identity.domain
     // BEGIN GENERATED rust-tui-view mode-all_view_keys network.floatingip_pool
     ("NETWORK_FLOATINGIP_POOL", NETWORK_FLOATINGIP_POOL),
     // END GENERATED rust-tui-view mode-all_view_keys network.floatingip_pool
@@ -223,6 +229,9 @@ pub(crate) fn resolve_view_key(s: &str) -> Option<ViewKey> {
         "network.security_group_rule" => Some(NETWORK_SECURITY_GROUP_RULE),
         // END GENERATED rust-tui-view mode-resolve network.security_group_rule
         // GENERATED-ANCHOR: resolve_view_key arms
+        // BEGIN GENERATED rust-tui-view mode-resolve identity.domain
+        "identity.domain" => Some(IDENTITY_DOMAIN),
+        // END GENERATED rust-tui-view mode-resolve identity.domain
         // BEGIN GENERATED rust-tui-view mode-resolve network.floatingip_pool
         "network.floatingip_pool" => Some(NETWORK_FLOATINGIP_POOL),
         // END GENERATED rust-tui-view mode-resolve network.floatingip_pool
