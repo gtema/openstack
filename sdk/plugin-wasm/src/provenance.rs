@@ -599,7 +599,10 @@ mod tests {
                 &[1, 3, 6, 1, 4, 1, 57264, 1, 5],
                 der_utf8_string(source_repo),
             ));
-        let leaf_key = KeyPair::generate().expect("key generation");
+        // The leaf key must be P-256: it is loaded into ring as such below, and
+        // `KeyPair::generate()` does not guarantee any particular algorithm.
+        let leaf_key =
+            KeyPair::generate_for(&rcgen::PKCS_ECDSA_P256_SHA256).expect("key generation");
         let leaf_cert = leaf_params
             .signed_by(&leaf_key, &inter_issuer)
             .expect("sign leaf with intermediate");
