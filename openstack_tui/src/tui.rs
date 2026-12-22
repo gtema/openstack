@@ -84,6 +84,12 @@ impl Tui {
         })
     }
 
+    /// Put an event into the queue as if the terminal produced it
+    #[cfg(test)]
+    pub(crate) fn send_event_for_test(&self, event: Event) {
+        let _ = self.event_tx.send(event);
+    }
+
     /// Test-only constructor. `Terminal::new` (used by the real `new()` above) always builds
     /// a `Viewport::Fullscreen` terminal, which queries the real terminal size via
     /// `backend.size()` -- an ioctl on stdout that fails in headless/CI environments where
@@ -252,6 +258,11 @@ impl Tui {
 
     pub async fn next_event(&mut self) -> Option<Event> {
         self.event_rx.recv().await
+    }
+
+    /// Return an already received event without waiting for one
+    pub fn try_next_event(&mut self) -> Option<Event> {
+        self.event_rx.try_recv().ok()
     }
 
     /// Clear the whole screen without ratatui's `Terminal::clear()` cursor round-trip.
