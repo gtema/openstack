@@ -44,7 +44,7 @@ pub enum Op {
 
 #[derive(Builder, Debug, Deserialize, Clone, Serialize)]
 #[builder(setter(strip_option))]
-pub struct Value<'a> {
+pub struct ValueType<'a> {
     /// The UUID of the bitstream image to program onto the FPGA. Supplied
     /// inside a JSON-Patch `replace` operation on `/program` (see the program
     /// endpoint example).
@@ -63,7 +63,7 @@ pub struct Request<'a> {
     pub(crate) path: Cow<'a, str>,
 
     #[builder(setter(into))]
-    pub(crate) value: Vec<Value<'a>>,
+    pub(crate) value: Vec<ValueType<'a>>,
 
     /// uuid parameter for /v2/deployables/{uuid}/program API
     #[builder(default, setter(into))]
@@ -172,7 +172,7 @@ mod tests {
             Request::builder()
                 .op(Op::Add)
                 .path("foo")
-                .value(Vec::from([ValueBuilder::default()
+                .value(Vec::from([ValueTypeBuilder::default()
                     .image_uuid("foo")
                     .build()
                     .unwrap()]))
@@ -189,7 +189,7 @@ mod tests {
             Request::builder()
                 .op(Op::Add)
                 .path("foo")
-                .value(Vec::from([ValueBuilder::default()
+                .value(Vec::from([ValueTypeBuilder::default()
                     .image_uuid("foo")
                     .build()
                     .unwrap()]))
@@ -218,7 +218,7 @@ mod tests {
             .uuid("uuid")
             .op(Op::Add)
             .path("foo")
-            .value(Vec::from([ValueBuilder::default()
+            .value(Vec::from([ValueTypeBuilder::default()
                 .image_uuid("foo")
                 .build()
                 .unwrap()]))
@@ -247,7 +247,7 @@ mod tests {
             .uuid("uuid")
             .op(Op::Add)
             .path("foo")
-            .value(Vec::from([ValueBuilder::default()
+            .value(Vec::from([ValueTypeBuilder::default()
                 .image_uuid("foo")
                 .build()
                 .unwrap()]))

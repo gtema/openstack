@@ -16904,7 +16904,7 @@ components:
           - string
           - 'null'
           format: date-time
-          description: Expiry, if any.
+          description: Optional expiry. No value means the grant lasts until revoked.
         grantee:
           $ref: '#/components/schemas/Grantee'
           description: Who may redeem the grant.
@@ -16945,7 +16945,11 @@ components:
           - string
           - 'null'
           format: date-time
-          description: Expiry; defaults to the grantee's `max_grant_lifetime`, if any.
+          description: |-
+            Optional expiry. An explicit future value is allowed with or without
+            the grantee's `max_grant_lifetime`; when set, that value is a ceiling
+            and the default. When omitted without a maximum, the grant has no
+            automatic expiry.
         grantee_client_id:
           type: string
           description: Grantee client id, as listed by `GET /v4/delegatable-services`.

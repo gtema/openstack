@@ -118,10 +118,10 @@ impl ProgramCommand {
 
         // Set Request.value data
 
-        let value_builder: Vec<set::Value> = self
+        let value_builder: Vec<set::ValueType> = self
             .value
             .iter()
-            .flat_map(|v| set::ValueBuilder::default().image_uuid(v).build())
+            .flat_map(|v| set::ValueTypeBuilder::default().image_uuid(v).build())
             .collect();
         ep_builder.value(value_builder);
 
