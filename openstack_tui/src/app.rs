@@ -15,7 +15,7 @@
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use eyre::Result;
 use ratatui::prelude::{Rect, *};
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use tokio::sync::{mpsc, oneshot};
 use tracing::{debug, error, info, instrument};
 
@@ -45,6 +45,17 @@ enum Popup {
     SwitchProject,
     SwitchRegion,
     Confirm,
+}
+
+/// Whether a newer response for the same request is already waiting in the queue. Listings
+/// are delivered as growing snapshots, so only the latest one matters.
+fn is_superseded(action: &Action, queued: &VecDeque<Action>) -> bool {
+    let Action::ApiResponsesData { request, .. } = action else {
+        return false;
+    };
+    queued.iter().any(
+        |later| matches!(later, Action::ApiResponsesData { request: other, .. } if other == request),
+    )
 }
 
 pub struct App {
@@ -392,8 +403,8 @@ impl App {
             stack: false,
         })?;
         loop {
-            self.handle_events(&mut tui).await?;
-            self.handle_actions(&mut tui)?;
+            let action = self.handle_events(&mut tui).await?;
+            self.handle_actions(&mut tui, action)?;
 
             if self.should_suspend {
                 tui.suspend()?;
@@ -410,10 +421,22 @@ impl App {
         Ok(())
     }
 
-    async fn handle_events(&mut self, tui: &mut Tui) -> Result<()> {
-        let Some(event) = tui.next_event().await else {
-            return Ok(());
+    /// Wait for a terminal event or a queued action, whatever comes first. A received action is
+    /// returned to be processed by `handle_actions`.
+    async fn handle_events(&mut self, tui: &mut Tui) -> Result<Option<Action>> {
+        let event = tokio::select! {
+            // Prefer input when both are ready
+            biased;
+            event = tui.next_event() => event,
+            action = self.action_rx.recv() => return Ok(action),
         };
+        if let Some(event) = event {
+            self.handle_event(event)?;
+        }
+        Ok(None)
+    }
+
+    fn handle_event(&mut self, event: Event) -> Result<()> {
         let action_tx = self.action_tx.clone();
         match event {
             Event::Quit => action_tx.send(Action::Quit)?,
@@ -526,8 +549,17 @@ impl App {
         Ok(())
     }
 
-    fn handle_actions(&mut self, tui: &mut Tui) -> Result<()> {
-        while let Ok(action) = self.action_rx.try_recv() {
+    fn handle_actions(&mut self, tui: &mut Tui, first: Option<Action>) -> Result<()> {
+        let mut queue = VecDeque::from_iter(first);
+        loop {
+            queue.extend(std::iter::from_fn(|| self.action_rx.try_recv().ok()));
+            let Some(action) = queue.pop_front() else {
+                break;
+            };
+            // Do not spend time on a listing snapshot which a newer one is going to replace
+            if is_superseded(&action, &queue) {
+                continue;
+            }
             match action {
                 Action::Tick => {
                     self.last_tick_key_events.drain(..);
@@ -850,6 +882,14 @@ impl App {
                 }
             }
             self.render(tui)?;
+
+            // Snapshots may arrive faster than they are applied, so that the queue never
+            // gets empty. Read the input in between to stay responsive.
+            if matches!(action, Action::ApiResponsesData { .. }) {
+                while let Some(event) = tui.try_next_event() {
+                    self.handle_event(event)?;
+                }
+            }
         }
         Ok(())
     }
@@ -1048,6 +1088,73 @@ mod tests {
         std::iter::from_fn(|| app.action_rx.try_recv().ok()).collect()
     }
 
+    #[tokio::test]
+    async fn handle_actions_applies_only_latest_listing_snapshot() {
+        use crate::cloud_worker::types::{ApiRequest, IdentityUserApiRequest};
+
+        let request = ApiRequest::from(IdentityUserApiRequest::List(Box::default()));
+        let snapshot = |len: usize| Action::ApiResponsesData {
+            request: request.clone(),
+            data: vec![serde_json::Value::Null; len],
+            negotiated_version: None,
+        };
+        let finished = Action::ApiRequestFinished(request.clone());
+        let received = Arc::new(Mutex::new(Vec::new()));
+        let mut app = make_test_app();
+        app.components.insert(
+            Mode::Home,
+            Box::new(RecordingComponent::new(received.clone())),
+        );
+        let mut tui = Tui::new_for_test().unwrap();
+
+        for action in [snapshot(50), snapshot(100), snapshot(120), finished.clone()] {
+            app.action_tx.send(action).unwrap();
+        }
+        app.handle_actions(&mut tui, None).unwrap();
+
+        assert_eq!(*received.lock().unwrap(), vec![snapshot(120), finished]);
+    }
+
+    #[tokio::test]
+    async fn queued_action_wakes_the_loop_without_a_terminal_event() {
+        let mut app = make_test_app();
+        // Not started, so it never produces an event
+        let mut tui = Tui::new_for_test().unwrap();
+        app.action_tx.send(Action::Refresh).unwrap();
+
+        let woken = tokio::time::timeout(
+            std::time::Duration::from_secs(1),
+            app.handle_events(&mut tui),
+        )
+        .await;
+
+        assert!(woken.is_ok(), "the loop kept waiting for a terminal event");
+    }
+
+    #[tokio::test]
+    async fn handle_actions_reads_input_between_listing_snapshots() {
+        use crate::cloud_worker::types::{ApiRequest, IdentityUserApiRequest};
+
+        let keys = Arc::new(Mutex::new(Vec::new()));
+        let mut app = make_test_app();
+        app.components
+            .insert(Mode::Home, Box::new(CapturingComponent(true, keys.clone())));
+        let mut tui = Tui::new_for_test().unwrap();
+        let down = KeyEvent::new(KeyCode::Down, KeyModifiers::NONE);
+        tui.send_event_for_test(Event::Key(down));
+        app.action_tx
+            .send(Action::ApiResponsesData {
+                request: ApiRequest::from(IdentityUserApiRequest::List(Box::default())),
+                data: Vec::new(),
+                negotiated_version: None,
+            })
+            .unwrap();
+
+        app.handle_actions(&mut tui, None).unwrap();
+
+        assert_eq!(*keys.lock().unwrap(), vec![down]);
+    }
+
     #[test]
     fn ctrl_e_toggles_header() {
         let mut app = make_test_app();
@@ -1121,7 +1228,7 @@ mod tests {
             .unwrap();
 
         let mut tui = crate::tui::Tui::new_for_test().unwrap();
-        app.handle_actions(&mut tui).unwrap();
+        app.handle_actions(&mut tui, None).unwrap();
 
         let received = received.lock().unwrap();
         assert!(
@@ -1149,7 +1256,7 @@ mod tests {
             .unwrap();
 
         let mut tui = crate::tui::Tui::new_for_test().unwrap();
-        app.handle_actions(&mut tui).unwrap();
+        app.handle_actions(&mut tui, None).unwrap();
 
         let received = received.lock().unwrap();
         assert!(
@@ -1176,7 +1283,7 @@ mod tests {
         app.action_tx.send(Action::Tick).unwrap();
 
         let mut tui = crate::tui::Tui::new_for_test().unwrap();
-        app.handle_actions(&mut tui).unwrap();
+        app.handle_actions(&mut tui, None).unwrap();
 
         // The echoed Action::Refresh should have been forwarded back onto the channel
         // and processed in the same handle_actions call (drains until empty), reaching
@@ -1207,7 +1314,7 @@ mod tests {
             .unwrap();
 
         let mut tui = crate::tui::Tui::new_for_test().unwrap();
-        app.handle_actions(&mut tui).unwrap();
+        app.handle_actions(&mut tui, None).unwrap();
 
         let component = app
             .components
@@ -1259,7 +1366,7 @@ mod tests {
             .unwrap();
 
         let mut tui = crate::tui::Tui::new_for_test().unwrap();
-        app.handle_actions(&mut tui).unwrap();
+        app.handle_actions(&mut tui, None).unwrap();
 
         // Nothing should have reached the cloud worker with an empty user_id.
         while let Ok(sent) = cloud_worker_rx.try_recv() {
