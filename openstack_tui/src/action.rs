@@ -40,11 +40,25 @@ pub enum ResourceOp {
 /// Operations on Identity Users, addressed by `ViewKey`.
 /// Kept separate from `ResourceOp` because:
 /// 1. `FlipEnable` is a toggle with no Create/Delete analogue.
-/// 2. `FlipEnable` dispatches via `action_to_request` (immediate, no confirmation),
-///    while `Delete` dispatches via `confirm_request` (requires confirmation).
+/// 2. Both `FlipEnable` and `Delete` dispatch via `confirm_request` (require
+///    confirmation).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum IdentityUserOp {
     Delete,
+    FlipEnable,
+}
+
+/// Operations on Identity Projects, addressed by `ViewKey`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum IdentityProjectOp {
+    /// Enable or disable, depending on the current state (with confirmation).
+    FlipEnable,
+}
+
+/// Operations on Identity Domains, addressed by `ViewKey`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum IdentityDomainOp {
+    /// Enable or disable, depending on the current state (with confirmation).
     FlipEnable,
 }
 
@@ -260,6 +274,18 @@ pub enum Action {
         #[serde(deserialize_with = "deserialize_view_key")]
         key: crate::mode::ViewKey,
         op: ResourceOp,
+    },
+    /// Identity-project-specific operation, addressed by `ViewKey`.
+    IdentityProjectOp {
+        #[serde(deserialize_with = "deserialize_view_key")]
+        key: crate::mode::ViewKey,
+        op: IdentityProjectOp,
+    },
+    /// Identity-domain-specific operation, addressed by `ViewKey`.
+    IdentityDomainOp {
+        #[serde(deserialize_with = "deserialize_view_key")]
+        key: crate::mode::ViewKey,
+        op: IdentityDomainOp,
     },
     /// Identity-user-specific operation, addressed by `ViewKey`.
     IdentityUserOp {

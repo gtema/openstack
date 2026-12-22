@@ -300,6 +300,12 @@ impl App {
         );
         // END GENERATED rust-tui-view app-insert network.security_group_rule
         // GENERATED-ANCHOR: component insert
+        // BEGIN GENERATED rust-tui-view app-insert identity.domain
+        components.insert(
+            Mode::Resource(crate::mode::IDENTITY_DOMAIN),
+            Box::new(crate::components::identity::domains::IdentityDomains::new()),
+        );
+        // END GENERATED rust-tui-view app-insert identity.domain
         // BEGIN GENERATED rust-tui-view app-insert network.floatingip_pool
         components.insert(
             Mode::Resource(crate::mode::NETWORK_FLOATINGIP_POOL),

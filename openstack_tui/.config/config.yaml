@@ -157,6 +157,16 @@ mode_keybindings:
     "r":
       action: IdentityGroupUserRemove
       description: Remove user from group (todo!)
+  "Resource(identity.domain)":
+    "y":
+      action: DescribeApiResponse
+      description: YAML
+    "e":
+      action:
+        IdentityDomainOp:
+          key: "identity.domain"
+          op: FlipEnable
+      description: Enable/Disable domain
   "Resource(identity.project)":
     "y":
       action: DescribeApiResponse
@@ -164,6 +174,12 @@ mode_keybindings:
     "s":
       action: SwitchToProject
       description: Switch to project
+    "e":
+      action:
+        IdentityProjectOp:
+          key: "identity.project"
+          op: FlipEnable
+      description: Enable/Disable project
   "Resource(identity.user)":
     "y":
       action: DescribeApiResponse
@@ -435,6 +451,7 @@ mode_aliases:
   "aggregates (compute)": "Resource(compute.aggregate)"
   "application credentials (identity)": "Resource(identity.user/application_credential)"
   "backups": "Resource(block_storage.backup)"
+  "domains (identity)": "Resource(identity.domain)"
   "flavors": "Resource(compute.flavor)"
   "groups (identity)": "Resource(identity.group)"
   "host-aggregates (compute)": "Resource(compute.aggregate)"
@@ -502,6 +519,8 @@ views:
   dns.zone:
     default_fields: [name, status, type, email, created, updated]
   # identity
+  identity.domain:
+    default_fields: [id, name, enabled, description]
   identity.group:
     default_fields: [id, name, domain, description]
   identity.project:

@@ -205,6 +205,7 @@ impl ConfirmableRequest for ApiRequest {
             ApiRequest::BlockStorage(x) => x.get_confirm_message(),
             ApiRequest::Compute(x) => x.get_confirm_message(),
             ApiRequest::Dns(x) => x.get_confirm_message(),
+            ApiRequest::Identity(x) => x.get_confirm_message(),
             ApiRequest::Image(x) => x.get_confirm_message(),
             ApiRequest::Network(x) => x.get_confirm_message(),
             _ => None,
