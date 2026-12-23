@@ -11,3 +11,7 @@ target/
 
 # Mdbook build
 doc/html
+
+# Nix
+result
+.direnv/

@@ -87,6 +87,44 @@ Key points:
 
 - If a function needs to change the data, pass a mutable reference.
 
+## Nix and a local IAM
+
+With [Nix](https://nixos.org/download/) (flakes enabled) `nix develop` gives
+the Rust toolchain, the native libraries, the linters and `iam-dev`: a
+throwaway single-node [IAM](https://github.com/cloud-plane/iam) to try
+authentication against. The first start builds the IAM server from source.
+
+```console
+$ nix develop
+$ iam-dev                 # foreground, Ctrl-C to stop
+```
+
+`iam-dev` listens on `http://localhost:8080`, writes a `clouds.yaml` and prints
+the file to source in a second shell (see `iam-dev --help` for ports and
+overrides). Every start is a fresh deployment, so users and passkeys do not
+survive a restart.
+
+```console
+$ source "$XDG_RUNTIME_DIR/iam-dev/env"    # path as printed by iam-dev
+$ alias osc='cargo run -p openstack_cli --features keystone_ng,passkey --'
+$ osc auth show                                     # password
+$ osc --os-cloud iam-dev-v4 identity --os-identity-api-version 4 \
+    user passkey register --current-user
+$ osc --os-cloud iam-dev-passkey auth show          # FIDO2
+```
+
+The passkey commands need a FIDO2 security key connected over USB. On Linux
+your user needs access to its `/dev/hidraw*` node (udev rules, e.g. those of
+`libfido2`). `passkey register` assumes the origin `http://localhost:8080`, so
+keep the default port. `nix run .#osc` runs a release build with the same
+features.
+
+To try a change of the IAM itself, point the input at a local checkout:
+
+```console
+$ nix develop --override-input iam path:../iam
+```
+
 ## Linters and co
 
 - pre-commit is present in the repository to help ensuring linters will not
