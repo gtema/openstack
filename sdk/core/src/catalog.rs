@@ -214,7 +214,12 @@ impl Catalog {
         // TODO: check the API version
 
         // Get discovered information for the main service
-        if let Some(discovered_endpoints) = self.service_endpoints.get(&main_service_type) {
+        // An empty list is left behind when the catalog is replaced: it means "not discovered"
+        if let Some(discovered_endpoints) = self
+            .service_endpoints
+            .get(&main_service_type)
+            .filter(|eps| !eps.get_all().is_empty())
+        {
             if let Some(ep) = discovered_endpoints.get_by_version(
                 api_version,
                 region_name.as_ref(),
@@ -252,11 +257,16 @@ impl Catalog {
             .get_all_types_by_service_type(main_service_type)?
         {
             if let Some(catalog_eps) = &self.catalog_endpoints.get(&cat_type)
-                && let Some(catalog_ep) = catalog_eps.get_by_version(
-                    api_version,
-                    region_name.as_ref(),
-                    interface.as_ref(),
-                )
+                && let Some(catalog_ep) = catalog_eps
+                    .get_by_version(api_version, region_name.as_ref(), interface.as_ref())
+                    // A URL without version information can not contradict the request
+                    .or_else(|| {
+                        catalog_eps.get_by_version(
+                            Some(&ApiVersion::new(0, 0)),
+                            region_name.as_ref(),
+                            interface.as_ref(),
+                        )
+                    })
             {
                 debug!(
                     "Using catalog endpoint `{:?}` for service_type: `{}` (requested: `{}`) and version `{:?}`",
@@ -271,7 +281,10 @@ impl Catalog {
             if let Some(ep_override) = &self.endpoint_overrides.get(&cat_type) {
                 if let Some(requested_ver) = api_version {
                     // Entry in the overrides with version match
-                    if ep_override.version() == requested_ver {
+                    let ver = ep_override.version();
+                    if ver.major == 0
+                        || (ver.major == requested_ver.major && ver.minor >= requested_ver.minor)
+                    {
                         debug!(
                             "Using `{}_endpoint_override` as endpoint for service_type: `{}` and version `{:?}`",
                             cat_type,
@@ -1297,6 +1310,121 @@ mod tests {
             ep.last_segment_with_project_id(),
             "newest microversion"
         );
+    }
+
+    #[test]
+    fn test_versioned_lookup_uses_catalog_after_discovery_reset() {
+        let mut cat = Catalog::default();
+        cat.register_catalog_endpoint(
+            "compute",
+            "http://localhost/v2.1",
+            None::<String>,
+            Some("public"),
+        )
+        .unwrap();
+        cat.process_endpoint_discovery(
+            &ServiceType::Compute,
+            &Url::parse("http://localhost/v2.1/").unwrap(),
+            &Bytes::from(
+                r#"{"version": {"id": "v2.1", "status": "CURRENT",
+                    "links": [{"rel": "self", "href": "http://localhost/v2.1/"}]}}"#,
+            ),
+            None::<String>,
+            Some("public"),
+        )
+        .unwrap();
+        // Re-auth/rescope replaces the catalog and drops discovered endpoints
+        cat.process_catalog_endpoints(&vec![ApiServiceEndpoints {
+            service_type: "compute".into(),
+            name: "nova".into(),
+            endpoints: vec![openstack_sdk_auth_core::types::CatalogEndpoint {
+                id: "1".into(),
+                url: "http://localhost/v2.1/new".into(),
+                region: None,
+                interface: "public".into(),
+            }],
+        }])
+        .unwrap();
+
+        let ep = cat
+            .get_service_endpoint(
+                "compute",
+                Some(&ApiVersion::new(2, 0)),
+                None::<String>,
+                Some("public"),
+            )
+            .expect("catalog endpoint must be used");
+        assert_eq!(ep.url_str(), "http://localhost/v2.1/new");
+    }
+
+    #[test]
+    fn test_major_version_lookup_prefers_current() {
+        let mut cat = Catalog::default();
+        cat.process_endpoint_discovery(
+            &ServiceType::Compute,
+            &Url::parse("http://localhost/").unwrap(),
+            &Bytes::from(
+                r#"{"versions": [
+                    {"id": "v2.0", "status": "SUPPORTED",
+                     "links": [{"rel": "self", "href": "http://localhost/v2/"}]},
+                    {"id": "v2.1", "status": "CURRENT", "version": "2.96",
+                     "links": [{"rel": "self", "href": "http://localhost/v2.1/"}]}]}"#,
+            ),
+            None::<String>,
+            Some("public"),
+        )
+        .unwrap();
+
+        let ep = cat
+            .get_service_endpoint(
+                "compute",
+                Some(&ApiVersion::new(2, 0)),
+                None::<String>,
+                Some("public"),
+            )
+            .unwrap();
+        assert_eq!(ep.url_str(), "http://localhost/v2.1/");
+    }
+
+    #[test]
+    fn test_versioned_lookup_finds_unversioned_alias_endpoint() {
+        let mut cat = Catalog::default();
+        cat.register_catalog_endpoint(
+            "infra-optim",
+            "http://localhost/optim",
+            None::<String>,
+            Some("public"),
+        )
+        .unwrap();
+
+        let ep = cat
+            .get_service_endpoint(
+                "resource-optimization",
+                Some(&ApiVersion::new(1, 0)),
+                None::<String>,
+                Some("public"),
+            )
+            .expect("unversioned alias endpoint must be used");
+        assert_eq!(ep.url_str(), "http://localhost/optim");
+    }
+
+    #[test]
+    fn test_versioned_lookup_finds_unversioned_alias_override() {
+        let mut cat = Catalog::default();
+        cat.endpoint_overrides.insert(
+            "infra-optim".into(),
+            ServiceEndpoint::from_url_string("http://localhost/optim", None::<String>).unwrap(),
+        );
+
+        let ep = cat
+            .get_service_endpoint(
+                "resource-optimization",
+                Some(&ApiVersion::new(1, 0)),
+                None::<String>,
+                Some("public"),
+            )
+            .expect("unversioned alias override must be used");
+        assert_eq!(ep.url_str(), "http://localhost/optim");
     }
 
     #[test]

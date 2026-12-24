@@ -326,36 +326,39 @@ impl ServiceEndpoints {
         region_name: Option<R>,
         interface: Option<I>,
     ) -> Option<&ServiceEndpoint> {
-        for candidate in self.0.iter() {
-            if let Some(requested_version) = &api_version {
-                let cver = candidate.version();
-                if !(cver.major == requested_version.major
-                    && (cver.minor >= requested_version.minor))
-                {
-                    continue;
-                }
-            } else if *candidate.status() != Some(EndpointVersionStatus::Current) {
-                continue;
+        let matches_scope = |candidate: &ServiceEndpoint| match (&region_name, candidate.region()) {
+            (Some(requested_region), Some(candidate_region)) => {
+                candidate_region.as_str() == requested_region.as_ref()
+                    && candidate.interface.as_ref().map(|x| x.as_ref())
+                        == interface.as_ref().map(|x| x.as_ref())
             }
-            match (&region_name, candidate.region()) {
-                (Some(requested_region), Some(candidate_region))
-                    if candidate_region.as_str() == requested_region.as_ref()
-                        && candidate.interface.as_ref().map(|x| x.as_ref())
-                            == interface.as_ref().map(|x| x.as_ref()) =>
-                {
-                    return Some(candidate);
-                }
-                (None, _) => {
-                    return Some(candidate);
-                }
-                _ => {}
+            (None, _) => true,
+            _ => false,
+        };
+        let is_current = |candidate: &&ServiceEndpoint| {
+            *candidate.status() == Some(EndpointVersionStatus::Current)
+        };
+
+        if let Some(requested_version) = api_version {
+            let compatible = || {
+                self.0.iter().filter(|candidate| {
+                    let cver = candidate.version();
+                    cver.major == requested_version.major
+                        && cver.minor >= requested_version.minor
+                        && matches_scope(candidate)
+                })
             };
+            // Prefer the `CURRENT` version, then the highest one (the first of equals)
+            return compatible()
+                .find(is_current)
+                .or_else(|| compatible().min_by_key(|x| std::cmp::Reverse(*x.version())));
         }
-        // Maybe there is no entry with `status=Current` (i.e. before we do version discovery)
-        if api_version.is_none() {
-            return self.get_by_region_and_interface(region_name, interface);
-        }
-        None
+
+        self.0
+            .iter()
+            .find(|candidate| is_current(candidate) && matches_scope(candidate))
+            // Maybe there is no entry with `status=Current` (i.e. before we do version discovery)
+            .or_else(|| self.get_by_region_and_interface(region_name, interface))
     }
 
     /// Get the endpoint by the version and region name.

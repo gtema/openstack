@@ -290,6 +290,17 @@ impl api::AsyncClient for AsyncOpenStack {
 
         let ep = match lookup() {
             Ok(ep) => return Ok(ep),
+            Err(api::ApiError::Catalog {
+                source: source @ CatalogError::VersionUnsupported { .. },
+            }) => {
+                if let CatalogError::VersionUnsupported { ver } = &source
+                    && self.discover_version_at_parent(service_type, ver).await
+                {
+                    lookup()?
+                } else {
+                    return Err(api::ApiError::Catalog { source });
+                }
+            }
             Err(api::ApiError::Catalog { source }) => {
                 if matches!(source, CatalogError::ServiceNotConfigured { .. }) {
                     info!(
@@ -1392,6 +1403,137 @@ impl AsyncOpenStack {
             error!("No catalog information");
         }
         Ok(())
+    }
+
+    /// Look for a version document listing `version` above the current
+    /// service endpoint.
+    ///
+    /// A versioned URL (i.e. `/v3/`) only describes its own version, other
+    /// major versions of the service are listed by the parent documents.
+    /// Only a document providing the requested version is added to the
+    /// catalog. Returns `true` when such document has been found.
+    async fn discover_version_at_parent(
+        &self,
+        service_type: &ServiceType,
+        version: &ApiVersion,
+    ) -> bool {
+        let (current, region, auth) = {
+            let session = self.session_read("discover_version_at_parent: get ep");
+            if !session.catalog.discovery_allowed(service_type.to_string()) {
+                return false;
+            }
+            let region = session
+                .region_name
+                .clone()
+                .or_else(|| self.config.region_name.clone());
+            let current = session
+                .catalog
+                .get_service_endpoint(
+                    service_type.to_string(),
+                    None,
+                    region.as_ref(),
+                    self.config.interface.as_ref(),
+                )
+                .map(|ep| ep.url().clone());
+            (current, region, session.auth.clone())
+        };
+        let Ok(mut try_url) = current else {
+            return false;
+        };
+        let interface = self.config.interface.as_deref();
+
+        while try_url.path() != "/" {
+            match try_url.path_segments_mut() {
+                // Drop the last segment keeping the trailing "/"
+                Ok(mut segments) => {
+                    segments.pop_if_empty().pop().push("");
+                }
+                Err(()) => return false,
+            }
+            let Ok(uri) = query::url_to_http_uri(try_url.clone()) else {
+                return false;
+            };
+            let req = http::Request::builder().method(http::Method::GET).uri(uri);
+            let rsp = match self.rest_with_auth_async(req, Vec::new(), &auth).await {
+                Ok(rsp) => rsp,
+                Err(err) => {
+                    debug!(
+                        "Error querying {} for the version discovery: {}",
+                        try_url, err
+                    );
+                    continue;
+                }
+            };
+
+            let mut session = self.session_write("discover_version_at_parent: process");
+            let mut catalog = session.catalog.clone();
+            let found = catalog
+                .process_endpoint_discovery(
+                    service_type,
+                    &try_url,
+                    rsp.body(),
+                    region.as_deref(),
+                    interface,
+                )
+                .is_ok()
+                && catalog
+                    .get_service_endpoint(
+                        service_type.to_string(),
+                        Some(version),
+                        region.as_deref(),
+                        interface,
+                    )
+                    .is_ok();
+            if found {
+                debug!(
+                    "Found version {} of `{}` at {}",
+                    version, service_type, try_url
+                );
+                // The cache holds a single document per service. Only replace it
+                // when the new one does not lose any major version known before.
+                let keeps_known = session
+                    .catalog
+                    .parse_endpoint_discovery(
+                        service_type,
+                        &try_url,
+                        rsp.body(),
+                        region.as_deref(),
+                        interface,
+                    )
+                    .is_ok_and(|document| {
+                        (1..=u8::MAX)
+                            .map(|major| ApiVersion::new(major, 0))
+                            .filter(|known| {
+                                session
+                                    .catalog
+                                    .get_service_endpoint(
+                                        service_type.to_string(),
+                                        Some(known),
+                                        region.as_deref(),
+                                        interface,
+                                    )
+                                    .is_ok()
+                            })
+                            .all(|known| {
+                                document
+                                    .get_by_version(Some(&known), region.as_deref(), interface)
+                                    .is_some()
+                            })
+                    });
+                session.catalog = catalog;
+                if keeps_known {
+                    session.state.set_discovery_cache(
+                        &service_type.to_string(),
+                        region.as_deref(),
+                        interface,
+                        try_url.as_str(),
+                        rsp.body().to_vec(),
+                    );
+                }
+                return true;
+            }
+        }
+        false
     }
 
     /// Perform version discovery of a service
