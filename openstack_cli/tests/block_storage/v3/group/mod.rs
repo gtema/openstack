@@ -18,10 +18,12 @@ mod delete_313_autogen;
 mod disable_replication_338_autogen;
 mod enable_replication_338_autogen;
 mod failover_replication_338_autogen;
+mod list_313_autogen;
 mod list_autogen;
 mod list_replication_targets_338_autogen;
 mod reset_status_320_autogen;
 mod set_313_autogen;
+mod show_313_autogen;
 mod show_autogen;
 
 use assert_cmd::prelude::*;

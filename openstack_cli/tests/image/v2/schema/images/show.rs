@@ -12,12 +12,12 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+use crate::support::osc;
 use assert_cmd::prelude::*;
-use std::process::Command;
 
 #[test]
 fn schema_image_show() -> Result<(), Box<dyn std::error::Error>> {
-    let mut cmd = Command::cargo_bin("osc")?;
+    let mut cmd = osc();
 
     cmd.arg("image").arg("schema").arg("image").arg("show");
     cmd.assert().success();

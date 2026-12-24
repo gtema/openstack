@@ -15,8 +15,12 @@
 mod create_autogen;
 mod delete_autogen;
 mod list_autogen;
+mod nameserver;
+mod recordset;
 mod set_autogen;
+mod share;
 mod show_autogen;
+mod task;
 
 use assert_cmd::prelude::*;
 use std::process::Command;

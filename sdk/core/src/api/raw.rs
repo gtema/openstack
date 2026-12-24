@@ -27,7 +27,7 @@ use crate::api::{Client, Query};
 
 use async_trait::async_trait;
 use bytes::Bytes;
-use http::{HeaderMap, Response};
+use http::{HeaderMap, HeaderValue, Response, header};
 use std::sync::{Arc, Mutex};
 use tracing::instrument;
 
@@ -213,12 +213,23 @@ where
                 self.endpoint.api_version().as_ref(),
             )
             .await?;
-        let (req, data) = prepare_request::<C, E>(
+        let (mut req, data) = prepare_request::<C, E>(
             &ep,
             ep.build_request_url(&self.endpoint.endpoint())?,
             &self.endpoint,
             client,
         )?;
+
+        // The content type of a download is defined by the resource. Services
+        // validating `Accept` (e.g. Barbican) reject the default JSON one.
+        if !self
+            .endpoint
+            .request_headers()
+            .is_some_and(|x| x.contains_key(header::ACCEPT))
+            && let Some(headers) = req.headers_mut()
+        {
+            headers.insert(header::ACCEPT, HeaderValue::from_static("*/*"));
+        }
 
         client.download_async(req, data).await
     }
@@ -248,6 +259,25 @@ mod tests {
         fn service_type(&self) -> ServiceType {
             ServiceType::from("dummy")
         }
+    }
+
+    #[cfg(feature = "async")]
+    #[tokio::test]
+    async fn test_download_accepts_any_content_type() {
+        let server = MockServer::start_async().await;
+        let client = FakeOpenStackClient::new(server.base_url());
+        let mock = server.mock(|when, then| {
+            when.method(httpmock::Method::GET)
+                .path("/dummy")
+                .header("accept", "*/*");
+            then.status(StatusCode::OK).body("hello");
+        });
+
+        crate::api::download(Dummy)
+            .query_async(&client)
+            .await
+            .unwrap();
+        mock.assert();
     }
 
     #[cfg(feature = "async")]

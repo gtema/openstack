@@ -15,6 +15,7 @@
 mod create_autogen;
 mod delete_autogen;
 mod list_autogen;
+mod metadata;
 mod os_force_delete_autogen;
 mod os_reset_status_autogen;
 mod os_unmanage_autogen;

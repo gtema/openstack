@@ -16,6 +16,7 @@ mod add_prefixes_autogen;
 mod create_autogen;
 mod delete_autogen;
 mod list_autogen;
+mod onboard_network_subnet;
 mod remove_prefixes_autogen;
 mod set_autogen;
 mod show_autogen;

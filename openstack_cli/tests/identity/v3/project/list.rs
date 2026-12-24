@@ -12,19 +12,17 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-use assert_cmd::prelude::*;
-use std::process::Command;
+mod admin {
+    use crate::support::osc_admin;
+    use assert_cmd::prelude::*;
 
-// TODO(gtema): devstack regular user (the one we want to
-// use for regular tests) has no permission to list
-// project
-#[test]
-#[ignore]
-fn project_list() -> Result<(), Box<dyn std::error::Error>> {
-    let mut cmd = Command::cargo_bin("osc")?;
+    #[test]
+    fn project_list() -> Result<(), Box<dyn std::error::Error>> {
+        let mut cmd = osc_admin();
 
-    cmd.arg("identity").arg("project").arg("list");
-    cmd.assert().success();
+        cmd.arg("identity").arg("project").arg("list");
+        cmd.assert().success();
 
-    Ok(())
+        Ok(())
+    }
 }

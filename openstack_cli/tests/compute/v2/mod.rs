@@ -15,7 +15,11 @@
 mod aggregate;
 mod assisted_volume_snapshot;
 mod availability_zone;
+mod console_auth_token;
+mod extension;
 mod flavor;
+mod floating_ip;
+mod floating_ips_bulk;
 mod hypervisor;
 mod instance_usage_audit_log;
 mod keypair;
@@ -28,6 +32,7 @@ mod server_external_event;
 mod server_group;
 mod service;
 mod simple_tenant_usage;
+mod version;
 
 use assert_cmd::prelude::*;
 use std::process::Command;

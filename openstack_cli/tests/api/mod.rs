@@ -12,12 +12,12 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+use crate::support::osc;
 use assert_cmd::prelude::*;
-use std::process::Command;
 
 #[test]
 fn help() -> Result<(), Box<dyn std::error::Error>> {
-    let mut cmd = Command::cargo_bin("osc")?;
+    let mut cmd = osc();
 
     cmd.arg("api").arg("--help");
     cmd.assert().success();
@@ -27,7 +27,7 @@ fn help() -> Result<(), Box<dyn std::error::Error>> {
 
 #[test]
 fn api() -> Result<(), Box<dyn std::error::Error>> {
-    let mut cmd = Command::cargo_bin("osc")?;
+    let mut cmd = osc();
 
     cmd.arg("api").arg("network").arg(".");
     cmd.assert().success();

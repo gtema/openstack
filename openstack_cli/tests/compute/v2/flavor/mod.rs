@@ -14,11 +14,17 @@
 
 mod add_tenant_access_autogen;
 mod create_20_autogen;
+// mod create_2102_autogen;
 mod create_21_autogen;
 mod create_255_autogen;
 mod delete_autogen;
+mod extra_spec;
+mod flavor_access;
 mod list;
+mod list_20_autogen;
 mod list_autogen;
 mod remove_tenant_access_autogen;
+mod set_255_autogen;
 mod set_autogen;
+mod show_20_autogen;
 mod show_autogen;

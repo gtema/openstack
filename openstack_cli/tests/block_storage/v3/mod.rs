@@ -13,8 +13,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
 mod attachment;
+mod availability_zone;
 mod backup;
+mod capability;
+mod cgsnapshot;
 mod cluster;
+mod consistencygroup;
 mod default_type;
 mod extension;
 mod group;
@@ -22,7 +26,10 @@ mod group_snapshot;
 mod group_type;
 mod host;
 mod limit;
+mod manageable_snapshot;
+mod manageable_volume;
 mod message;
+mod os_volume_transfer;
 mod qos_spec;
 mod quota_class_set;
 mod quota_set;
@@ -32,8 +39,11 @@ mod service;
 mod snapshot;
 mod snapshot_manage;
 mod r#type;
+mod version;
 mod volume;
 mod volume_manage;
+mod volume_transfer;
+mod worker;
 
 use assert_cmd::prelude::*;
 use std::process::Command;

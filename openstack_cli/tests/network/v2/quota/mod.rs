@@ -12,10 +12,11 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+mod default;
 mod defaults_autogen;
 mod delete_autogen;
+mod details;
 mod details_autogen;
-#[cfg(feature = "_test_admin")]
 mod list;
 mod list_autogen;
 mod set_autogen;

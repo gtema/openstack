@@ -1982,7 +1982,18 @@ impl AsyncOpenStack {
             }
             let http_request = request.body(body)?;
             let request: reqwest::Request = http_request.try_into()?;
+            let uri = request.url().as_str().parse::<http::Uri>().ok();
             let rsp = self.execute_request(request).await?;
+
+            // An error body must not be handed out as the downloaded content
+            if !rsp.status().is_success() {
+                let mut error_rsp = HttpResponse::builder().status(rsp.status());
+                if let Some(headers) = error_rsp.headers_mut() {
+                    headers.extend(rsp.headers().clone());
+                }
+                return Ok(Err((error_rsp.body(rsp.bytes().await?)?, uri)));
+            }
+
             let mut resp_headers = HeaderMap::new();
             for (key, value) in rsp.headers() {
                 resp_headers.insert(key, value.clone());
@@ -1999,9 +2010,18 @@ impl AsyncOpenStack {
                     })
                     .into_async_read(),
             );
-            Ok((resp_headers, boxed_async_read))
+            Ok::<_, RestError>(Ok((resp_headers, boxed_async_read)))
         };
-        call().map_err(api::ApiError::client).await
+        match call().map_err(api::ApiError::client).await? {
+            Ok(download) => Ok(download),
+            Err((rsp, uri)) => {
+                api::check_response_error::<Self>(&rsp, uri)?;
+                // Not reachable: the check fails for every non success status
+                Err(api::ApiError::Session {
+                    msg: format!("unexpected download status {}", rsp.status()),
+                })
+            }
+        }
     }
 }
 
@@ -2806,6 +2826,32 @@ mod tests {
         assert!(headers.get("content-type").is_some());
 
         mock.assert_async().await;
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn test_download_async_error_status() {
+        let server = MockServer::start_async().await;
+
+        server
+            .mock_async(|when, then| {
+                when.method(httpmock::Method::GET).path("/api/download");
+                then.status(StatusCode::NOT_FOUND)
+                    .json_body(json!({"message": "gone"}));
+            })
+            .await;
+
+        let client = create_test_client(&server, "test-token", 0, None);
+
+        let request = http::Request::builder()
+            .method(http::Method::GET)
+            .uri(format!("{}/api/download", server.base_url()));
+
+        let result = client.download_async(request, Vec::new()).await;
+
+        let Err(error) = result else {
+            panic!("error status is not reported");
+        };
+        assert!(error.to_string().contains("404"), "{error}");
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

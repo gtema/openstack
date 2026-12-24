@@ -14,7 +14,6 @@
 
 mod create_autogen;
 mod delete_autogen;
-#[cfg(feature = "_test_net_logging")]
 mod list;
 mod list_autogen;
 mod set_autogen;

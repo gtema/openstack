@@ -12,9 +12,12 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-#[cfg(feature = "_test_net_logging")]
+// mod create_autogen;
+// mod delete_autogen;
 mod list;
 mod list_autogen;
+// mod set_autogen;
+// mod show_autogen;
 
 use assert_cmd::prelude::*;
 use std::process::Command;

@@ -138,6 +138,8 @@ jobs:
         if: needs.changes.outputs.code == 'true'
         env:
           OS_CLOUD: devstack
+          # Fail instead of skipping the tests of a deployed service
+          OSC_TEST_REQUIRED_SERVICES: compute,block-storage,image,network,identity,placement,object-store,key-manager
         run: cargo nextest run --test functional
 
       - name: Dump service logs on failure
