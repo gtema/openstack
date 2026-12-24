@@ -12,13 +12,13 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+use crate::support::osc;
 use assert_cmd::prelude::*;
 use futures::StreamExt;
 use md5::Context;
 use rand::distr::{Alphanumeric, SampleString};
 use reqwest::{Client, header};
 use serde_json::Value;
-use std::process::Command;
 use std::{error::Error, path::PathBuf};
 use tempfile::{Builder, TempDir};
 use tokio::{fs::File, io::AsyncReadExt, io::AsyncWriteExt};
@@ -117,7 +117,7 @@ async fn image_upload_download_roundtrip() -> Result<(), Box<dyn std::error::Err
     );
 
     // Create image
-    let output = Command::cargo_bin("osc")?
+    let output = osc()
         .arg("image")
         .arg("image")
         .arg("create")
@@ -135,7 +135,7 @@ async fn image_upload_download_roundtrip() -> Result<(), Box<dyn std::error::Err
     let image_id = data["id"].as_str().expect("ID is present");
 
     // Upload data
-    Command::cargo_bin("osc")?
+    osc()
         .arg("image")
         .arg("image")
         .arg("upload")
@@ -147,7 +147,7 @@ async fn image_upload_download_roundtrip() -> Result<(), Box<dyn std::error::Err
 
     // Download image
     let download_data_fname = tmp_dir.path().join("download_data");
-    Command::cargo_bin("osc")?
+    osc()
         .arg("image")
         .arg("image")
         .arg("download")
@@ -172,7 +172,7 @@ async fn image_upload_download_roundtrip() -> Result<(), Box<dyn std::error::Err
     let download_digest = context.compute();
 
     // Delete image
-    Command::cargo_bin("osc")?
+    osc()
         .arg("image")
         .arg("image")
         .arg("delete")

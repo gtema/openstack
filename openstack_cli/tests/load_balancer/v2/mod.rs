@@ -21,6 +21,7 @@ mod healthmonitor;
 mod l7policy;
 mod listener;
 mod loadbalancer;
+mod octavia;
 mod pool;
 mod provider;
 mod quota;

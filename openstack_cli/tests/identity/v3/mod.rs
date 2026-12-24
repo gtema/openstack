@@ -14,21 +14,34 @@
 
 mod auth;
 // mod catalog;
+mod catalog;
 mod credential;
 mod domain;
+mod ec2token;
 mod endpoint;
 mod group;
 mod limit;
 mod os_ep_filter;
 mod os_federation;
+mod os_inherit;
+mod os_oauth1;
+mod os_oauth2;
+mod os_revoke;
+mod os_simple_cert;
+mod os_trust;
+mod policy;
 mod project;
 mod region;
 mod registered_limit;
 mod role;
 mod role_assignment;
 mod role_inference;
+mod s3token;
 mod service;
+mod system;
+mod token;
 mod user;
+mod version;
 
 use assert_cmd::prelude::*;
 use std::process::Command;

@@ -14,11 +14,15 @@
 
 mod add_project_access_autogen;
 mod create_autogen;
+mod delete_autogen;
+mod encryption;
+// mod extra_spec;
 mod list;
 mod list_autogen;
 mod remove_project_access_autogen;
 mod set_autogen;
 mod show_autogen;
+mod volume_type_access;
 
 use assert_cmd::prelude::*;
 use std::process::Command;

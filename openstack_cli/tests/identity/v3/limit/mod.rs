@@ -15,6 +15,7 @@
 mod create_autogen;
 mod delete_autogen;
 mod list_autogen;
+mod model;
 mod set_autogen;
 mod show_autogen;
 

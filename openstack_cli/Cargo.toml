@@ -57,16 +57,6 @@ shared_file_system = []
 keystone_ng = ["openstack-cli-identity/keystone_ng"]
 passkey = ["openstack-cli-identity/passkey"]
 
-_test_admin = []
-_test_net_auto-allocated-topology = []
-_test_net_dhcp_agent_scheduler = []
-_test_net_l3_agent_scheduler = []
-_test_net_local_ips = []
-_test_net_logging = []
-_test_net_network-ip-availability = []
-_test_net_network-segment-range = []
-_test_net_vpn = []
-
 [dependencies]
 clap = { workspace = true, features = ["color", "derive", "env"] }
 clap_complete = { workspace = true, features = ["unstable-dynamic"] }

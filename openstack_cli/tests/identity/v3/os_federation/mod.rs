@@ -12,4 +12,10 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+mod domain;
 mod identity_provider;
+mod mapping;
+mod project;
+mod saml2;
+mod service_provider;
+mod websso;

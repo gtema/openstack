@@ -12,14 +12,14 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+use crate::support::osc;
 use assert_cmd::prelude::*;
-use std::process::Command;
 
 #[test]
 fn show() -> Result<(), Box<dyn std::error::Error>> {
-    skip_without_service!("object-store");
+    require_service!("object-store");
 
-    let mut cmd = Command::cargo_bin("osc")?;
+    let mut cmd = osc();
 
     cmd.args(["object-store", "account", "show"]);
     cmd.assert().success();

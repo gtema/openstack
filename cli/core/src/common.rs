@@ -160,9 +160,56 @@ pub async fn download_file(
     data: BoxedAsyncRead,
 ) -> Result<(), OpenStackCliError> {
     match file {
-        Some(dst_name) => download_file_inner(dst_name, size, data, false).await,
-        None => download_file_inner(sanitize_download_name(default_name)?, size, data, true).await,
+        Some(dst_name) => download_file_inner(dst_name, size, data, false, None).await,
+        None => {
+            download_file_inner(
+                sanitize_download_name(default_name)?,
+                size,
+                data,
+                true,
+                None,
+            )
+            .await
+        }
     }
+}
+
+/// Download secret content. Same as [`download_file`] with an explicitly chosen
+/// destination, but a file is only accessible by its owner.
+pub async fn download_secret_file(
+    dst_name: String,
+    size: u64,
+    data: BoxedAsyncRead,
+) -> Result<(), OpenStackCliError> {
+    let file = if dst_name == "-" {
+        None
+    } else {
+        Some(open_owner_only(Path::new(&dst_name)).await?)
+    };
+    download_file_inner(dst_name, size, data, false, file).await
+}
+
+/// Open an empty file which is only accessible by its owner. The content must be
+/// written through the returned handle, since the path may be replaced meanwhile.
+async fn open_owner_only(path: &Path) -> Result<fs::File, OpenStackCliError> {
+    let mut options = fs::OpenOptions::new();
+    // Truncate only after the permissions are restricted
+    options.write(true).create(true).truncate(false);
+    #[cfg(unix)]
+    options.mode(0o600);
+    let file = options.open(path).await?;
+    // Devices and pipes (e.g. `/dev/null`) keep their permissions and content
+    if file.metadata().await?.is_file() {
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+
+            file.set_permissions(std::fs::Permissions::from_mode(0o600))
+                .await?;
+        }
+        file.set_len(0).await?;
+    }
+    Ok(file)
 }
 
 async fn download_file_inner(
@@ -170,6 +217,7 @@ async fn download_file_inner(
     size: u64,
     data: BoxedAsyncRead,
     create_new: bool,
+    file: Option<fs::File>,
 ) -> Result<(), OpenStackCliError> {
     let progress_bar = ProgressBar::new(size);
 
@@ -200,7 +248,9 @@ async fn download_file_inner(
                 )?,
         );
 
-        let mut writer = if create_new {
+        let mut writer = if let Some(file) = file {
+            file
+        } else if create_new {
             fs::OpenOptions::new()
                 .write(true)
                 .create_new(true)
@@ -299,6 +349,28 @@ pub async fn build_upload_asyncread(
 mod tests {
     use super::*;
 
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn test_download_secret_file_is_owner_only() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let dir = tempfile::tempdir().unwrap();
+        let existing = dir.path().join("existing");
+        std::fs::write(&existing, "old content").unwrap();
+        std::fs::set_permissions(&existing, std::fs::Permissions::from_mode(0o644)).unwrap();
+
+        for path in [dir.path().join("new"), existing] {
+            let data = BoxedAsyncRead::new(std::io::Cursor::new(b"secret".to_vec()).compat());
+            download_secret_file(path.to_str().unwrap().into(), 6, data)
+                .await
+                .unwrap();
+
+            assert_eq!(std::fs::read(&path).unwrap(), b"secret");
+            let mode = std::fs::metadata(&path).unwrap().permissions().mode();
+            assert_eq!(mode & 0o777, 0o600, "{path:?}");
+        }
+    }
+
     #[test]
     fn test_parse_key_val() {
         assert_eq!(
@@ -360,7 +432,7 @@ mod tests {
         std::fs::write(&dst, "ORIGINAL").unwrap();
         let data: BoxedAsyncRead =
             BoxedAsyncRead::new(std::io::Cursor::new(b"NEW".to_vec()).compat());
-        let res = download_file_inner(dst.to_str().unwrap().into(), 3, data, true).await;
+        let res = download_file_inner(dst.to_str().unwrap().into(), 3, data, true, None).await;
         assert!(res.is_err());
         assert_eq!("ORIGINAL", std::fs::read_to_string(&dst).unwrap());
 

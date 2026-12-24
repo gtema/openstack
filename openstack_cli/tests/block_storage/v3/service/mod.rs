@@ -13,6 +13,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 mod list_autogen;
+// mod set_autogen;
 
 use assert_cmd::prelude::*;
 use std::process::Command;

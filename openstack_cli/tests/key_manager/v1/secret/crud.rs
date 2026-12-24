@@ -10,23 +10,21 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+use crate::support::*;
 use assert_cmd::prelude::*;
 use rand::distr::{Alphanumeric, SampleString};
 use serde_json::Value;
-use std::process::Command;
-
-use crate::skip_without_service;
 
 #[test]
 fn roundtrip() -> Result<(), Box<dyn std::error::Error>> {
-    skip_without_service!("key-manager");
+    require_service!("key-manager");
 
     let name = format!(
         "test-rust-{}",
         Alphanumeric.sample_string(&mut rand::rng(), 16)
     );
 
-    let output = Command::cargo_bin("osc")?
+    let output = osc()
         .args([
             "key-manager",
             "secret",
@@ -54,14 +52,14 @@ fn roundtrip() -> Result<(), Box<dyn std::error::Error>> {
 
     // Run the remaining steps, but always delete the secret afterwards.
     let result = (|| -> Result<(), Box<dyn std::error::Error>> {
-        let output = Command::cargo_bin("osc")?
+        let output = osc()
             .args(["key-manager", "secret", "show", &id, "-o", "json"])
             .output()?;
         assert!(output.status.success(), "show failed: {output:?}");
         let data: Value = serde_json::from_slice(&output.stdout)?;
         assert_eq!(data["name"].as_str(), Some(name.as_str()));
 
-        let output = Command::cargo_bin("osc")?
+        let output = osc()
             .args([
                 "key-manager",
                 "secret",
@@ -81,16 +79,46 @@ fn roundtrip() -> Result<(), Box<dyn std::error::Error>> {
                 .any(|s| s["name"].as_str() == Some(name.as_str())),
             "created secret is present in the list"
         );
-
-        Command::cargo_bin("osc")?
-            .args(["key-manager", "secret", "payload", "get", &id])
-            .ok()?;
         Ok(())
     })();
 
-    Command::cargo_bin("osc")?
-        .args(["key-manager", "secret", "delete", &id])
-        .ok()?;
+    osc().args(["key-manager", "secret", "delete", &id]).ok()?;
 
     result
+}
+
+#[test]
+fn payload_get() -> Result<(), Box<dyn std::error::Error>> {
+    require_service!("key-manager");
+
+    let mut create = osc();
+    create.args(["key-manager", "secret", "create", "--name", &unique_name()]);
+    create.args(["--payload", "super-secret"]);
+    create.args(["--payload-content-type", "text/plain"]);
+    let secret = run_json(create);
+    let id = secret["secret_ref"]
+        .as_str()
+        .and_then(|x| x.rsplit('/').next())
+        .expect("secret id is present");
+    let mut delete = osc();
+    delete.args(["key-manager", "secret", "delete", id]);
+    let _cleanup = Cleanup::new(delete);
+
+    let mut get = osc();
+    get.args(["key-manager", "secret", "payload", "get", id]);
+    assert_eq!(run(get).stdout, b"super-secret");
+
+    Ok(())
+}
+
+#[test]
+fn payload_get_missing_secret() -> Result<(), Box<dyn std::error::Error>> {
+    require_service!("key-manager");
+
+    let mut get = osc();
+    get.args(["key-manager", "secret", "payload", "get"]);
+    get.arg("00000000-0000-0000-0000-000000000000");
+    assert!(run_fail(get).contains("404"));
+
+    Ok(())
 }

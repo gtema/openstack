@@ -14,11 +14,17 @@
 use assert_cmd::prelude::*;
 use std::process::Command;
 
+mod defaults_20_autogen;
 mod defaults_autogen;
+mod delete_20_autogen;
 mod delete_autogen;
+mod details_20_autogen;
 mod details_autogen;
+// mod set_20_autogen;
+// mod set_21_autogen;
 mod set_236_autogen;
 mod set_257_autogen;
+mod show_20_autogen;
 mod show_autogen;
 
 #[test]

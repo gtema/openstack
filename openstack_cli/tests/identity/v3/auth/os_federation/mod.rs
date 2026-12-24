@@ -14,6 +14,7 @@
 
 mod identity_provider;
 // mod saml2;
+// mod saml2;
 mod websso;
 
 use assert_cmd::prelude::*;

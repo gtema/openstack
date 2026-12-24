@@ -15,10 +15,12 @@
 mod access_rule;
 mod application_credential;
 mod create_autogen;
+mod credential;
 mod delete_autogen;
 mod group;
 mod list;
 mod list_autogen;
+mod os_oauth1;
 mod password;
 mod project;
 mod set_autogen;

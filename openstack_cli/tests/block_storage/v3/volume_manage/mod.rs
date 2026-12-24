@@ -14,6 +14,7 @@
 
 mod create_30_autogen;
 mod create_316_autogen;
+// mod get_autogen;
 mod list_autogen;
 
 use assert_cmd::prelude::*;

@@ -10,16 +10,14 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+use crate::support::osc;
 use assert_cmd::prelude::*;
-use std::process::Command;
-
-use crate::skip_without_service;
 
 #[test]
 fn list_smoke() -> Result<(), Box<dyn std::error::Error>> {
-    skip_without_service!("key-manager");
+    require_service!("key-manager");
 
-    let mut cmd = Command::cargo_bin("osc")?;
+    let mut cmd = osc();
     cmd.args(["key-manager", "secret", "list"]);
     cmd.assert().success();
 

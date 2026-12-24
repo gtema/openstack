@@ -14,12 +14,12 @@
 
 mod list_autogen;
 
+use crate::support::osc;
 use assert_cmd::prelude::*;
-use std::process::Command;
 
 #[test]
 fn help() -> Result<(), Box<dyn std::error::Error>> {
-    let mut cmd = Command::cargo_bin("osc")?;
+    let mut cmd = osc();
 
     cmd.arg("identity").arg("auth").arg("catalog").arg("--help");
     cmd.assert().success();

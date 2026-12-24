@@ -16,5 +16,6 @@ mod create_autogen;
 mod delete_autogen;
 mod list;
 mod list_autogen;
+mod os_endpoint_policy;
 mod set_autogen;
 mod show_autogen;

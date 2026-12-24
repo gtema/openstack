@@ -18,7 +18,9 @@ mod create_20_autogen;
 mod create_215_autogen;
 mod create_264_autogen;
 mod delete_autogen;
+mod list_20_autogen;
 mod list_autogen;
+mod show_21_autogen;
 mod show_autogen;
 
 #[test]

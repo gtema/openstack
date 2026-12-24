@@ -15,6 +15,9 @@ use assert_cmd::prelude::*;
 use std::process::Command;
 
 mod set_21_autogen;
+// mod set_250_autogen;
+// mod set_257_autogen;
+mod show_21_autogen;
 mod show_autogen;
 
 #[test]

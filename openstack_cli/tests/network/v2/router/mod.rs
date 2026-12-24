@@ -27,6 +27,7 @@ mod remove_router_interface_autogen;
 mod set_autogen;
 mod show_autogen;
 mod tag;
+// mod update_external_gateways_autogen;
 
 use assert_cmd::prelude::*;
 use std::process::Command;

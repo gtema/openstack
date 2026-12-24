@@ -12,10 +12,15 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+mod blacklist;
 mod limit;
+mod pool;
 mod quota;
 mod recordset;
 mod reverse;
+mod service_status;
+mod tld;
+mod tsigkey;
 mod zone;
 
 use assert_cmd::prelude::*;

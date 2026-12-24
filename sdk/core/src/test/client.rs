@@ -237,10 +237,14 @@ impl AsyncClient for FakeOpenStackClient {
 
     async fn download_async(
         &self,
-        _request: RequestBuilder,
-        _body: Vec<u8>,
+        request: RequestBuilder,
+        body: Vec<u8>,
     ) -> Result<(HeaderMap, BoxedAsyncRead), ApiError<Self::Error>> {
-        todo!();
+        let (parts, data) = self.rest_async(request, body).await?.into_parts();
+        Ok((
+            parts.headers,
+            BoxedAsyncRead::new(futures_util::io::Cursor::new(data)),
+        ))
     }
 
     async fn get_service_endpoint(

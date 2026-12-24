@@ -19,6 +19,7 @@ mod show_autogen;
 // mod set_autogen;
 mod dhcp_agent;
 mod list;
+// mod set_autogen;
 mod tag;
 
 use assert_cmd::prelude::*;

@@ -14,7 +14,11 @@
 
 // mod create_autogen;
 // mod delete_autogen;
+// mod create_autogen;
+// mod delete_autogen;
 mod list_autogen;
+// mod set_autogen;
+// mod show_autogen;
 // mod set_autogen;
 // mod show_autogen;
 

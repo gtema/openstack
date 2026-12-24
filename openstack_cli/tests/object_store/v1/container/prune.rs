@@ -12,14 +12,14 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+use crate::support::osc;
 use assert_cmd::prelude::*;
 use std::io::Write;
-use std::process::Command;
 use tempfile::NamedTempFile;
 
 #[test]
 fn prune_help() -> Result<(), Box<dyn std::error::Error>> {
-    let mut cmd = Command::cargo_bin("osc")?;
+    let mut cmd = osc();
 
     cmd.arg("object-store")
         .arg("container")
@@ -32,7 +32,7 @@ fn prune_help() -> Result<(), Box<dyn std::error::Error>> {
 
 #[tokio::test]
 async fn container_prune_roundtrip() -> Result<(), Box<dyn std::error::Error>> {
-    skip_without_extension!("network", "security-groups-default-rules");
+    require_service!("object-store");
 
     let container_name = "sdk-dummy-container";
     let object_name = "dummy-object";
@@ -40,7 +40,7 @@ async fn container_prune_roundtrip() -> Result<(), Box<dyn std::error::Error>> {
     file.write_all(b"SDK dummy content")?;
 
     // Create container
-    Command::cargo_bin("osc")?
+    osc()
         .arg("object-store")
         .arg("container")
         .arg("create")
@@ -49,7 +49,7 @@ async fn container_prune_roundtrip() -> Result<(), Box<dyn std::error::Error>> {
         .success();
 
     // Upload object
-    Command::cargo_bin("osc")?
+    osc()
         .arg("object-store")
         .arg("object")
         .arg("upload")
@@ -61,7 +61,7 @@ async fn container_prune_roundtrip() -> Result<(), Box<dyn std::error::Error>> {
         .success();
 
     // Prune container
-    Command::cargo_bin("osc")?
+    osc()
         .arg("object-store")
         .arg("container")
         .arg("prune")
@@ -72,7 +72,7 @@ async fn container_prune_roundtrip() -> Result<(), Box<dyn std::error::Error>> {
         .success();
 
     // Delete container
-    Command::cargo_bin("osc")?
+    osc()
         .arg("object-store")
         .arg("container")
         .arg("delete")

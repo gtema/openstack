@@ -12,16 +12,17 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-use assert_cmd::prelude::*;
-use std::process::Command;
+mod admin {
+    use crate::support::osc_admin;
+    use assert_cmd::prelude::*;
 
-#[test]
-#[ignore]
-fn list() -> Result<(), Box<dyn std::error::Error>> {
-    let mut cmd = Command::cargo_bin("osc")?;
+    #[test]
+    fn list() -> Result<(), Box<dyn std::error::Error>> {
+        let mut cmd = osc_admin();
 
-    cmd.arg("identity").arg("role-assignment").arg("list");
-    cmd.assert().success();
+        cmd.arg("identity").arg("role-assignment").arg("list");
+        cmd.assert().success();
 
-    Ok(())
+        Ok(())
+    }
 }

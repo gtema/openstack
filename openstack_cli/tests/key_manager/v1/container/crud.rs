@@ -10,12 +10,10 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+use crate::support::osc;
 use assert_cmd::prelude::*;
 use rand::distr::{Alphanumeric, SampleString};
 use serde_json::Value;
-use std::process::Command;
-
-use crate::skip_without_service;
 
 fn id_from_ref(data: &Value, key: &str) -> String {
     data[key]
@@ -30,13 +28,13 @@ fn id_from_ref(data: &Value, key: &str) -> String {
 
 #[test]
 fn roundtrip() -> Result<(), Box<dyn std::error::Error>> {
-    skip_without_service!("key-manager");
+    require_service!("key-manager");
 
     let suffix = Alphanumeric.sample_string(&mut rand::rng(), 16);
     let secret_name = format!("test-rust-{suffix}");
     let container_name = format!("test-rust-c-{suffix}");
 
-    let output = Command::cargo_bin("osc")?
+    let output = osc()
         .args([
             "key-manager",
             "secret",
@@ -59,7 +57,7 @@ fn roundtrip() -> Result<(), Box<dyn std::error::Error>> {
 
     let container_id = {
         let secret_refs = serde_json::json!({"name": "pass", "secret_ref": secret_ref}).to_string();
-        let output = Command::cargo_bin("osc")?
+        let output = osc()
             .args([
                 "key-manager",
                 "container",
@@ -76,7 +74,7 @@ fn roundtrip() -> Result<(), Box<dyn std::error::Error>> {
             .output()
             .expect("failed to create container");
         if !output.status.success() {
-            Command::cargo_bin("osc")?
+            osc()
                 .args(["key-manager", "secret", "delete", &secret_id])
                 .ok()?;
             panic!("container create failed: {output:?}");
@@ -86,7 +84,7 @@ fn roundtrip() -> Result<(), Box<dyn std::error::Error>> {
     };
 
     let result = (|| -> Result<(), Box<dyn std::error::Error>> {
-        let output = Command::cargo_bin("osc")?
+        let output = osc()
             .args([
                 "key-manager",
                 "container",
@@ -100,7 +98,7 @@ fn roundtrip() -> Result<(), Box<dyn std::error::Error>> {
         let data: Value = serde_json::from_slice(&output.stdout)?;
         assert_eq!(data["name"].as_str(), Some(container_name.as_str()));
 
-        let output = Command::cargo_bin("osc")?
+        let output = osc()
             .args([
                 "key-manager",
                 "container",
@@ -123,10 +121,10 @@ fn roundtrip() -> Result<(), Box<dyn std::error::Error>> {
         Ok(())
     })();
 
-    Command::cargo_bin("osc")?
+    osc()
         .args(["key-manager", "container", "delete", &container_id])
         .ok()?;
-    Command::cargo_bin("osc")?
+    osc()
         .args(["key-manager", "secret", "delete", &secret_id])
         .ok()?;
 
