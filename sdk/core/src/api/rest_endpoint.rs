@@ -81,25 +81,28 @@ pub trait RestEndpoint {
         None
     }
 
-    /// Returns required API version
+    /// Returns the API version used to select the service endpoint.
+    ///
+    /// Endpoints of non-microversioned services define only this.
     ///
     /// - `None` is interpreted as default version
     /// - `ApiVersion {0, 0}` is interpreted as explicitly unversioned API
     ///
-    /// Default is to try to determine version from the url (first segment)
+    /// Defaults to the major version of [`RestEndpoint::min_version`],
+    /// otherwise to the version found in the url (first segment).
     fn api_version(&self) -> Option<ApiVersion> {
-        ApiVersion::from_endpoint_url(self.endpoint())
+        self.min_version()
+            .map(|version| ApiVersion::new(version.major, 0))
+            .or_else(|| ApiVersion::from_endpoint_url(self.endpoint()))
     }
 
     /// Returns the minimum microversion this endpoint variant requires for
     /// the `OpenStack-API-Version` header.
     ///
-    /// - `None` is interpreted as default version
-    /// - `ApiVersion {0, 0}` is interpreted as explicitly unversioned API
-    ///
-    /// Defaults to [`RestEndpoint::api_version`] for backwards compatibility.
+    /// Only endpoints of microversioned services need to define it. When
+    /// absent [`RestEndpoint::api_version`] is the floor of the negotiation.
     fn min_version(&self) -> Option<ApiVersion> {
-        self.api_version()
+        None
     }
 
     /// Returns the maximum microversion this endpoint variant supports, if
@@ -153,6 +156,7 @@ pub(crate) fn version_range_compatible(
 ///   whose discovered `min_version` is higher doesn't make the variant
 ///   unsupported — the sent version is bumped up to the cloud's floor
 ///   instead (`max(endpoint.min_version(), cloud.min_version())`).
+///   Without a `min_version` the `api_version` is the floor.
 /// - `endpoint.max_version()`, when set, is a genuine ceiling: the variant
 ///   stops applying once the cloud's floor moves past it.
 ///
@@ -172,7 +176,7 @@ where
     C: RestClient,
     E: RestEndpoint,
 {
-    let ep_min = match endpoint.min_version() {
+    let ep_min = match endpoint.min_version().or_else(|| endpoint.api_version()) {
         Some(v) if v.major != 0 => v,
         _ => return Ok(None),
     };
@@ -1563,5 +1567,113 @@ mod tests {
             .unwrap();
             assert_eq!(header(&req), Some("compute 2.90".into()));
         }
+    }
+
+    struct Versions {
+        api: Option<ApiVersion>,
+        min: Option<ApiVersion>,
+    }
+
+    impl RestEndpoint for Versions {
+        fn method(&self) -> http::Method {
+            http::Method::GET
+        }
+
+        fn endpoint(&self) -> Cow<'static, str> {
+            "things".into()
+        }
+
+        fn service_type(&self) -> ServiceType {
+            ServiceType::Compute
+        }
+
+        fn api_version(&self) -> Option<ApiVersion> {
+            self.api
+        }
+
+        fn min_version(&self) -> Option<ApiVersion> {
+            self.min
+        }
+    }
+
+    /// Endpoint defining only the microversion range.
+    struct RangeOnly;
+
+    impl RestEndpoint for RangeOnly {
+        fn method(&self) -> http::Method {
+            http::Method::GET
+        }
+
+        fn endpoint(&self) -> Cow<'static, str> {
+            "things".into()
+        }
+
+        fn service_type(&self) -> ServiceType {
+            ServiceType::Compute
+        }
+
+        fn min_version(&self) -> Option<ApiVersion> {
+            Some(ApiVersion::new(2, 79))
+        }
+    }
+
+    /// Endpoint defining only the API version.
+    struct ApiVersionOnly;
+
+    impl RestEndpoint for ApiVersionOnly {
+        fn method(&self) -> http::Method {
+            http::Method::GET
+        }
+
+        fn endpoint(&self) -> Cow<'static, str> {
+            "things".into()
+        }
+
+        fn service_type(&self) -> ServiceType {
+            ServiceType::Compute
+        }
+
+        fn api_version(&self) -> Option<ApiVersion> {
+            Some(ApiVersion::new(2, 1))
+        }
+    }
+
+    fn compute_endpoint() -> crate::catalog::ServiceEndpoint {
+        let url = url::Url::parse("http://localhost/v2.1/").unwrap();
+        let mut ep = crate::catalog::ServiceEndpoint::new(url, ApiVersion::new(2, 96));
+        ep.set_min_version(Some("2.1"))
+            .set_max_version(Some("2.96"));
+        ep
+    }
+
+    #[test]
+    fn test_api_version_is_major_of_min_version() {
+        assert_eq!(Some(ApiVersion::new(2, 0)), RangeOnly.api_version());
+    }
+
+    #[test]
+    fn test_api_version_only_has_no_microversion_range() {
+        assert_eq!(None, ApiVersionOnly.min_version());
+        assert_eq!(None, ApiVersionOnly.max_version());
+    }
+
+    #[test]
+    fn test_api_version_is_floor_when_range_is_absent() {
+        let negotiated = super::negotiate_microversion::<FakeOpenStackClient, _>(
+            &compute_endpoint(),
+            &ApiVersionOnly,
+        )
+        .unwrap();
+        assert_eq!(Some(ApiVersion::new(2, 1)), negotiated);
+
+        let negotiated = super::negotiate_microversion::<FakeOpenStackClient, _>(
+            &compute_endpoint(),
+            &Versions {
+                api: Some(ApiVersion::new(2, 0)),
+                min: Some(ApiVersion::new(2, 79)),
+            },
+        )
+        .unwrap();
+        assert_eq!(Some(ApiVersion::new(2, 79)), negotiated);
     }
 }

@@ -792,4 +792,232 @@ mod tests {
             "cache must be cleared even when the revoke call itself failed"
         );
     }
+
+    /// Endpoint path carries no version prefix, the required major version is
+    /// only known from `min_version` (i.e. keystone-ng `/v4` resources).
+    #[cfg(all(feature = "sync", feature = "async"))]
+    struct MinVersionOnly;
+
+    #[cfg(all(feature = "sync", feature = "async"))]
+    impl openstack_sdk_core::api::RestEndpoint for MinVersionOnly {
+        fn method(&self) -> http::Method {
+            http::Method::GET
+        }
+
+        fn endpoint(&self) -> std::borrow::Cow<'static, str> {
+            "things".into()
+        }
+
+        fn service_type(&self) -> ServiceType {
+            ServiceType::Identity
+        }
+
+        fn response_key(&self) -> Option<std::borrow::Cow<'static, str>> {
+            Some("things".into())
+        }
+
+        fn min_version(&self) -> Option<openstack_sdk_core::types::ApiVersion> {
+            Some(openstack_sdk_core::types::ApiVersion::new(4, 0))
+        }
+    }
+
+    #[cfg(all(feature = "sync", feature = "async"))]
+    impl openstack_sdk_core::api::Pageable for MinVersionOnly {}
+
+    /// Identity root advertising both v3 and v4.
+    #[cfg(all(feature = "sync", feature = "async"))]
+    fn mock_identity_v3_v4(server: &MockServer) -> CloudConfig {
+        let base_url = server.base_url();
+        let version = |id: &str| {
+            serde_json::json!({
+                "id": id, "status": "stable",
+                "links": [{ "rel": "self", "href": format!("{base_url}/{}/", &id[..2]) }]
+            })
+        };
+        server.mock(|when, then| {
+            when.method(httpmock::Method::GET).path("/");
+            then.status(StatusCode::MULTIPLE_CHOICES)
+                .json_body(serde_json::json!({
+                    "versions": { "values": [version("v3.14"), version("v4.0")] }
+                }));
+        });
+        helpers::mock_identity_catalog(server);
+        let mut config = helpers::create_test_cloud_config(server);
+        if let Some(auth) = config.auth.as_mut() {
+            auth.auth_url = Some(base_url);
+        }
+        config
+    }
+
+    #[cfg(all(feature = "sync", feature = "async"))]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn test_async_min_version_selects_endpoint_major_version() {
+        use openstack_sdk_core::api::{Pagination, QueryAsync, ignore, paged, raw};
+
+        let server = MockServer::start_async().await;
+        let config = mock_identity_v3_v4(&server);
+        let v4 = server.mock(|when, then| {
+            when.method(httpmock::Method::GET).path("/v4/things");
+            then.status(StatusCode::OK)
+                .json_body(serde_json::json!({ "things": [] }));
+        });
+        let client = AsyncOpenStack::new_with_authentication_helper(
+            &config,
+            crate::auth::auth_helper::Noop::default(),
+            false,
+        )
+        .await
+        .expect("client creation failed");
+
+        let _: serde_json::Value = MinVersionOnly
+            .query_async(&client)
+            .await
+            .expect("query must use v4");
+        let _: () = ignore(MinVersionOnly)
+            .query_async(&client)
+            .await
+            .expect("ignore must use v4");
+        let _: http::Response<bytes::Bytes> = raw(MinVersionOnly)
+            .query_async(&client)
+            .await
+            .expect("raw must use v4");
+        let _: Vec<serde_json::Value> = paged(MinVersionOnly, Pagination::All)
+            .query_async(&client)
+            .await
+            .expect("paged must use v4");
+
+        assert_eq!(v4.calls_async().await, 4);
+    }
+
+    #[cfg(all(feature = "sync", feature = "async"))]
+    #[test]
+    fn test_sync_min_version_selects_endpoint_major_version() {
+        use openstack_sdk_core::api::Query;
+
+        let server = MockServer::start();
+        let config = mock_identity_v3_v4(&server);
+        let v4 = server.mock(|when, then| {
+            when.method(httpmock::Method::GET).path("/v4/things");
+            then.status(StatusCode::OK)
+                .json_body(serde_json::json!({ "things": [] }));
+        });
+        let client = OpenStack::new(&config).expect("client creation failed");
+
+        let _: serde_json::Value = MinVersionOnly.query(&client).expect("query must use v4");
+
+        v4.assert();
+    }
+
+    #[cfg(all(feature = "sync", feature = "async"))]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn test_missing_major_version_is_discovered_at_parent_url() {
+        use openstack_sdk_core::api::QueryAsync;
+
+        let server = MockServer::start_async().await;
+        let mut config = mock_identity_v3_v4(&server);
+        // `/v3/` only describes v3, v4 is only listed at the root
+        if let Some(auth) = config.auth.as_mut() {
+            auth.auth_url = Some(format!("{}/v3", server.base_url()));
+        }
+        let v4 = server.mock(|when, then| {
+            when.method(httpmock::Method::GET).path("/v4/things");
+            then.status(StatusCode::OK)
+                .json_body(serde_json::json!({ "things": [] }));
+        });
+        let client = AsyncOpenStack::new_with_authentication_helper(
+            &config,
+            crate::auth::auth_helper::Noop::default(),
+            false,
+        )
+        .await
+        .expect("client creation failed");
+
+        let _: serde_json::Value = MinVersionOnly
+            .query_async(&client)
+            .await
+            .expect("v4 must be discovered");
+
+        v4.assert_async().await;
+    }
+
+    #[cfg(all(feature = "sync", feature = "async"))]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn test_unavailable_major_version_keeps_known_endpoints() {
+        use openstack_sdk_core::types::ApiVersion;
+
+        let server = MockServer::start_async().await;
+        helpers::mock_identity_catalog(&server);
+        let config = helpers::create_test_cloud_config(&server);
+        let client = AsyncOpenStack::new_with_authentication_helper(
+            &config,
+            crate::auth::auth_helper::Noop::default(),
+            false,
+        )
+        .await
+        .expect("client creation failed");
+
+        let err = client
+            .get_service_endpoint(&ServiceType::Identity, Some(&ApiVersion::new(4, 0)))
+            .await
+            .expect_err("cloud has no v4");
+        assert!(err.to_string().contains("4.0"), "unexpected error: {err}");
+
+        let ep = client
+            .get_service_endpoint(&ServiceType::Identity, Some(&ApiVersion::new(3, 0)))
+            .await
+            .expect("v3 must still be known");
+        assert!(ep.url_str().ends_with("/v3/"));
+    }
+
+    /// The parent document lists only v4: caching it must not make the next
+    /// client lose v3.
+    #[cfg(all(feature = "sync", feature = "async"))]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn test_parent_discovery_keeps_cached_versions() {
+        use openstack_sdk_core::api::QueryAsync;
+        use openstack_sdk_core::types::ApiVersion;
+
+        let server = MockServer::start_async().await;
+        let base_url = server.base_url();
+        server.mock(|when, then| {
+            when.method(httpmock::Method::GET).path("/");
+            then.status(StatusCode::MULTIPLE_CHOICES).json_body(
+                serde_json::json!({ "versions": { "values": [{
+                    "id": "v4.0", "status": "stable",
+                    "links": [{ "rel": "self", "href": format!("{base_url}/v4/") }]
+                }] } }),
+            );
+        });
+        helpers::mock_identity_catalog(&server);
+        server.mock(|when, then| {
+            when.method(httpmock::Method::GET).path("/v4/things");
+            then.status(StatusCode::OK)
+                .json_body(serde_json::json!({ "things": [] }));
+        });
+        let mut config = helpers::create_test_cloud_config(&server);
+        // The disk cache is the subject here: use credentials unique to this
+        // run so that no other test (or earlier run) shares the cache file.
+        config.auth_cache = Some(true);
+        if let Some(auth) = config.auth.as_mut() {
+            auth.username = Some(format!("cache-{}", jiff::Timestamp::now().as_nanosecond()));
+        }
+
+        for run in 0..2 {
+            let client = AsyncOpenStack::new_with_authentication_helper(
+                &config,
+                crate::auth::auth_helper::Noop::default(),
+                false,
+            )
+            .await
+            .unwrap_or_else(|err| panic!("client creation failed in run {run}: {err}"));
+            client
+                .get_service_endpoint(&ServiceType::Identity, Some(&ApiVersion::new(3, 0)))
+                .await
+                .unwrap_or_else(|err| panic!("v3 is lost in run {run}: {err}"));
+            let _: serde_json::Value = MinVersionOnly
+                .query_async(&client)
+                .await
+                .unwrap_or_else(|err| panic!("v4 failed in run {run}: {err}"));
+        }
+    }
 }
