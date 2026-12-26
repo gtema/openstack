@@ -25,6 +25,7 @@ use crate::action::Action;
 use crate::cloud_worker::common::CloudWorkerError;
 use crate::cloud_worker::types::{ApiRequest, ExecuteApiRequest};
 
+use crate::cloud_worker::ConfirmableRequest;
 use openstack_sdk::api::identity::v3::user::set::RequestBuilder;
 use openstack_sdk::{AsyncOpenStack, api::QueryAsync};
 
@@ -334,5 +335,19 @@ impl ExecuteApiRequest for IdentityUserSet {
             data: ep.query_async(session).await?,
         })?;
         Ok(())
+    }
+}
+impl ConfirmableRequest for IdentityUserSet {
+    fn get_confirm_message(&self) -> Option<String> {
+        let action = if self.user.enabled? {
+            "Enable"
+        } else {
+            "Disable"
+        };
+        Some(format!(
+            "{} Identity User {} ?",
+            action,
+            self.name.clone().unwrap_or(self.id.clone())
+        ))
     }
 }
