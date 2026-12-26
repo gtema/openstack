@@ -131,7 +131,7 @@ pub const STATUS_POINTER: &[(
 )] = &[(
     openstack_sdk_core::types::ApiVersion { major: 0, minor: 0 },
     openstack_sdk_core::types::ApiVersion { major: 0, minor: 0 },
-    "/devices/status",
+    "/status",
 )];
 
 impl openstack_sdk_core::api::HasStatusPointer for Request<'_> {

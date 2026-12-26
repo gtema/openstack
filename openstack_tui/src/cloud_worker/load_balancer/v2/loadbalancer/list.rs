@@ -275,7 +275,7 @@ impl ExecuteApiRequest for LoadBalancerLoadbalancerList {
         let mut stream = std::pin::pin!(paged_ep.iter_async(session));
         while let Some(item) = futures::StreamExt::next(&mut stream).await {
             items.push(item?);
-            if items.len().is_multiple_of(50) {
+            if items.len() % 50 == 0 {
                 app_tx.send(Action::ApiResponsesData {
                     request: request.clone(),
                     data: items.clone(),
