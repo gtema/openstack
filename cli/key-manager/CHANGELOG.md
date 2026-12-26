@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.0](https://github.com/gtema/openstack/compare/openstack-cli-key-manager-v0.1.0...openstack-cli-key-manager-v0.16.0) - 2026-12-26
+
+### Fixed
+
+- *(cli)* Output secret payload and run tests ([#2310](https://github.com/gtema/openstack/pull/2310))
+- *(barbican)* Match canonical path for 2 endpoints ([#2256](https://github.com/gtema/openstack/pull/2256))
+
 ## [0.1.0](https://github.com/gtema/openstack/releases/tag/openstack-cli-key-manager-v0.1.0) - 2026-12-07
 
 ### Added
