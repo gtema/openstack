@@ -73,6 +73,8 @@ impl ConfirmableRequest for IdentityUserApiRequest {
         match &self {
             IdentityUserApiRequest::Delete(req) => req.get_confirm_message(),
 
+            IdentityUserApiRequest::Set(req) => req.get_confirm_message(),
+
             _ => None,
         }
     }
