@@ -6,6 +6,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.0](https://github.com/gtema/openstack/compare/openstack_tui-v0.15.0...openstack_tui-v0.16.0) - 2026-12-26
+
+### Added
+
+- *(tui)* Enable/disable projects and domains ([#2307](https://github.com/gtema/openstack/pull/2307))
+- *(tui)* Add identity enable/disable requests ([#2305](https://github.com/gtema/openstack/pull/2305))
+- *(tui)* Add floating ip views and filters ([#2288](https://github.com/gtema/openstack/pull/2288))
+- Bootstrap sdk/cli for 4 new services ([#2241](https://github.com/gtema/openstack/pull/2241))
+
+### Fixed
+
+- *(rust-sdk)* Unwrap status pointer for --wait ([#2320](https://github.com/gtema/openstack/pull/2320))
+- *(tui)* Keep input responsive during listing ([#2301](https://github.com/gtema/openstack/pull/2301))
+- *(cinder)* Vendored schemas ([#2251](https://github.com/gtema/openstack/pull/2251))
+- *(cli)* Output secret payload and run tests ([#2310](https://github.com/gtema/openstack/pull/2310))
+- *(sdk)* Select endpoint by major version ([#2309](https://github.com/gtema/openstack/pull/2309))
+
+### Other
+
+- *(rust-tui)* Update user.modify metadata ([#2321](https://github.com/gtema/openstack/pull/2321))
+
 ## [0.15.0](https://github.com/gtema/openstack/compare/openstack_tui-v0.14.0...openstack_tui-v0.15.0) - 2026-12-07
 
 ### Added
