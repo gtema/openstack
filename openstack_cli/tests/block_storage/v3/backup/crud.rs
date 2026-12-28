@@ -61,7 +61,6 @@ fn roundtrip() {
 }
 
 #[test]
-#[ignore = "the update response has only `id`, `name` and `links`, but the type requires `size`"]
 fn set_table_output() {
     let volume = create_volume();
     let created = run_json(backup_command(&[

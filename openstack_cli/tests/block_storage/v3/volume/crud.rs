@@ -132,7 +132,6 @@ fn metadata() {
 }
 
 #[test]
-#[ignore = "--wait expects the status `ACTIVE`, but a volume becomes `available`"]
 fn create_wait() {
     let name = unique_name();
     let mut create = volume_command(&["create353", "--name", &name, "--size", "1"]);
