@@ -16,6 +16,7 @@ mod create_30_autogen;
 mod create_313_autogen;
 mod create_347_autogen;
 mod create_353_autogen;
+pub(crate) mod crud;
 mod delete_autogen;
 mod list;
 mod list_autogen;

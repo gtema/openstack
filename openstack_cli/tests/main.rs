@@ -126,6 +126,7 @@ fn walk_modules(file: &Path, reached: &mut BTreeSet<PathBuf>) -> std::io::Result
         let excluded = line.starts_with("// mod ");
         let line = line.strip_prefix("// ").unwrap_or(line);
         let line = line.strip_prefix("pub ").unwrap_or(line);
+        let line = line.strip_prefix("pub(crate) ").unwrap_or(line);
         let Some(module) = line.strip_prefix("mod ").and_then(|x| x.strip_suffix(';')) else {
             continue;
         };
