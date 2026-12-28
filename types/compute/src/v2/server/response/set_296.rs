@@ -45,6 +45,10 @@ pub struct ServerResponse {
     /// value is `True` or an empty string. An empty string stands for `False`.
     ///
     /// **New in version 2.75**
+    #[serde(
+        default,
+        deserialize_with = "openstack_types_core::common::deser_bool_str_opt"
+    )]
     #[structable(optional)]
     pub config_drive: Option<bool>,
 

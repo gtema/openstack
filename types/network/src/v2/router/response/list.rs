@@ -63,7 +63,10 @@ pub struct RouterResponse {
 
     /// `true` indicates a distributed router. It is available when `dvr`
     /// extension is enabled.
-    #[serde(default)]
+    #[serde(
+        default,
+        deserialize_with = "openstack_types_core::common::deser_bool_str_opt"
+    )]
     #[structable(optional, wide)]
     pub distributed: Option<bool>,
 
@@ -73,7 +76,10 @@ pub struct RouterResponse {
     /// is disabled, the IPv6 address of internal subnets attached to the
     /// router can not be published to external by `ndp_proxy`. It is available
     /// when `router-extend-ndp-proxy` extension is enabled.
-    #[serde(default)]
+    #[serde(
+        default,
+        deserialize_with = "openstack_types_core::common::deser_bool_str_opt"
+    )]
     #[structable(optional, wide)]
     pub enable_ndp_proxy: Option<bool>,
 
@@ -93,7 +99,10 @@ pub struct RouterResponse {
 
     /// `true` indicates a highly-available router. It is available when
     /// `l3-ha` extension is enabled.
-    #[serde(default)]
+    #[serde(
+        default,
+        deserialize_with = "openstack_types_core::common::deser_bool_str_opt"
+    )]
     #[structable(optional, wide)]
     pub ha: Option<bool>,
 

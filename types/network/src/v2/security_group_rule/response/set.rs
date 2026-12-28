@@ -22,7 +22,10 @@ use structable::{StructTable, StructTableOptions};
 /// SecurityGroupRule response representation
 #[derive(Clone, Deserialize, Serialize, StructTable)]
 pub struct SecurityGroupRuleResponse {
-    #[serde(default)]
+    #[serde(
+        default,
+        deserialize_with = "openstack_types_core::common::deser_bool_str_opt"
+    )]
     #[structable(optional)]
     pub belongs_to_default_sg: Option<bool>,
 
