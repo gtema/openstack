@@ -16,6 +16,7 @@ mod add_project_access_autogen;
 mod create_autogen;
 mod delete_autogen;
 mod encryption;
+mod show;
 // mod extra_spec;
 mod list;
 mod list_autogen;

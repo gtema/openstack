@@ -15,6 +15,7 @@
 mod create_30_autogen;
 mod create_343_autogen;
 mod create_351_autogen;
+mod crud;
 mod delete_autogen;
 mod export_record;
 mod import_record;
