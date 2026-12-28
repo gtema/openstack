@@ -96,8 +96,9 @@ pub struct BackupResponse {
     pub object_count: Option<i32>,
 
     /// The size of the volume, in gibibytes (GiB).
-    #[structable()]
-    pub size: i64,
+    #[serde(default)]
+    #[structable(optional)]
+    pub size: Option<i64>,
 
     /// The UUID of the source volume snapshot.
     #[serde(default)]
@@ -106,8 +107,9 @@ pub struct BackupResponse {
 
     /// The backup status. Refer to Backup statuses table for the possible
     /// status value.
-    #[structable()]
-    pub status: String,
+    #[serde(default)]
+    #[structable(optional)]
+    pub status: Option<String>,
 
     /// The date and time when the resource was updated. The date and time
     /// stamp format is ISO 8601
@@ -116,8 +118,9 @@ pub struct BackupResponse {
     pub updated_at: Option<String>,
 
     /// The UUID of the volume.
-    #[structable()]
-    pub volume_id: String,
+    #[serde(default)]
+    #[structable(optional)]
+    pub volume_id: Option<String>,
 }
 
 /// Links to the resources in question. See
