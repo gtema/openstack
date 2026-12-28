@@ -22,10 +22,25 @@ use structable::{StructTable, StructTableOptions};
 /// Interface response representation
 #[derive(Clone, Deserialize, Serialize, StructTable)]
 pub struct InterfaceResponse {
-    /// List of the interface attachments.
-    #[serde(rename = "interfaceAttachments")]
-    #[structable(serialize, title = "interfaceAttachments", wide)]
-    pub interface_attachments: Vec<InterfaceAttachments>,
+    /// Fixed IP addresses with subnet IDs.
+    #[structable(optional, serialize)]
+    pub fixed_ips: Option<Vec<FixedIps>>,
+
+    /// The MAC address.
+    #[structable()]
+    pub mac_addr: String,
+
+    /// The network ID.
+    #[structable()]
+    pub net_id: String,
+
+    /// The port ID.
+    #[structable()]
+    pub port_id: String,
+
+    /// The port state.
+    #[structable()]
+    pub port_state: String,
 }
 
 /// `FixedIps` type
@@ -33,14 +48,4 @@ pub struct InterfaceResponse {
 pub struct FixedIps {
     pub ip_address: String,
     pub subnet_id: String,
-}
-
-/// `InterfaceAttachments` type
-#[derive(Clone, Debug, Deserialize, Serialize)]
-pub struct InterfaceAttachments {
-    pub fixed_ips: Option<Vec<FixedIps>>,
-    pub mac_addr: String,
-    pub net_id: String,
-    pub port_id: String,
-    pub port_state: String,
 }
