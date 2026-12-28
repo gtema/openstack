@@ -72,7 +72,7 @@ where
     }
 
     Ok(match BoolOrStr::deserialize(deserializer) {
-        Ok(BoolOrStr::String(s)) => s.parse().unwrap_or(false),
+        Ok(BoolOrStr::String(s)) => s.eq_ignore_ascii_case("true"),
         Ok(BoolOrStr::Bool(val)) => val,
         Err(_) => false,
     })
@@ -93,7 +93,7 @@ where
     }
 
     Ok(match BoolOrStr::deserialize(deserializer) {
-        Ok(BoolOrStr::String(s)) => Some(s.parse().unwrap_or(false)),
+        Ok(BoolOrStr::String(s)) => Some(s.eq_ignore_ascii_case("true")),
         Ok(BoolOrStr::Bool(val)) => Some(val),
         _ => None,
     })
@@ -482,6 +482,10 @@ mod tests {
             serde_json::from_value(json!({"i": "true"})).unwrap()
         );
         assert_eq!(
+            Test { i: true },
+            serde_json::from_value(json!({"i": "True"})).unwrap()
+        );
+        assert_eq!(
             Test { i: false },
             serde_json::from_value(json!({"i": "foo"})).unwrap()
         );
@@ -519,6 +523,10 @@ mod tests {
         assert_eq!(
             Test { i: Some(true) },
             serde_json::from_value(json!({"i": "true"})).unwrap()
+        );
+        assert_eq!(
+            Test { i: Some(true) },
+            serde_json::from_value(json!({"i": "True"})).unwrap()
         );
         assert_eq!(
             Test { i: Some(false) },
