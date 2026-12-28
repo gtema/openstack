@@ -34,7 +34,10 @@ pub struct ServiceProfileResponse {
 
     /// Indicates whether this service profile is enabled or not. Default is
     /// `true`.
-    #[serde(default)]
+    #[serde(
+        default,
+        deserialize_with = "openstack_types_core::common::deser_bool_str_opt"
+    )]
     #[structable(optional, wide)]
     pub enabled: Option<bool>,
 

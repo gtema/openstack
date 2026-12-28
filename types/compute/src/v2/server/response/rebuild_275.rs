@@ -38,6 +38,10 @@ pub struct ServerResponse {
     #[structable(optional, title = "adminPass")]
     pub admin_pass: Option<String>,
 
+    #[serde(
+        default,
+        deserialize_with = "openstack_types_core::common::deser_bool_str_opt"
+    )]
     #[structable(optional)]
     pub config_drive: Option<bool>,
 

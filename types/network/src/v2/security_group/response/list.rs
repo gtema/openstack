@@ -131,7 +131,10 @@ impl std::str::FromStr for Ethertype {
 /// `SecurityGroupRules` type
 #[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct SecurityGroupRules {
-    #[serde(default)]
+    #[serde(
+        default,
+        deserialize_with = "openstack_types_core::common::deser_bool_str_opt"
+    )]
     pub belongs_to_default_sg: Option<bool>,
     #[serde(default)]
     pub created_at: Option<String>,

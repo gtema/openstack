@@ -28,7 +28,10 @@ pub struct FlavorResponse {
     pub description: Option<String>,
 
     /// Indicates whether the flavor is enabled or not. Default is true.
-    #[serde(default)]
+    #[serde(
+        default,
+        deserialize_with = "openstack_types_core::common::deser_bool_str_opt"
+    )]
     #[structable(optional)]
     pub enabled: Option<bool>,
 
