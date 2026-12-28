@@ -230,13 +230,15 @@ impl UsagesCommand {
         let negotiated_version =
             resolve_microversion::<AsyncOpenStack, _>(&service_endpoint, &ep, client)?;
 
-        let data: Vec<serde_json::Value> = ep.query_async(client).await?;
+        let data: serde_json::Value = ep.query_async(client).await?;
 
         if negotiated_version.is_some_and(|v| v >= ApiVersion::new(1, 38)) {
-            op.output_list::<response::list_138_b::UsageResponse>(data.clone())?;
+            op.output_single::<response::list_138_b::UsageResponse>(data.clone())?;
         } else {
-            op.output_list::<response::list_19_a::UsageResponse>(data.clone())
-                .or_else(|_| op.output_list::<response::list_19_c::UsageResponse>(data.clone()))?;
+            op.output_single::<response::list_19_a::UsageResponse>(data.clone())
+                .or_else(|_| {
+                    op.output_single::<response::list_19_c::UsageResponse>(data.clone())
+                })?;
         }
         // Show command specific hints
         op.show_command_hint()?;
