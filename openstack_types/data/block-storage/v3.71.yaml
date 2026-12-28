@@ -10510,8 +10510,7 @@ components:
     BackupShowResponse:
       properties:
         backup:
-          description: |-
-            A `backup` object.
+          description: A backup object.
           properties:
             availability_zone:
               description: The name of the availability zone.
@@ -10744,9 +10743,6 @@ components:
           required:
             - id
             - name
-            - size
-            - status
-            - volume_id
           type: object
       type: object
     BackupUpdate_343:
@@ -10959,9 +10955,6 @@ components:
           required:
             - id
             - name
-            - size
-            - status
-            - volume_id
           type: object
       type: object
     BackupsCreate_30:
