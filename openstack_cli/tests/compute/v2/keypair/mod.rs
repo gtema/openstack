@@ -24,5 +24,6 @@ mod delete_autogen;
 mod list;
 mod list_20_autogen;
 mod list_autogen;
+mod show;
 mod show_20_autogen;
 mod show_autogen;

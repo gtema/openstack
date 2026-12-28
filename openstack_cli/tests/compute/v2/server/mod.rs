@@ -37,6 +37,7 @@ mod create_294_autogen;
 mod create_backup_21_autogen;
 // mod create_image_20_autogen;
 mod create_image_21_autogen;
+mod crud;
 mod delete_autogen;
 mod diagnostic;
 // mod evacuate_20_autogen;

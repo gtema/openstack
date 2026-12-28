@@ -17,6 +17,7 @@ use std::process::Command;
 mod create_20_autogen;
 mod create_215_autogen;
 mod create_264_autogen;
+mod crud;
 mod delete_autogen;
 mod list_20_autogen;
 mod list_autogen;

@@ -26,5 +26,6 @@ mod list_autogen;
 mod remove_tenant_access_autogen;
 mod set_255_autogen;
 mod set_autogen;
+mod show;
 mod show_20_autogen;
 mod show_autogen;
