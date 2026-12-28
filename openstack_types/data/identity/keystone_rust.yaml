@@ -14928,6 +14928,7 @@ components:
       description: OIDC Discovery 1.0 / RFC 8414 / RFC 8628 provider metadata.
       required:
       - authorization_endpoint
+      - authorization_response_iss_parameter_supported
       - claim_types_supported
       - claims_supported
       - code_challenge_methods_supported
@@ -14961,6 +14962,9 @@ components:
         authorization_endpoint:
           type: string
           description: Authorization endpoint URL.
+        authorization_response_iss_parameter_supported:
+          type: boolean
+          description: Authorization responses carry `iss` (RFC 9207).
         backchannel_logout_session_supported:
           type: boolean
           description: |-
