@@ -16,6 +16,7 @@ use std::process::Command;
 
 mod list_21_autogen;
 mod list_autogen;
+mod show;
 
 #[test]
 fn help() -> Result<(), Box<dyn std::error::Error>> {

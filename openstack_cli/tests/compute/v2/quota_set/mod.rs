@@ -24,6 +24,7 @@ mod details_autogen;
 // mod set_21_autogen;
 mod set_236_autogen;
 mod set_257_autogen;
+mod show;
 mod show_20_autogen;
 mod show_autogen;
 
