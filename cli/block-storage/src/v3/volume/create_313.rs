@@ -329,7 +329,7 @@ impl VolumeCommand {
                 .id(&wait_id)
                 .build()
                 .map_err(|x| OpenStackCliError::EndpointBuild(x.to_string()))?;
-            let wait_outcome = wait_for_status_typed(wait_ep, &["ACTIVE"], &["ERROR"])
+            let wait_outcome = wait_for_status_typed(wait_ep, &["available"], &["error"])
                 .timeout(std::time::Duration::from_secs(self.wait_timeout))
                 .query_async(client)
                 .await?;
