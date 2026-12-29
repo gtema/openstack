@@ -13,6 +13,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 mod create_autogen;
+pub(crate) mod crud;
 mod deactivate_autogen;
 mod delete_autogen;
 mod file;

@@ -290,7 +290,7 @@ impl ImageCommand {
             );
         }
 
-        let curr_json =
+        let mut curr_json =
             serde_json::to_value(&data).wrap_err("current state must be a valid json object")?;
         let mut new_json =
             serde_json::to_value(&new).wrap_err("new state must be a valid json object")?;
@@ -298,6 +298,14 @@ impl ImageCommand {
             for (key, val) in properties {
                 new_json[key] = json!(val);
             }
+        }
+
+        // Glance cannot patch single elements of `tags`. Without the current
+        // value the diff sets the list as a whole.
+        if self.tags.is_some()
+            && let Some(current) = curr_json.as_object_mut()
+        {
+            current.remove("tags");
         }
 
         let patch = diff(&curr_json, &new_json);
