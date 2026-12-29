@@ -17,6 +17,7 @@ mod add_extraroutes_autogen;
 mod add_router_interface_autogen;
 mod conntrack_helper;
 mod create_autogen;
+mod crud;
 mod delete_autogen;
 mod l3_agent;
 mod list;
