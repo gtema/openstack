@@ -12,7 +12,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-mod namespace;
+pub(crate) mod namespace;
 mod resource_type;
 
 use assert_cmd::prelude::*;

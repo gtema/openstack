@@ -13,9 +13,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 mod cache;
-mod image;
+pub(crate) mod image;
 mod info;
-mod metadef;
+pub(crate) mod metadef;
 mod schema;
 mod store;
 mod task;

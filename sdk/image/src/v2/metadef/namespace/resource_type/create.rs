@@ -125,7 +125,7 @@ impl RestEndpoint for Request<'_> {
     }
 
     fn response_key(&self) -> Option<Cow<'static, str>> {
-        Some("resource_type_associations".into())
+        None
     }
 
     /// Returns headers to be set into the request
@@ -170,15 +170,14 @@ mod tests {
 
     #[test]
     fn test_response_key() {
-        assert_eq!(
+        assert!(
             Request::builder()
                 .name("foo")
                 .build()
                 .unwrap()
                 .response_key()
-                .unwrap(),
-            "resource_type_associations"
-        );
+                .is_none()
+        )
     }
 
     #[cfg(feature = "sync")]
@@ -194,7 +193,7 @@ mod tests {
 
             then.status(200)
                 .header("content-type", "application/json")
-                .json_body(json!({ "resource_type_associations": {} }));
+                .json_body(json!({ "dummy": {} }));
         });
 
         let endpoint = Request::builder()
@@ -221,7 +220,7 @@ mod tests {
                 .header("not_foo", "not_bar");
             then.status(200)
                 .header("content-type", "application/json")
-                .json_body(json!({ "resource_type_associations": {} }));
+                .json_body(json!({ "dummy": {} }));
         });
 
         let endpoint = Request::builder()
