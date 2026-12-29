@@ -127,11 +127,18 @@ jobs:
           enabled_services: swift,c-bak,q-trunk
           # `q-trunk` enables Neutron's trunk service plugin, needed by the
           # project-cleanup functional test (trunk + subports).
-          # Barbican (key-manager) is not part of devstack core and is
-          # installed as a plugin. The plugin enables its own services
-          # (barbican-svc, barbican-retry, barbican-keystone-listener).
+          # Barbican (key-manager) and Designate (dns) are not part of
+          # devstack core and are installed as plugins. The plugins enable
+          # their own services.
           conf_overrides: |
             enable_plugin barbican https://opendev.org/openstack/barbican
+            enable_plugin designate https://opendev.org/openstack/designate
+            # Designate advertises its loopback listener in the version
+            # document by default, which the CLI cannot connect to.
+            [[post-config|\$DESIGNATE_CONF]]
+            [service:api]
+            api_base_uri = http://\$SERVICE_HOST/dns
+            enable_host_header = False
           log_dir: /tmp/devstack-logs
 
       - name: Execute functional tests
@@ -139,7 +146,7 @@ jobs:
         env:
           OS_CLOUD: devstack
           # Fail instead of skipping the tests of a deployed service
-          OSC_TEST_REQUIRED_SERVICES: compute,block-storage,image,network,identity,placement,object-store,key-manager
+          OSC_TEST_REQUIRED_SERVICES: compute,block-storage,image,network,identity,placement,object-store,key-manager,dns
         run: cargo nextest run --test functional
 
       - name: Dump service logs on failure
@@ -148,7 +155,9 @@ jobs:
           for unit in g-api \
                       c-api c-sch c-vol c-bak \
                       n-api n-cond n-sch n-cpu \
-                      barbican-svc barbican-retry; do
+                      barbican-svc barbican-retry \
+                      designate-api designate-central designate-worker \
+                      designate-producer designate-mdns; do
             echo "::group::journalctl -u devstack@${unit}"
             journalctl -u "devstack@${unit}" --no-pager || true
             echo "::endgroup::"

@@ -21,7 +21,7 @@ mod reverse;
 mod service_status;
 mod tld;
 mod tsigkey;
-mod zone;
+pub(crate) mod zone;
 
 use assert_cmd::prelude::*;
 use std::process::Command;
