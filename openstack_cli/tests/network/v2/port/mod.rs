@@ -16,6 +16,7 @@
 // mod add_allowed_address_pairs_autogen;
 mod binding;
 mod create_autogen;
+mod crud;
 mod delete_autogen;
 mod list;
 mod list_autogen;

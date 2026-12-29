@@ -23,6 +23,7 @@ pub mod create;
 pub mod delete;
 pub mod dhcp_agent;
 pub mod list;
+pub mod set;
 pub mod show;
 pub mod tag;
 
@@ -42,6 +43,7 @@ pub enum NetworkCommands {
     Delete(Box<delete::NetworkCommand>),
     DhcpAgent(Box<dhcp_agent::DhcpAgentCommand>),
     List(Box<list::NetworksCommand>),
+    Set(Box<set::NetworkCommand>),
     Show(Box<show::NetworkCommand>),
     Tag(Box<tag::TagCommand>),
 }
@@ -58,6 +60,7 @@ impl NetworkCommand {
             NetworkCommands::Delete(cmd) => cmd.take_action(parsed_args, session).await,
             NetworkCommands::DhcpAgent(cmd) => cmd.take_action(parsed_args, session).await,
             NetworkCommands::List(cmd) => cmd.take_action(parsed_args, session).await,
+            NetworkCommands::Set(cmd) => cmd.take_action(parsed_args, session).await,
             NetworkCommands::Show(cmd) => cmd.take_action(parsed_args, session).await,
             NetworkCommands::Tag(cmd) => cmd.take_action(parsed_args, session).await,
         }
