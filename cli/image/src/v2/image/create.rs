@@ -140,6 +140,10 @@ pub struct ImageCommand {
     #[arg(help_heading = "Body parameters", long)]
     name: Option<String>,
 
+    /// Set explicit NULL for the name
+    #[arg(help_heading = "Body parameters", long, action = clap::ArgAction::SetTrue, conflicts_with = "name")]
+    no_name: bool,
+
     /// If true, image will not appear in default image list response.
     #[arg(action=clap::ArgAction::Set, help_heading = "Body parameters", long)]
     os_hidden: Option<bool>,
@@ -147,6 +151,10 @@ pub struct ImageCommand {
     /// Owner of the image
     #[arg(help_heading = "Body parameters", long)]
     owner: Option<String>,
+
+    /// Set explicit NULL for the owner
+    #[arg(help_heading = "Body parameters", long, action = clap::ArgAction::SetTrue, conflicts_with = "owner")]
+    no_owner: bool,
 
     /// Image protection for deletion. Valid value is `true` or `false`.
     /// Default is `false`.
@@ -302,6 +310,8 @@ impl ImageCommand {
         // Set Request.name data
         if let Some(arg) = &self.name {
             ep_builder.name(Some(arg.into()));
+        } else if self.no_name {
+            ep_builder.name(None);
         }
 
         // Set Request.os_hidden data
@@ -312,6 +322,8 @@ impl ImageCommand {
         // Set Request.owner data
         if let Some(arg) = &self.owner {
             ep_builder.owner(Some(arg.into()));
+        } else if self.no_owner {
+            ep_builder.owner(None);
         }
 
         // Set Request.protected data

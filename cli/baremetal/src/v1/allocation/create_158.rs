@@ -81,6 +81,10 @@ pub struct AllocationCommand {
     #[arg(help_heading = "Body parameters", long)]
     name: Option<String>,
 
+    /// Set explicit NULL for the name
+    #[arg(help_heading = "Body parameters", long, action = clap::ArgAction::SetTrue, conflicts_with = "name")]
+    no_name: bool,
+
     /// The node UUID or name to create the allocation against, bypassing the
     /// normal allocation process.
     ///
@@ -91,15 +95,27 @@ pub struct AllocationCommand {
     #[arg(help_heading = "Body parameters", long)]
     node: Option<String>,
 
+    /// Set explicit NULL for the node
+    #[arg(help_heading = "Body parameters", long, action = clap::ArgAction::SetTrue, conflicts_with = "node")]
+    no_node: bool,
+
     /// A string or UUID of the tenant who owns the object.
     #[arg(help_heading = "Body parameters", long)]
     owner: Option<String>,
+
+    /// Set explicit NULL for the owner
+    #[arg(help_heading = "Body parameters", long, action = clap::ArgAction::SetTrue, conflicts_with = "owner")]
+    no_owner: bool,
 
     /// The requested resource class for the allocation. Can only be missing
     /// when backfilling an allocation (will be set to the node’s
     /// `resource_class` in such case).
     #[arg(help_heading = "Body parameters", long)]
     resource_class: Option<String>,
+
+    /// Set explicit NULL for the resource_class
+    #[arg(help_heading = "Body parameters", long, action = clap::ArgAction::SetTrue, conflicts_with = "resource_class")]
+    no_resource_class: bool,
 
     /// The list of requested traits for the allocation.
     ///
@@ -110,6 +126,10 @@ pub struct AllocationCommand {
     /// The UUID for the resource.
     #[arg(help_heading = "Body parameters", long)]
     uuid: Option<String>,
+
+    /// Set explicit NULL for the uuid
+    #[arg(help_heading = "Body parameters", long, action = clap::ArgAction::SetTrue, conflicts_with = "uuid")]
+    no_uuid: bool,
 }
 
 /// Query parameters
@@ -149,21 +169,29 @@ impl AllocationCommand {
         // Set Request.name data
         if let Some(arg) = &self.name {
             ep_builder.name(Some(arg.into()));
+        } else if self.no_name {
+            ep_builder.name(None);
         }
 
         // Set Request.node data
         if let Some(arg) = &self.node {
             ep_builder.node(Some(arg.into()));
+        } else if self.no_node {
+            ep_builder.node(None);
         }
 
         // Set Request.owner data
         if let Some(arg) = &self.owner {
             ep_builder.owner(Some(arg.into()));
+        } else if self.no_owner {
+            ep_builder.owner(None);
         }
 
         // Set Request.resource_class data
         if let Some(arg) = &self.resource_class {
             ep_builder.resource_class(Some(arg.into()));
+        } else if self.no_resource_class {
+            ep_builder.resource_class(None);
         }
 
         // Set Request.traits data
@@ -174,6 +202,8 @@ impl AllocationCommand {
         // Set Request.uuid data
         if let Some(arg) = &self.uuid {
             ep_builder.uuid(Some(arg.into()));
+        } else if self.no_uuid {
+            ep_builder.uuid(None);
         }
 
         let ep = ep_builder

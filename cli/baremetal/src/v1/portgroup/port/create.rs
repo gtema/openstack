@@ -55,8 +55,16 @@ pub struct PortCommand {
     #[arg(help_heading = "Body parameters", long)]
     category: Option<String>,
 
+    /// Set explicit NULL for the category
+    #[arg(help_heading = "Body parameters", long, action = clap::ArgAction::SetTrue, conflicts_with = "category")]
+    no_category: bool,
+
     #[arg(help_heading = "Body parameters", long)]
     description: Option<String>,
+
+    /// Set explicit NULL for the description
+    #[arg(help_heading = "Body parameters", long, action = clap::ArgAction::SetTrue, conflicts_with = "description")]
+    no_description: bool,
 
     #[arg(help_heading = "Body parameters", long, value_name="key=value", value_parser=parse_key_val::<String, Value>)]
     extra: Option<Vec<(String, Value)>>,
@@ -70,6 +78,10 @@ pub struct PortCommand {
     #[arg(help_heading = "Body parameters", long)]
     name: Option<String>,
 
+    /// Set explicit NULL for the name
+    #[arg(help_heading = "Body parameters", long, action = clap::ArgAction::SetTrue, conflicts_with = "name")]
+    no_name: bool,
+
     #[arg(help_heading = "Body parameters", long)]
     node_ident: Option<String>,
 
@@ -79,8 +91,16 @@ pub struct PortCommand {
     #[arg(help_heading = "Body parameters", long)]
     physical_network: Option<String>,
 
+    /// Set explicit NULL for the physical_network
+    #[arg(help_heading = "Body parameters", long, action = clap::ArgAction::SetTrue, conflicts_with = "physical_network")]
+    no_physical_network: bool,
+
     #[arg(help_heading = "Body parameters", long)]
     portgroup_uuid: Option<String>,
+
+    /// Set explicit NULL for the portgroup_uuid
+    #[arg(help_heading = "Body parameters", long, action = clap::ArgAction::SetTrue, conflicts_with = "portgroup_uuid")]
+    no_portgroup_uuid: bool,
 
     #[arg(action=clap::ArgAction::Set, help_heading = "Body parameters", long)]
     pxe_enabled: Option<Option<bool>>,
@@ -88,8 +108,16 @@ pub struct PortCommand {
     #[arg(help_heading = "Body parameters", long)]
     uuid: Option<String>,
 
+    /// Set explicit NULL for the uuid
+    #[arg(help_heading = "Body parameters", long, action = clap::ArgAction::SetTrue, conflicts_with = "uuid")]
+    no_uuid: bool,
+
     #[arg(help_heading = "Body parameters", long)]
     vendor: Option<String>,
+
+    /// Set explicit NULL for the vendor
+    #[arg(help_heading = "Body parameters", long, action = clap::ArgAction::SetTrue, conflicts_with = "vendor")]
+    no_vendor: bool,
 }
 
 /// Query parameters
@@ -140,11 +168,15 @@ impl PortCommand {
         // Set Request.category data
         if let Some(arg) = &self.category {
             ep_builder.category(Some(arg.into()));
+        } else if self.no_category {
+            ep_builder.category(None);
         }
 
         // Set Request.description data
         if let Some(arg) = &self.description {
             ep_builder.description(Some(arg.into()));
+        } else if self.no_description {
+            ep_builder.description(None);
         }
 
         // Set Request.extra data
@@ -165,6 +197,8 @@ impl PortCommand {
         // Set Request.name data
         if let Some(arg) = &self.name {
             ep_builder.name(Some(arg.into()));
+        } else if self.no_name {
+            ep_builder.name(None);
         }
 
         // Set Request.node_ident data
@@ -180,11 +214,15 @@ impl PortCommand {
         // Set Request.physical_network data
         if let Some(arg) = &self.physical_network {
             ep_builder.physical_network(Some(arg.into()));
+        } else if self.no_physical_network {
+            ep_builder.physical_network(None);
         }
 
         // Set Request.portgroup_uuid data
         if let Some(arg) = &self.portgroup_uuid {
             ep_builder.portgroup_uuid(Some(arg.into()));
+        } else if self.no_portgroup_uuid {
+            ep_builder.portgroup_uuid(None);
         }
 
         // Set Request.pxe_enabled data
@@ -195,11 +233,15 @@ impl PortCommand {
         // Set Request.uuid data
         if let Some(arg) = &self.uuid {
             ep_builder.uuid(Some(arg.into()));
+        } else if self.no_uuid {
+            ep_builder.uuid(None);
         }
 
         // Set Request.vendor data
         if let Some(arg) = &self.vendor {
             ep_builder.vendor(Some(arg.into()));
+        } else if self.no_vendor {
+            ep_builder.vendor(None);
         }
 
         let ep = ep_builder

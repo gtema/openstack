@@ -58,6 +58,10 @@ pub struct SecretCommand {
     #[arg(help_heading = "Body parameters", long)]
     name: Option<String>,
 
+    /// Set explicit NULL for the name
+    #[arg(help_heading = "Body parameters", long, action = clap::ArgAction::SetTrue, conflicts_with = "name")]
+    no_name: bool,
+
     #[arg(help_heading = "Body parameters", long)]
     payload: Option<String>,
 
@@ -66,6 +70,10 @@ pub struct SecretCommand {
 
     #[arg(help_heading = "Body parameters", long)]
     payload_content_type: Option<String>,
+
+    /// Set explicit NULL for the payload_content_type
+    #[arg(help_heading = "Body parameters", long, action = clap::ArgAction::SetTrue, conflicts_with = "payload_content_type")]
+    no_payload_content_type: bool,
 
     #[arg(help_heading = "Body parameters", long)]
     secret_type: Option<SecretType>,
@@ -145,6 +153,8 @@ impl SecretCommand {
         // Set Request.name data
         if let Some(arg) = &self.name {
             ep_builder.name(Some(arg.into()));
+        } else if self.no_name {
+            ep_builder.name(None);
         }
 
         // Set Request.payload data
@@ -163,6 +173,8 @@ impl SecretCommand {
         // Set Request.payload_content_type data
         if let Some(arg) = &self.payload_content_type {
             ep_builder.payload_content_type(Some(arg.into()));
+        } else if self.no_payload_content_type {
+            ep_builder.payload_content_type(None);
         }
 
         // Set Request.secret_type data

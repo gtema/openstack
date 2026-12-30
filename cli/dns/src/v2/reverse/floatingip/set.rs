@@ -56,6 +56,10 @@ pub struct FloatingipCommand {
     #[arg(help_heading = "Body parameters", long)]
     ptrdname: Option<String>,
 
+    /// Set explicit NULL for the ptrdname
+    #[arg(help_heading = "Body parameters", long, action = clap::ArgAction::SetTrue, conflicts_with = "ptrdname")]
+    no_ptrdname: bool,
+
     /// Time to live for this PTR record
     #[arg(help_heading = "Body parameters", long)]
     ttl: Option<i32>,
@@ -108,6 +112,8 @@ impl FloatingipCommand {
         // Set Request.ptrdname data
         if let Some(arg) = &self.ptrdname {
             ep_builder.ptrdname(Some(arg.into()));
+        } else if self.no_ptrdname {
+            ep_builder.ptrdname(None);
         }
 
         // Set Request.ttl data

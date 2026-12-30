@@ -57,10 +57,18 @@ pub struct PortgroupCommand {
     #[arg(help_heading = "Body parameters", long)]
     address: Option<String>,
 
+    /// Set explicit NULL for the address
+    #[arg(help_heading = "Body parameters", long, action = clap::ArgAction::SetTrue, conflicts_with = "address")]
+    no_address: bool,
+
     /// Category of the network Portgroup. Helps to further differentiate the
     /// Portgroup.
     #[arg(help_heading = "Body parameters", long)]
     category: Option<String>,
+
+    /// Set explicit NULL for the category
+    #[arg(help_heading = "Body parameters", long, action = clap::ArgAction::SetTrue, conflicts_with = "category")]
+    no_category: bool,
 
     /// A set of one or more arbitrary metadata key and value pairs.
     #[arg(help_heading = "Body parameters", long, value_name="key=value", value_parser=parse_key_val::<String, Value>)]
@@ -74,9 +82,17 @@ pub struct PortgroupCommand {
     #[arg(help_heading = "Body parameters", long)]
     mode: Option<String>,
 
+    /// Set explicit NULL for the mode
+    #[arg(help_heading = "Body parameters", long, action = clap::ArgAction::SetTrue, conflicts_with = "mode")]
+    no_mode: bool,
+
     /// Human-readable identifier for the Portgroup resource. May be undefined.
     #[arg(help_heading = "Body parameters", long)]
     name: Option<String>,
+
+    /// Set explicit NULL for the name
+    #[arg(help_heading = "Body parameters", long, action = clap::ArgAction::SetTrue, conflicts_with = "name")]
+    no_name: bool,
 
     /// UUID of the Node this resource belongs to.
     #[arg(help_heading = "Body parameters", long)]
@@ -86,6 +102,10 @@ pub struct PortgroupCommand {
     /// connected. May be empty.
     #[arg(help_heading = "Body parameters", long)]
     physical_network: Option<String>,
+
+    /// Set explicit NULL for the physical_network
+    #[arg(help_heading = "Body parameters", long, action = clap::ArgAction::SetTrue, conflicts_with = "physical_network")]
+    no_physical_network: bool,
 
     /// Key/value properties related to the port group’s configuration.
     #[arg(help_heading = "Body parameters", long, value_name="key=value", value_parser=parse_key_val::<String, Value>)]
@@ -99,6 +119,10 @@ pub struct PortgroupCommand {
     /// The UUID for the resource.
     #[arg(help_heading = "Body parameters", long)]
     uuid: Option<String>,
+
+    /// Set explicit NULL for the uuid
+    #[arg(help_heading = "Body parameters", long, action = clap::ArgAction::SetTrue, conflicts_with = "uuid")]
+    no_uuid: bool,
 }
 
 /// Query parameters
@@ -128,11 +152,15 @@ impl PortgroupCommand {
         // Set Request.address data
         if let Some(arg) = &self.address {
             ep_builder.address(Some(arg.into()));
+        } else if self.no_address {
+            ep_builder.address(None);
         }
 
         // Set Request.category data
         if let Some(arg) = &self.category {
             ep_builder.category(Some(arg.into()));
+        } else if self.no_category {
+            ep_builder.category(None);
         }
 
         // Set Request.extra data
@@ -143,11 +171,15 @@ impl PortgroupCommand {
         // Set Request.mode data
         if let Some(arg) = &self.mode {
             ep_builder.mode(Some(arg.into()));
+        } else if self.no_mode {
+            ep_builder.mode(None);
         }
 
         // Set Request.name data
         if let Some(arg) = &self.name {
             ep_builder.name(Some(arg.into()));
+        } else if self.no_name {
+            ep_builder.name(None);
         }
 
         // Set Request.node_uuid data
@@ -156,6 +188,8 @@ impl PortgroupCommand {
         // Set Request.physical_network data
         if let Some(arg) = &self.physical_network {
             ep_builder.physical_network(Some(arg.into()));
+        } else if self.no_physical_network {
+            ep_builder.physical_network(None);
         }
 
         // Set Request.properties data
@@ -171,6 +205,8 @@ impl PortgroupCommand {
         // Set Request.uuid data
         if let Some(arg) = &self.uuid {
             ep_builder.uuid(Some(arg.into()));
+        } else if self.no_uuid {
+            ep_builder.uuid(None);
         }
 
         let ep = ep_builder

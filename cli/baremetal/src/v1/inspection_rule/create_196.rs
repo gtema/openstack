@@ -66,9 +66,17 @@ pub struct InspectionRuleCommand {
     #[arg(help_heading = "Body parameters", long)]
     description: Option<String>,
 
+    /// Set explicit NULL for the description
+    #[arg(help_heading = "Body parameters", long, action = clap::ArgAction::SetTrue, conflicts_with = "description")]
+    no_description: bool,
+
     /// Specifies the phase when the rule should run, defaults to ‘main’.
     #[arg(help_heading = "Body parameters", long)]
     phase: Option<String>,
+
+    /// Set explicit NULL for the phase
+    #[arg(help_heading = "Body parameters", long, action = clap::ArgAction::SetTrue, conflicts_with = "phase")]
+    no_phase: bool,
 
     /// A non-negative integer priority for the rule. Specifies the rule’s
     /// precedence level during execution. Priorities between 0 and 9999 can be
@@ -87,6 +95,10 @@ pub struct InspectionRuleCommand {
     /// The UUID for the resource.
     #[arg(help_heading = "Body parameters", long)]
     uuid: Option<String>,
+
+    /// Set explicit NULL for the uuid
+    #[arg(help_heading = "Body parameters", long, action = clap::ArgAction::SetTrue, conflicts_with = "uuid")]
+    no_uuid: bool,
 }
 
 /// Query parameters
@@ -137,11 +149,15 @@ impl InspectionRuleCommand {
         // Set Request.description data
         if let Some(arg) = &self.description {
             ep_builder.description(Some(arg.into()));
+        } else if self.no_description {
+            ep_builder.description(None);
         }
 
         // Set Request.phase data
         if let Some(arg) = &self.phase {
             ep_builder.phase(Some(arg.into()));
+        } else if self.no_phase {
+            ep_builder.phase(None);
         }
 
         // Set Request.priority data
@@ -157,6 +173,8 @@ impl InspectionRuleCommand {
         // Set Request.uuid data
         if let Some(arg) = &self.uuid {
             ep_builder.uuid(Some(arg.into()));
+        } else if self.no_uuid {
+            ep_builder.uuid(None);
         }
 
         let ep = ep_builder

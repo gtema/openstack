@@ -58,6 +58,10 @@ pub struct TaskCommand {
     #[arg(help_heading = "Body parameters", long)]
     expires_at: Option<String>,
 
+    /// Set explicit NULL for the expires_at
+    #[arg(help_heading = "Body parameters", long, action = clap::ArgAction::SetTrue, conflicts_with = "expires_at")]
+    no_expires_at: bool,
+
     /// An identifier for the task
     #[arg(help_heading = "Body parameters", long)]
     id: Option<String>,
@@ -151,6 +155,8 @@ impl TaskCommand {
         // Set Request.expires_at data
         if let Some(arg) = &self.expires_at {
             ep_builder.expires_at(Some(arg.into()));
+        } else if self.no_expires_at {
+            ep_builder.expires_at(None);
         }
 
         // Set Request.id data
