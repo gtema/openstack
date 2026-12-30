@@ -51,6 +51,10 @@ pub struct ChassisCommand {
     #[arg(help_heading = "Body parameters", long)]
     description: Option<String>,
 
+    /// Set explicit NULL for the description
+    #[arg(help_heading = "Body parameters", long, action = clap::ArgAction::SetTrue, conflicts_with = "description")]
+    no_description: bool,
+
     /// A set of one or more arbitrary metadata key and value pairs.
     #[arg(help_heading = "Body parameters", long, value_name="key=value", value_parser=parse_key_val::<String, Value>)]
     extra: Option<Vec<(String, Value)>>,
@@ -58,6 +62,10 @@ pub struct ChassisCommand {
     /// The UUID for the resource.
     #[arg(help_heading = "Body parameters", long)]
     uuid: Option<String>,
+
+    /// Set explicit NULL for the uuid
+    #[arg(help_heading = "Body parameters", long, action = clap::ArgAction::SetTrue, conflicts_with = "uuid")]
+    no_uuid: bool,
 }
 
 /// Query parameters
@@ -86,6 +94,8 @@ impl ChassisCommand {
         // Set Request.description data
         if let Some(arg) = &self.description {
             ep_builder.description(Some(arg.into()));
+        } else if self.no_description {
+            ep_builder.description(None);
         }
 
         // Set Request.extra data
@@ -96,6 +106,8 @@ impl ChassisCommand {
         // Set Request.uuid data
         if let Some(arg) = &self.uuid {
             ep_builder.uuid(Some(arg.into()));
+        } else if self.no_uuid {
+            ep_builder.uuid(None);
         }
 
         let ep = ep_builder

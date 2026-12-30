@@ -49,11 +49,19 @@ pub struct CleanupCommand {
     #[arg(help_heading = "Body parameters", long)]
     cluster_name: Option<String>,
 
+    /// Set explicit NULL for the cluster_name
+    #[arg(help_heading = "Body parameters", long, action = clap::ArgAction::SetTrue, conflicts_with = "cluster_name")]
+    no_cluster_name: bool,
+
     #[arg(action=clap::ArgAction::Set, help_heading = "Body parameters", long)]
     disabled: Option<bool>,
 
     #[arg(help_heading = "Body parameters", long)]
     host: Option<String>,
+
+    /// Set explicit NULL for the host
+    #[arg(help_heading = "Body parameters", long, action = clap::ArgAction::SetTrue, conflicts_with = "host")]
+    no_host: bool,
 
     #[arg(action=clap::ArgAction::Set, help_heading = "Body parameters", long)]
     is_up: Option<bool>,
@@ -61,11 +69,23 @@ pub struct CleanupCommand {
     #[arg(help_heading = "Body parameters", long)]
     resource_id: Option<String>,
 
+    /// Set explicit NULL for the resource_id
+    #[arg(help_heading = "Body parameters", long, action = clap::ArgAction::SetTrue, conflicts_with = "resource_id")]
+    no_resource_id: bool,
+
     #[arg(help_heading = "Body parameters", long)]
     resource_type: Option<String>,
 
+    /// Set explicit NULL for the resource_type
+    #[arg(help_heading = "Body parameters", long, action = clap::ArgAction::SetTrue, conflicts_with = "resource_type")]
+    no_resource_type: bool,
+
     #[arg(help_heading = "Body parameters", long)]
     service_id: Option<String>,
+
+    /// Set explicit NULL for the service_id
+    #[arg(help_heading = "Body parameters", long, action = clap::ArgAction::SetTrue, conflicts_with = "service_id")]
+    no_service_id: bool,
 }
 
 /// Query parameters
@@ -113,6 +133,8 @@ impl CleanupCommand {
         // Set Request.cluster_name data
         if let Some(arg) = &self.cluster_name {
             ep_builder.cluster_name(Some(arg.into()));
+        } else if self.no_cluster_name {
+            ep_builder.cluster_name(None);
         }
 
         // Set Request.disabled data
@@ -123,6 +145,8 @@ impl CleanupCommand {
         // Set Request.host data
         if let Some(arg) = &self.host {
             ep_builder.host(Some(arg.into()));
+        } else if self.no_host {
+            ep_builder.host(None);
         }
 
         // Set Request.is_up data
@@ -133,16 +157,22 @@ impl CleanupCommand {
         // Set Request.resource_id data
         if let Some(arg) = &self.resource_id {
             ep_builder.resource_id(Some(arg.into()));
+        } else if self.no_resource_id {
+            ep_builder.resource_id(None);
         }
 
         // Set Request.resource_type data
         if let Some(arg) = &self.resource_type {
             ep_builder.resource_type(Some(arg.into()));
+        } else if self.no_resource_type {
+            ep_builder.resource_type(None);
         }
 
         // Set Request.service_id data
         if let Some(arg) = &self.service_id {
             ep_builder.service_id(Some(arg.into()));
+        } else if self.no_service_id {
+            ep_builder.service_id(None);
         }
 
         let ep = ep_builder

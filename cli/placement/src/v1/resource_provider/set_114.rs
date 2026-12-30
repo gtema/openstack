@@ -67,6 +67,10 @@ pub struct ResourceProviderCommand {
     /// **New in version 1.14**
     #[arg(help_heading = "Body parameters", long)]
     parent_provider_uuid: Option<String>,
+
+    /// Set explicit NULL for the parent_provider_uuid
+    #[arg(help_heading = "Body parameters", long, action = clap::ArgAction::SetTrue, conflicts_with = "parent_provider_uuid")]
+    no_parent_provider_uuid: bool,
 }
 
 /// Query parameters
@@ -112,6 +116,8 @@ impl ResourceProviderCommand {
         // Set Request.parent_provider_uuid data
         if let Some(arg) = &self.parent_provider_uuid {
             ep_builder.parent_provider_uuid(Some(arg.into()));
+        } else if self.no_parent_provider_uuid {
+            ep_builder.parent_provider_uuid(None);
         }
 
         let ep = ep_builder

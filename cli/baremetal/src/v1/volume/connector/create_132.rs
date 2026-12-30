@@ -73,6 +73,10 @@ pub struct ConnectorCommand {
     /// The UUID for the resource.
     #[arg(help_heading = "Body parameters", long)]
     uuid: Option<String>,
+
+    /// Set explicit NULL for the uuid
+    #[arg(help_heading = "Body parameters", long, action = clap::ArgAction::SetTrue, conflicts_with = "uuid")]
+    no_uuid: bool,
 }
 
 /// Query parameters
@@ -119,6 +123,8 @@ impl ConnectorCommand {
         // Set Request.uuid data
         if let Some(arg) = &self.uuid {
             ep_builder.uuid(Some(arg.into()));
+        } else if self.no_uuid {
+            ep_builder.uuid(None);
         }
 
         let ep = ep_builder

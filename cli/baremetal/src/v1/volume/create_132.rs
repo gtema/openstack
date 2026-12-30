@@ -75,6 +75,10 @@ pub struct VolumeCommand {
     #[arg(help_heading = "Body parameters", long)]
     uuid: Option<String>,
 
+    /// Set explicit NULL for the uuid
+    #[arg(help_heading = "Body parameters", long, action = clap::ArgAction::SetTrue, conflicts_with = "uuid")]
+    no_uuid: bool,
+
     /// The identifier of the volume. This ID is used by storage interface to
     /// distinguish volumes.
     #[arg(help_heading = "Body parameters", long)]
@@ -127,6 +131,8 @@ impl VolumeCommand {
         // Set Request.uuid data
         if let Some(arg) = &self.uuid {
             ep_builder.uuid(Some(arg.into()));
+        } else if self.no_uuid {
+            ep_builder.uuid(None);
         }
 
         // Set Request.volume_id data
