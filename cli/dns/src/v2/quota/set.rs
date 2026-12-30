@@ -48,6 +48,10 @@ pub struct QuotaCommand {
     #[command(flatten)]
     query: QueryParameters,
 
+    /// Request Headers parameters
+    #[command(flatten)]
+    headers: HeaderParameters,
+
     /// Path parameters
     #[command(flatten)]
     path: PathParameters,
@@ -71,6 +75,18 @@ pub struct QuotaCommand {
 /// Query parameters
 #[derive(Args)]
 struct QueryParameters {}
+
+/// Header parameters
+#[derive(Args)]
+struct HeaderParameters {
+    /// If enabled this will show results from all projects in Designate
+    #[arg(long)]
+    x_auth_all_projects: Option<bool>,
+
+    /// This allows a user to impersonate another project
+    #[arg(long)]
+    x_auth_sudo_project_id: Option<String>,
+}
 
 /// Path parameters
 #[derive(Args)]
@@ -108,6 +124,7 @@ impl QuotaCommand {
         op.validate_args(parsed_args)?;
 
         let mut ep_builder = set::Request::builder();
+        // Set path parameters
 
         // Process path parameter `project_id`
         if let Some(id) = &self.path.project.project_id {
@@ -157,6 +174,20 @@ impl QuotaCommand {
             } else {
                 return Err(eyre!("Current project information can not be identified").into());
             }
+        }
+
+        // Set header parameters
+        if let Some(val) = &self.headers.x_auth_all_projects {
+            ep_builder.header(
+                http::header::HeaderName::from_static("x-auth-all-projects"),
+                http::header::HeaderValue::from_static(if *val { "true" } else { "false" }),
+            );
+        }
+        if let Some(val) = &self.headers.x_auth_sudo_project_id {
+            ep_builder.header(
+                http::header::HeaderName::from_static("x-auth-sudo-project-id"),
+                http::header::HeaderValue::from_str(val)?,
+            );
         }
 
         // Set body parameters
