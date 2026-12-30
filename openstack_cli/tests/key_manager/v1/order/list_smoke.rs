@@ -18,7 +18,9 @@ fn list_smoke() -> Result<(), Box<dyn std::error::Error>> {
     require_service!("key-manager");
 
     let mut cmd = osc();
-    cmd.args(["key-manager", "order", "list"]);
+    // The table output fails while any order is still being processed, as it
+    // requires `secret_ref`, and the `crud` test creates orders in parallel.
+    cmd.args(["key-manager", "order", "list", "-o", "json"]);
     cmd.assert().success();
 
     Ok(())
