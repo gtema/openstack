@@ -223,6 +223,9 @@ paths:
 
         This returns a key:value set of quotas on the system.
       operationId: quotas/project_id:patch
+      parameters:
+        - $ref: '#/components/parameters/x-auth-all-projects'
+        - $ref: '#/components/parameters/x-auth-sudo-project-id'
       requestBody:
         content:
           application/json:
@@ -1390,14 +1393,15 @@ components:
           - SECONDARY
         type: string
     x-auth-all-projects:
-      description: If enabled this will show results from all projects in 
-        Designate
+      description: |-
+        If enabled this will show results from all projects in Designate
       in: header
       name: x-auth-all-projects
       schema:
         type: boolean
     x-auth-sudo-project-id:
-      description: This allows a user to impersonate another project
+      description: |-
+        This allows a user to impersonate another project
       in: header
       name: x-auth-sudo-project-id
       schema:
