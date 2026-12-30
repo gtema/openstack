@@ -28,7 +28,8 @@ use openstack_sdk_core::api::Pageable;
 #[derive(Builder, Debug, Clone)]
 #[builder(setter(strip_option))]
 pub struct Request<'a> {
-    /// Filter results to only show zones that have a type matching the filter
+    /// Filter results to only show recordsets that have a type matching the
+    /// filter
     #[builder(default, setter(into))]
     _type: Option<Cow<'a, str>>,
 
@@ -37,8 +38,8 @@ pub struct Request<'a> {
     #[builder(default, setter(into))]
     data: Option<Cow<'a, str>>,
 
-    /// Filter results to only show zones that have a description matching the
-    /// filter
+    /// Filter results to only show recordsets that have a description matching
+    /// the filter
     #[builder(default, setter(into))]
     description: Option<Cow<'a, str>>,
 
@@ -55,7 +56,8 @@ pub struct Request<'a> {
     #[builder(default, setter(into))]
     marker: Option<Cow<'a, str>>,
 
-    /// Filter results to only show zones that have a name matching the filter
+    /// Filter results to only show recordsets that have a name matching the
+    /// filter
     #[builder(default, setter(into))]
     name: Option<Cow<'a, str>>,
 
@@ -75,12 +77,13 @@ pub struct Request<'a> {
     #[builder(default, setter(into))]
     sort_key: Option<Cow<'a, str>>,
 
-    /// Filter results to only show zones that have a status matching the
+    /// Filter results to only show recordsets that have a status matching the
     /// filter
     #[builder(default, setter(into))]
     status: Option<Cow<'a, str>>,
 
-    /// Filter results to only show zones that have a ttl matching the filter
+    /// Filter results to only show recordsets that have a ttl matching the
+    /// filter
     #[builder(default)]
     ttl: Option<i32>,
 
@@ -138,15 +141,15 @@ impl RestEndpoint for Request<'_> {
     fn parameters(&self) -> QueryParams<'_> {
         let mut params = QueryParams::default();
         params.push_opt("data", self.data.as_ref());
-        params.push_opt("description", self.description.as_ref());
         params.push_opt("limit", self.limit);
         params.push_opt("marker", self.marker.as_ref());
+        params.push_opt("description", self.description.as_ref());
         params.push_opt("name", self.name.as_ref());
-        params.push_opt("sort_dir", self.sort_dir.as_ref());
         params.push_opt("sort_key", self.sort_key.as_ref());
         params.push_opt("status", self.status.as_ref());
         params.push_opt("ttl", self.ttl);
         params.push_opt("type", self._type.as_ref());
+        params.push_opt("sort_dir", self.sort_dir.as_ref());
         params.push_opt("zone_id", self.zone_id.as_ref());
 
         params

@@ -78,20 +78,17 @@ impl TryFrom<&DnsZoneRecordsetList> for RequestBuilder<'_> {
         if let Some(val) = &value.data {
             ep_builder.data(val.clone());
         }
-        if let Some(val) = &value.description {
-            ep_builder.description(val.clone());
-        }
         if let Some(val) = &value.limit {
             ep_builder.limit(*val);
         }
         if let Some(val) = &value.marker {
             ep_builder.marker(val.clone());
         }
+        if let Some(val) = &value.description {
+            ep_builder.description(val.clone());
+        }
         if let Some(val) = &value.name {
             ep_builder.name(val.clone());
-        }
-        if let Some(val) = &value.sort_dir {
-            ep_builder.sort_dir(val.clone());
         }
         if let Some(val) = &value.sort_key {
             ep_builder.sort_key(val.clone());
@@ -104,6 +101,9 @@ impl TryFrom<&DnsZoneRecordsetList> for RequestBuilder<'_> {
         }
         if let Some(val) = &value._type {
             ep_builder._type(val.clone());
+        }
+        if let Some(val) = &value.sort_dir {
+            ep_builder.sort_dir(val.clone());
         }
 
         Ok(ep_builder)
