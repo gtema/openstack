@@ -65,6 +65,9 @@ pub struct Catalog {
     /// Catalog information as presented in the token
     token_catalog: Option<Vec<ApiServiceEndpoints>>,
 
+    /// Project for which `token_catalog` has been processed
+    token_catalog_project_id: Option<String>,
+
     /// Configured endpoint overrides
     endpoint_overrides: HashMap<String, ServiceEndpoint>,
 
@@ -85,6 +88,7 @@ impl Default for Catalog {
             region: None,
             service_endpoints: HashMap::new(),
             token_catalog: None,
+            token_catalog_project_id: None,
             endpoint_overrides: HashMap::new(),
             service_authority: ServiceAuthority::from_official_data().unwrap_or_default(),
             catalog_endpoints: HashMap::new(),
@@ -131,13 +135,20 @@ impl Catalog {
     ) -> Result<&mut Self, CatalogError> {
         trace!("Start processing ServiceCatalog response");
         let mut token_catalog = Vec::new();
-        // Reset all previously discovered information. If we re-authed we may get different
-        // project_ids
-        for (srv, val) in self.service_endpoints.iter_mut() {
+        // Reset previously discovered information which may be stale. If we re-authed we may get
+        // a different project_id or catalog. Nothing triggers a new discovery for a request that
+        // follows a re-auth, so what is still valid must be kept.
+        let changed: Vec<String> = self
+            .service_endpoints
+            .keys()
             // We needed to discover identity before we ever tried to connect to the cloud. It does
             // not support project_id part of the URL by nature so we skip resetting it, otherwise
             // we need to again discover identity endpoint.
-            if srv != "identity" {
+            .filter(|srv| *srv != "identity" && !self.is_catalog_unchanged(srv, srv_endpoints))
+            .cloned()
+            .collect();
+        for srv in changed {
+            if let Some(val) = self.service_endpoints.get_mut(&srv) {
                 val.clear();
             }
         }
@@ -159,7 +170,42 @@ impl Catalog {
             }
         }
         self.token_catalog = Some(token_catalog);
+        self.token_catalog_project_id = self.project_id.clone();
         Ok(self)
+    }
+
+    /// Whether the new catalog describes the service (by its main type) the same way as the
+    /// current one for the same project.
+    fn is_catalog_unchanged(&self, service_type: &str, new: &[ApiServiceEndpoints]) -> bool {
+        let Some(current) = &self.token_catalog else {
+            return false;
+        };
+        let endpoints = |catalog: &[ApiServiceEndpoints]| {
+            let mut endpoints: Vec<_> = catalog
+                .iter()
+                .filter(|srv| {
+                    self.service_authority
+                        .get_service_type_by_service_type_or_alias(&srv.service_type)
+                        .is_ok_and(|main| main == service_type)
+                })
+                .flat_map(|srv| {
+                    srv.endpoints.iter().map(|ep| {
+                        (
+                            srv.service_type.clone(),
+                            ep.interface.clone(),
+                            ep.region.clone(),
+                            ep.url.clone(),
+                        )
+                    })
+                })
+                .collect();
+            endpoints.sort();
+            endpoints
+        };
+        let known = endpoints(current);
+        self.token_catalog_project_id == self.project_id
+            && !known.is_empty()
+            && known == endpoints(new)
     }
 
     /// Get endpoint.
@@ -404,9 +450,8 @@ impl Catalog {
     /// service types for which endpoint version discovery has previously
     /// succeeded.
     ///
-    /// `process_catalog_endpoints` wipes discovered endpoint info on every
-    /// re-auth (a rescope may land on a different project_id, invalidating
-    /// prior discovery). Callers that re-auth without a scope change (e.g.
+    /// `process_catalog_endpoints` wipes discovered endpoint info of services
+    /// whose catalog entry or project changed. Callers that re-auth (e.g.
     /// background token renewal) can use this beforehand to know what to
     /// re-discover afterwards so version info isn't silently lost.
     pub fn discovered_service_types(&self) -> Vec<String> {
@@ -1355,6 +1400,64 @@ mod tests {
             )
             .expect("catalog endpoint must be used");
         assert_eq!(ep.url_str(), "http://localhost/v2.1/new");
+    }
+
+    #[test]
+    fn test_reprocess_keeps_discovery_of_unchanged_service() {
+        let catalog = |url: &str| {
+            vec![ApiServiceEndpoints {
+                service_type: "dns".into(),
+                name: "designate".into(),
+                endpoints: vec![openstack_sdk_auth_core::types::CatalogEndpoint {
+                    id: "1".into(),
+                    url: url.into(),
+                    region: None,
+                    interface: "public".into(),
+                }],
+            }]
+        };
+        let mut cat = Catalog::default();
+        cat.set_project_id(Some("foo"));
+        cat.process_catalog_endpoints(&catalog("http://localhost/dns"))
+            .unwrap();
+        let discover = |cat: &mut Catalog| {
+            cat.process_endpoint_discovery(
+                &ServiceType::Dns,
+                &Url::parse("http://localhost/dns/").unwrap(),
+                &Bytes::from(
+                    r#"{"versions": [{"id": "v2", "status": "CURRENT",
+                        "links": [{"rel": "self", "href": "http://localhost/dns/v2"}]}]}"#,
+                ),
+                None::<String>,
+                Some("public"),
+            )
+            .unwrap();
+        };
+        let url = |cat: &Catalog| {
+            cat.get_service_endpoint("dns", None, None::<String>, Some("public"))
+                .unwrap()
+                .url_str()
+                .to_string()
+        };
+        discover(&mut cat);
+        assert_eq!(url(&cat), "http://localhost/dns/v2/");
+
+        // Re-auth for the same project returns the same catalog
+        cat.process_catalog_endpoints(&catalog("http://localhost/dns"))
+            .unwrap();
+        assert_eq!(url(&cat), "http://localhost/dns/v2/");
+
+        // The service moved
+        cat.process_catalog_endpoints(&catalog("http://localhost/new"))
+            .unwrap();
+        assert_eq!(url(&cat), "http://localhost/new");
+
+        // Rescope to another project
+        discover(&mut cat);
+        cat.set_project_id(Some("bar"));
+        cat.process_catalog_endpoints(&catalog("http://localhost/new"))
+            .unwrap();
+        assert_eq!(url(&cat), "http://localhost/new");
     }
 
     #[test]
