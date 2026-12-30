@@ -54,13 +54,17 @@ fn list_and_delete() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 #[test]
-#[ignore = "osc bug: expects `consumers` in the response, the server returns the secret"]
 fn create() -> Result<(), Box<dyn std::error::Error>> {
     require_service!("key-manager");
     let secret = secret();
 
     let data = run_json(consumer_of_server("create", &secret.id));
-    assert!(!data.is_null(), "nothing is returned");
+    assert!(
+        data["secret_ref"]
+            .as_str()
+            .is_some_and(|x| x.ends_with(&secret.id)),
+        "{data}"
+    );
 
     Ok(())
 }

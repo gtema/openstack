@@ -20,6 +20,7 @@
 //! Wraps invoking of the `v1/orders` with `POST` method
 
 use clap::Args;
+use eyre::WrapErr;
 use tracing::info;
 
 use openstack_cli_core::cli::CliArgs;
@@ -27,11 +28,9 @@ use openstack_cli_core::error::OpenStackCliError;
 use openstack_cli_core::output::OutputProcessor;
 use openstack_sdk::AsyncOpenStack;
 
-use openstack_cli_core::common::parse_key_val;
 use openstack_sdk::api::QueryAsync;
 use openstack_sdk::api::key_manager::v1::order::create;
 use openstack_types::key_manager::v1::order::response;
-use serde_json::Value;
 
 /// Command without description in OpenAPI
 #[derive(Args)]
@@ -44,9 +43,9 @@ pub struct OrderCommand {
     #[command(flatten)]
     path: PathParameters,
 
-    /// Dictionary containing the secret metadata used to generate the order.
-    #[arg(help_heading = "Body parameters", long, value_name="key=value", value_parser=parse_key_val::<String, Value>)]
-    meta: Option<Vec<(String, Value)>>,
+    /// Metadata of the secret to generate.
+    #[command(flatten)]
+    meta: Option<Meta>,
 
     /// Order type
     #[arg(help_heading = "Body parameters", long)]
@@ -60,6 +59,37 @@ struct QueryParameters {}
 /// Path parameters
 #[derive(Args)]
 struct PathParameters {}
+/// Meta Body data
+#[derive(Args, Clone)]
+struct Meta {
+    /// Algorithm of the secret to generate
+    #[arg(help_heading = "Body parameters", long)]
+    algorithm: Option<String>,
+
+    /// Bit length of the secret to generate
+    #[arg(help_heading = "Body parameters", long)]
+    bit_length: Option<i32>,
+
+    /// Expiration time of the secret
+    #[arg(help_heading = "Body parameters", long)]
+    expiration: Option<String>,
+
+    /// Mode of the algorithm
+    #[arg(help_heading = "Body parameters", long)]
+    mode: Option<String>,
+
+    /// Name of the secret
+    #[arg(help_heading = "Body parameters", long)]
+    name: Option<String>,
+
+    /// Passphrase of the private key (asymmetric orders)
+    #[arg(help_heading = "Body parameters", long)]
+    passphrase: Option<String>,
+
+    /// Content type of the generated secret
+    #[arg(help_heading = "Body parameters", long)]
+    payload_content_type: Option<String>,
+}
 
 impl OrderCommand {
     /// Perform command action
@@ -77,8 +107,41 @@ impl OrderCommand {
 
         // Set body parameters
         // Set Request.meta data
-        if let Some(arg) = &self.meta {
-            ep_builder.meta(arg.iter().cloned());
+        if let Some(args) = &self.meta {
+            let mut meta_builder = create::MetaBuilder::default();
+            if let Some(val) = &args.algorithm {
+                meta_builder.algorithm(val);
+            }
+
+            if let Some(val) = &args.bit_length {
+                meta_builder.bit_length(*val);
+            }
+
+            if let Some(val) = &args.expiration {
+                meta_builder.expiration(val);
+            }
+
+            if let Some(val) = &args.mode {
+                meta_builder.mode(val);
+            }
+
+            if let Some(val) = &args.name {
+                meta_builder.name(val);
+            }
+
+            if let Some(val) = &args.passphrase {
+                meta_builder.passphrase(val);
+            }
+
+            if let Some(val) = &args.payload_content_type {
+                meta_builder.payload_content_type(val);
+            }
+
+            ep_builder.meta(
+                meta_builder
+                    .build()
+                    .wrap_err("error preparing the request data")?,
+            );
         }
 
         // Set Request._type data

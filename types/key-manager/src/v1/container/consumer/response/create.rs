@@ -16,18 +16,96 @@
 // `openstack-codegenerator`.
 //! Response type for the POST `containers/{container_id}/consumers` operation
 
+use openstack_types_core::common::ResourceRef;
 use serde::{Deserialize, Serialize};
 use structable::{StructTable, StructTableOptions};
 
 /// Consumer response representation
 #[derive(Clone, Deserialize, Serialize, StructTable)]
 pub struct ConsumerResponse {
-    /// The name of the consumer set by the user.
+    #[serde(default)]
+    #[structable(optional, serialize)]
+    pub consumers: Option<Vec<Consumers>>,
+
+    /// URL for referencing a specific container
+    #[structable()]
+    pub container_ref: ResourceRef,
+
+    /// Date and time container was created
+    #[serde(default)]
+    #[structable(optional)]
+    pub created: Option<String>,
+
+    /// Keystone Id of the user who created the container
+    #[serde(default)]
+    #[structable(optional)]
+    pub creator_id: Option<String>,
+
+    /// Container name
     #[structable()]
     pub name: String,
 
-    /// The URL for the user or service using the container.
+    /// URL for referencing a specific secret store
+    #[serde(default)]
+    #[structable(optional, serialize)]
+    pub secret_refs: Option<Vec<SecretRefs>>,
+
+    /// Container status
+    #[serde(default)]
+    #[structable(optional)]
+    pub status: Option<String>,
+
+    /// Container type
+    #[serde(default, rename = "type")]
+    #[structable(optional, serialize, title = "type")]
+    pub _type: Option<Type>,
+
+    /// Date and time container was last updated
+    #[serde(default)]
+    #[structable(optional)]
+    pub updated: Option<String>,
+}
+
+/// `Consumers` type
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct Consumers {
+    pub name: String,
     #[serde(rename = "URL")]
-    #[structable(title = "URL")]
     pub url: String,
+}
+
+/// `SecretRefs` type
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct SecretRefs {
+    #[serde(default)]
+    pub name: Option<String>,
+    #[serde(default)]
+    pub secret_ref: Option<ResourceRef>,
+}
+
+#[derive(Debug, Deserialize, Clone, Serialize)]
+pub enum Type {
+    // Certificate
+    #[serde(rename = "certificate")]
+    Certificate,
+
+    // Generic
+    #[serde(rename = "generic")]
+    Generic,
+
+    // Rsa
+    #[serde(rename = "rsa")]
+    Rsa,
+}
+
+impl std::str::FromStr for Type {
+    type Err = ();
+    fn from_str(input: &str) -> Result<Self, Self::Err> {
+        match input {
+            "certificate" => Ok(Self::Certificate),
+            "generic" => Ok(Self::Generic),
+            "rsa" => Ok(Self::Rsa),
+            _ => Err(()),
+        }
+    }
 }

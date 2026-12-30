@@ -16,22 +16,123 @@
 // `openstack-codegenerator`.
 //! Response type for the POST `secrets/{secret_id}/consumers` operation
 
+use openstack_types_core::common::ResourceRef;
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 use structable::{StructTable, StructTableOptions};
 
 /// Consumer response representation
 #[derive(Clone, Deserialize, Serialize, StructTable)]
 pub struct ConsumerResponse {
-    /// Unique identifier for the resource using this secret.
-    #[structable()]
+    /// Metadata provided by a user or system for informational purposes.
+    #[serde(default)]
+    #[structable(optional)]
+    pub algorithm: Option<String>,
+
+    /// Metadata provided by a user or system for informational purposes.
+    #[serde(default)]
+    #[structable(optional)]
+    pub bit_length: Option<i32>,
+
+    #[serde(default)]
+    #[structable(optional, serialize)]
+    pub consumers: Option<Vec<Consumers>>,
+
+    #[serde(default)]
+    #[structable(optional, serialize)]
+    pub content_types: Option<BTreeMap<String, String>>,
+
+    #[serde(default)]
+    #[structable(optional)]
+    pub created: Option<String>,
+
+    /// Keystone Id of the user who created the secret.
+    #[serde(default)]
+    #[structable(optional)]
+    pub creator_id: Option<String>,
+
+    /// This is a UTC timestamp in ISO 8601 format YYYY-MM-DDTHH:MM:SSZ. If
+    /// set, the secret will not be available after this time.
+    #[serde(default)]
+    #[structable(optional)]
+    pub expiration: Option<String>,
+
+    /// Metadata provided by a user or system for informational purposes.
+    #[serde(default)]
+    #[structable(optional)]
+    pub mode: Option<String>,
+
+    /// The name of the secret set by the user.
+    #[serde(default)]
+    #[structable(optional)]
+    pub name: Option<String>,
+
+    /// Reference of the new secret
+    #[serde(default)]
+    #[structable(optional)]
+    pub secret_ref: Option<ResourceRef>,
+
+    /// Used to indicate the type of secret being stored.
+    #[serde(default)]
+    #[structable(optional, serialize)]
+    pub secret_type: Option<SecretType>,
+
+    /// Secret status
+    #[serde(default)]
+    #[structable(optional)]
+    pub status: Option<String>,
+
+    #[serde(default)]
+    #[structable(optional)]
+    pub updated: Option<String>,
+}
+
+/// `Consumers` type
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct Consumers {
     pub resource_id: String,
-
-    /// Name of the resource type using the secret e.g. 'images' or
-    /// 'lbaas/loadbalancers'
-    #[structable()]
     pub resource_type: String,
-
-    /// Consume service type
-    #[structable()]
     pub service: String,
+}
+
+#[derive(Debug, Deserialize, Clone, Serialize)]
+pub enum SecretType {
+    // Certificate
+    #[serde(rename = "certificate")]
+    Certificate,
+
+    // Opaque
+    #[serde(rename = "opaque")]
+    Opaque,
+
+    // Passphrase
+    #[serde(rename = "passphrase")]
+    Passphrase,
+
+    // Private
+    #[serde(rename = "private")]
+    Private,
+
+    // Public
+    #[serde(rename = "public")]
+    Public,
+
+    // Symmetric
+    #[serde(rename = "symmetric")]
+    Symmetric,
+}
+
+impl std::str::FromStr for SecretType {
+    type Err = ();
+    fn from_str(input: &str) -> Result<Self, Self::Err> {
+        match input {
+            "certificate" => Ok(Self::Certificate),
+            "opaque" => Ok(Self::Opaque),
+            "passphrase" => Ok(Self::Passphrase),
+            "private" => Ok(Self::Private),
+            "public" => Ok(Self::Public),
+            "symmetric" => Ok(Self::Symmetric),
+            _ => Err(()),
+        }
+    }
 }

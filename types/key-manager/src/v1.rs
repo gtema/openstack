@@ -23,3 +23,4 @@ pub mod quota;
 pub mod secret;
 pub mod secret_store;
 pub mod transport_key;
+pub mod version;

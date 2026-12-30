@@ -15,7 +15,6 @@
 use crate::support::*;
 
 #[test]
-#[ignore = "osc bug: the response is dropped, nothing is printed"]
 fn get() -> Result<(), Box<dyn std::error::Error>> {
     require_service!("key-manager");
 

@@ -44,8 +44,9 @@ pub struct OrderResponse {
     pub order_ref: ResourceRef,
 
     /// Secret href associated with the order
-    #[structable()]
-    pub secret_ref: ResourceRef,
+    #[serde(default)]
+    #[structable(optional)]
+    pub secret_ref: Option<ResourceRef>,
 
     /// Current status of the order
     #[serde(default)]

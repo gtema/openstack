@@ -51,7 +51,6 @@ fn roundtrip() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 #[test]
-#[ignore = "osc bug: fails with \"`key_` must be initialized\""]
 fn set() -> Result<(), Box<dyn std::error::Error>> {
     require_service!("key-manager");
     let secret = secret();
