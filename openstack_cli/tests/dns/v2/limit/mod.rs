@@ -12,6 +12,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+mod get;
 mod get_autogen;
 
 use assert_cmd::prelude::*;

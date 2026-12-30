@@ -346,6 +346,8 @@ impl OutputProcessor {
         T: DeserializeOwned,
     {
         match self.target {
+            // Nothing to show: the resource has been reset
+            OutputFor::Human if data.is_null() => Ok(()),
             OutputFor::Human => {
                 let table: T = serde_json::from_value(data.clone()).map_err(|err| {
                     OpenStackCliError::deserialize(
@@ -411,6 +413,20 @@ mod tests {
     use tempfile::Builder;
 
     use crate::{cli::*, config::*};
+
+    #[test]
+    fn test_output_single_empty_response() {
+        #[derive(serde::Deserialize, serde::Serialize, structable::StructTable)]
+        struct Resource {
+            #[structable()]
+            id: String,
+        }
+
+        // Some APIs answer with `null` after resetting a resource
+        OutputProcessor::default()
+            .output_single::<Resource>(serde_json::Value::Null)
+            .unwrap();
+    }
 
     #[test]
     fn test_wide_mode() {
