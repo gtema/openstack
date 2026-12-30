@@ -59,8 +59,9 @@ pub struct RecordsetsCommand {
 /// Query parameters
 #[derive(Args)]
 struct QueryParameters {
-    /// Filter results to only show zones that have a type matching the filter
-    #[arg(help_heading = "Query parameters", long, value_parser = ["CATALOG","PRIMARY","SECONDARY"])]
+    /// Filter results to only show recordsets that have a type matching the
+    /// filter
+    #[arg(help_heading = "Query parameters", long, value_parser = ["A","AAAA","CAA","CERT","CNAME","MX","NAPTR","NS","PTR","SOA","SPF","SRV","SSHFP","TXT"])]
     _type: Option<String>,
 
     /// Filter results to only show recordsets that have a record with data
@@ -68,8 +69,8 @@ struct QueryParameters {
     #[arg(help_heading = "Query parameters", long)]
     data: Option<String>,
 
-    /// Filter results to only show zones that have a description matching the
-    /// filter
+    /// Filter results to only show recordsets that have a description matching
+    /// the filter
     #[arg(help_heading = "Query parameters", long)]
     description: Option<String>,
 
@@ -90,7 +91,8 @@ struct QueryParameters {
     #[arg(help_heading = "Query parameters", long)]
     marker: Option<String>,
 
-    /// Filter results to only show zones that have a name matching the filter
+    /// Filter results to only show recordsets that have a name matching the
+    /// filter
     #[arg(help_heading = "Query parameters", long)]
     name: Option<String>,
 
@@ -107,15 +109,16 @@ struct QueryParameters {
     /// If you omit the sort direction in a pair, the API uses the natural
     /// sorting direction of the server attribute that is provided as the
     /// sort_key.
-    #[arg(help_heading = "Query parameters", long, value_parser = ["created_at","id","name","serial","status","tenant_id","ttl","updated_at"])]
+    #[arg(help_heading = "Query parameters", long, value_parser = ["created_at","id","name","records","tenant_id","ttl","type","updated_at","zone_id"])]
     sort_key: Option<String>,
 
-    /// Filter results to only show zones that have a status matching the
+    /// Filter results to only show recordsets that have a status matching the
     /// filter
-    #[arg(help_heading = "Query parameters", long, value_parser = ["ACTIVE","DELETED","ERROR","PENDING","SUCCESS","ZONE"])]
+    #[arg(help_heading = "Query parameters", long, value_parser = ["ACTIVE","DELETED","ERROR","PENDING","SUCCESS"])]
     status: Option<String>,
 
-    /// Filter results to only show zones that have a ttl matching the filter
+    /// Filter results to only show recordsets that have a ttl matching the
+    /// filter
     #[arg(help_heading = "Query parameters", long)]
     ttl: Option<i32>,
 }
@@ -206,20 +209,17 @@ impl RecordsetsCommand {
         if let Some(val) = &self.query.data {
             ep_builder.data(val);
         }
-        if let Some(val) = &self.query.description {
-            ep_builder.description(val);
-        }
         if let Some(val) = &self.query.limit {
             ep_builder.limit(*val);
         }
         if let Some(val) = &self.query.marker {
             ep_builder.marker(val);
         }
+        if let Some(val) = &self.query.description {
+            ep_builder.description(val);
+        }
         if let Some(val) = &self.query.name {
             ep_builder.name(val);
-        }
-        if let Some(val) = &self.query.sort_dir {
-            ep_builder.sort_dir(val);
         }
         if let Some(val) = &self.query.sort_key {
             ep_builder.sort_key(val);
@@ -232,6 +232,9 @@ impl RecordsetsCommand {
         }
         if let Some(val) = &self.query._type {
             ep_builder._type(val);
+        }
+        if let Some(val) = &self.query.sort_dir {
+            ep_builder.sort_dir(val);
         }
         // Set header parameters
         if let Some(val) = &self.headers.x_auth_all_projects {
