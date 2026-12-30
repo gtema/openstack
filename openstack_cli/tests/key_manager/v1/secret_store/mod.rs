@@ -15,6 +15,7 @@
 mod global_default;
 mod list_autogen;
 mod list_smoke;
+mod multiple_backends;
 mod preferred;
 mod show_autogen;
 
