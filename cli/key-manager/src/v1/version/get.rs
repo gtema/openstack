@@ -29,6 +29,7 @@ use openstack_sdk::AsyncOpenStack;
 
 use openstack_sdk::api::QueryAsync;
 use openstack_sdk::api::key_manager::v1::version::get;
+use openstack_types::key_manager::v1::version::response;
 
 /// Command without description in OpenAPI
 #[derive(Args)]
@@ -67,7 +68,10 @@ impl VersionCommand {
         let ep = ep_builder
             .build()
             .map_err(|x| OpenStackCliError::EndpointBuild(x.to_string()))?;
-        openstack_sdk::api::ignore(ep).query_async(client).await?;
+
+        let data: serde_json::Value = ep.query_async(client).await?;
+
+        op.output_single::<response::get::VersionResponse>(data.clone())?;
         // Show command specific hints
         op.show_command_hint()?;
         Ok(())

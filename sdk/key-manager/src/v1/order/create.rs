@@ -20,16 +20,56 @@ use http::{HeaderMap, HeaderName, HeaderValue};
 
 use openstack_sdk_core::api::rest_endpoint_prelude::*;
 
-use serde_json::Value;
+use serde::Deserialize;
+use serde::Serialize;
 use std::borrow::Cow;
-use std::collections::BTreeMap;
+
+/// Metadata of the secret to generate.
+#[derive(Builder, Debug, Deserialize, Clone, Serialize)]
+#[builder(setter(strip_option))]
+pub struct Meta<'a> {
+    /// Algorithm of the secret to generate
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(default, setter(into))]
+    pub(crate) algorithm: Option<Cow<'a, str>>,
+
+    /// Bit length of the secret to generate
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(default, setter(into))]
+    pub(crate) bit_length: Option<i32>,
+
+    /// Expiration time of the secret
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(default, setter(into))]
+    pub(crate) expiration: Option<Cow<'a, str>>,
+
+    /// Mode of the algorithm
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(default, setter(into))]
+    pub(crate) mode: Option<Cow<'a, str>>,
+
+    /// Name of the secret
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(default, setter(into))]
+    pub(crate) name: Option<Cow<'a, str>>,
+
+    /// Passphrase of the private key (asymmetric orders)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(default, setter(into))]
+    pub(crate) passphrase: Option<Cow<'a, str>>,
+
+    /// Content type of the generated secret
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(default, setter(into))]
+    pub(crate) payload_content_type: Option<Cow<'a, str>>,
+}
 
 #[derive(Builder, Debug, Clone)]
 #[builder(setter(strip_option))]
 pub struct Request<'a> {
-    /// Dictionary containing the secret metadata used to generate the order.
-    #[builder(default, private, setter(into, name = "_meta"))]
-    pub(crate) meta: Option<BTreeMap<Cow<'a, str>, Value>>,
+    /// Metadata of the secret to generate.
+    #[builder(default, setter(into))]
+    pub(crate) meta: Option<Meta<'a>>,
 
     /// Order type
     #[builder(setter(into))]
@@ -46,20 +86,6 @@ impl<'a> Request<'a> {
 }
 
 impl<'a> RequestBuilder<'a> {
-    /// Dictionary containing the secret metadata used to generate the order.
-    pub fn meta<I, K, V>(&mut self, iter: I) -> &mut Self
-    where
-        I: Iterator<Item = (K, V)>,
-        K: Into<Cow<'a, str>>,
-        V: Into<Value>,
-    {
-        self.meta
-            .get_or_insert(None)
-            .get_or_insert_with(BTreeMap::new)
-            .extend(iter.map(|(k, v)| (k.into(), v.into())));
-        self
-    }
-
     /// Add a single header to the Order.
     pub fn header<K, V>(&mut self, header_name: K, header_value: V) -> &mut Self
     where
@@ -134,7 +160,7 @@ impl RestEndpoint for Request<'_> {
 /// any codegen-side simplification -- keeps `required`, `oneOf`/mutex
 /// constraints, `enum`, ranges and descriptions that the generated struct's
 /// `Option<T>` fields alone do not express).
-pub const BODY_SCHEMA: &str = "{\"additionalProperties\": false, \"properties\": {\"meta\": {\"additionalProperties\": true, \"description\": \"Dictionary containing the secret metadata used to generate the order.\", \"type\": \"object\"}, \"type\": {\"description\": \"Order type\", \"type\": \"string\"}}, \"required\": [\"type\"], \"type\": \"object\"}";
+pub const BODY_SCHEMA: &str = "{\"additionalProperties\": false, \"properties\": {\"meta\": {\"additionalProperties\": false, \"description\": \"Metadata of the secret to generate.\", \"properties\": {\"algorithm\": {\"description\": \"Algorithm of the secret to generate\", \"type\": \"string\"}, \"bit_length\": {\"description\": \"Bit length of the secret to generate\", \"type\": \"integer\"}, \"expiration\": {\"description\": \"Expiration time of the secret\", \"format\": \"date-time\", \"type\": \"string\"}, \"mode\": {\"description\": \"Mode of the algorithm\", \"type\": \"string\"}, \"name\": {\"description\": \"Name of the secret\", \"type\": \"string\"}, \"passphrase\": {\"description\": \"Passphrase of the private key (asymmetric orders)\", \"type\": \"string\"}, \"payload_content_type\": {\"description\": \"Content type of the generated secret\", \"type\": \"string\"}}, \"type\": \"object\"}, \"type\": {\"description\": \"Order type\", \"type\": \"string\"}}, \"required\": [\"type\"], \"type\": \"object\"}";
 
 #[cfg(test)]
 mod tests {

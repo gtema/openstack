@@ -89,8 +89,8 @@ impl ResourceClassCommand {
         ep_builder.name(&self.path.name);
 
         // Set body parameters
-        // Set Request.name data
-        ep_builder.name(&self.name_);
+        // Set Request.name_ data
+        ep_builder.name_(&self.name_);
 
         let ep = ep_builder
             .build()

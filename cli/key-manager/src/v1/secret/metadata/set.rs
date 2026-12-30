@@ -95,8 +95,8 @@ impl MetadataCommand {
         ep_builder.secret_id(&self.path.secret_id);
 
         // Set body parameters
-        // Set Request.key data
-        ep_builder.key(&self.key_);
+        // Set Request.key_ data
+        ep_builder.key_(&self.key_);
 
         // Set Request.value data
         ep_builder.value(&self.value);

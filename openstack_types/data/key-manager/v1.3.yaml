@@ -12,6 +12,10 @@ paths:
       operationId: versions:get
       responses:
         '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VersionGetResponse'
           description: Ok
       tags:
         - version
@@ -20,6 +24,10 @@ paths:
       operationId: :get
       responses:
         '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VersionGetResponse'
           description: Ok
       tags:
         - v1
@@ -1739,20 +1747,39 @@ components:
         updated:
           description: Date and time order was last updated
           format: date-time
-          type:
-            - 'null'
-            - string
+          type: string
       required:
         - order_ref
-        - secret_ref
       type: object
     OrdersCreateRequest:
       additionalProperties: false
       properties:
         meta:
-          additionalProperties: true
-          description: Dictionary containing the secret metadata used to 
-            generate the order.
+          additionalProperties: false
+          description: Metadata of the secret to generate.
+          properties:
+            algorithm:
+              description: Algorithm of the secret to generate
+              type: string
+            bit_length:
+              description: Bit length of the secret to generate
+              type: integer
+            expiration:
+              description: Expiration time of the secret
+              format: date-time
+              type: string
+            mode:
+              description: Mode of the algorithm
+              type: string
+            name:
+              description: Name of the secret
+              type: string
+            passphrase:
+              description: Passphrase of the private key (asymmetric orders)
+              type: string
+            payload_content_type:
+              description: Content type of the generated secret
+              type: string
           type: object
         type:
           description: Order type
@@ -1814,12 +1841,9 @@ components:
               updated:
                 description: Date and time order was last updated
                 format: date-time
-                type:
-                  - 'null'
-                  - string
+                type: string
             required:
               - order_ref
-              - secret_ref
             type: object
           type: array
         previous:
@@ -2890,6 +2914,41 @@ components:
           type: array
       required:
         - transport_keys
+      type: object
+    VersionGetResponse:
+      properties:
+        version:
+          properties:
+            id:
+              description: Version ID
+              type: string
+            links:
+              description: Version links
+              items:
+                properties:
+                  href:
+                    format: uri
+                    type: string
+                  rel:
+                    type: string
+                  type:
+                    type: string
+                type: object
+              type: array
+            media-types:
+              description: Supported media types
+              items:
+                properties:
+                  base:
+                    type: string
+                  type:
+                    type: string
+                type: object
+              type: array
+            status:
+              description: Version status
+              type: string
+          type: object
       type: object
   securitySchemes:
     ApiKeyAuth:

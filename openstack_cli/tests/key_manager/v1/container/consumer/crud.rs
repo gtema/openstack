@@ -53,12 +53,17 @@ fn list_and_delete() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 #[test]
-#[ignore = "osc bug: the response is the list of consumers, not a single one"]
 fn create() -> Result<(), Box<dyn std::error::Error>> {
     require_service!("key-manager");
     let container = container();
 
-    run(named_consumer("create", &container.id));
+    let data = run_json(named_consumer("create", &container.id));
+    assert!(
+        data["container_ref"]
+            .as_str()
+            .is_some_and(|x| x.ends_with(&container.id)),
+        "{data}"
+    );
 
     Ok(())
 }

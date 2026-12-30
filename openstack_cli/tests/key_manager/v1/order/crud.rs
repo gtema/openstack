@@ -25,18 +25,19 @@ fn order(action: &str) -> Command {
     command
 }
 
-/// Order of a symmetric key. `quote` wraps string values of `--meta`.
-fn create_key_order(quote: &str) -> Command {
+/// Order of a symmetric key.
+fn create_key_order() -> Command {
     let mut command = order("create");
-    command.args(["--type", "key", "--meta", "bit_length=256"]);
-    for (key, value) in [
-        ("name", unique_name().as_str()),
-        ("algorithm", "aes"),
-        ("mode", "cbc"),
-        ("payload_content_type", "application/octet-stream"),
-    ] {
-        command.args(["--meta", &format!("{key}={quote}{value}{quote}")]);
-    }
+    command.args(["--type", "key", "--bit-length", "256"]);
+    command.args([
+        "--name",
+        &unique_name(),
+        "--algorithm",
+        "aes",
+        "--mode",
+        "cbc",
+    ]);
+    command.args(["--payload-content-type", "application/octet-stream"]);
     command
 }
 
@@ -59,7 +60,7 @@ fn wait_active(id: &str) -> Value {
 fn roundtrip() -> Result<(), Box<dyn std::error::Error>> {
     require_service!("key-manager");
 
-    let id = id_from_ref(&run_json(create_key_order("\"")), "order_ref");
+    let id = id_from_ref(&run_json(create_key_order()), "order_ref");
     let mut delete = order("delete");
     delete.arg(&id);
     let order_cleanup = Cleanup::new(delete);
@@ -84,24 +85,6 @@ fn roundtrip() -> Result<(), Box<dyn std::error::Error>> {
     let mut show = order("show");
     show.arg(&id);
     assert!(run_fail(show).contains("404"));
-
-    Ok(())
-}
-
-#[test]
-#[ignore = "osc usability: `--meta` strings must be quoted as JSON"]
-fn create_with_plain_strings() -> Result<(), Box<dyn std::error::Error>> {
-    require_service!("key-manager");
-
-    let id = id_from_ref(&run_json(create_key_order("")), "order_ref");
-    let data = wait_active(&id);
-    let mut delete = order("delete");
-    delete.arg(&id);
-    run(delete);
-    let mut delete = osc();
-    delete.args(["key-manager", "secret", "delete"]);
-    delete.arg(id_from_ref(&data, "secret_ref"));
-    run(delete);
 
     Ok(())
 }

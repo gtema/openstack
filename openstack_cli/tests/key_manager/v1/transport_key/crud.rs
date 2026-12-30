@@ -71,7 +71,6 @@ fn show() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 #[test]
-#[ignore = "osc bug: cannot parse the list, items are references under `transport_keys`"]
 fn list() -> Result<(), Box<dyn std::error::Error>> {
     require_service!("key-manager");
     let _transport_key = create();

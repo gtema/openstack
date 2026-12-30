@@ -20,26 +20,31 @@ use serde::{Deserialize, Serialize};
 use structable::{StructTable, StructTableOptions};
 
 /// TransportKey response representation
-#[derive(Clone, Deserialize, Serialize, StructTable)]
-pub struct TransportKeyResponse {
-    /// A HATEOAS URL to retrieve the next set of transport keys based on the
-    /// offset and limit parameters.
-    #[serde(default)]
-    #[structable(optional)]
-    pub next: Option<String>,
+#[derive(Clone, Deserialize, Serialize)]
+pub struct TransportKeyResponse(String);
 
-    /// A HATEOAS URL to retrieve the previous set of transport keys based on
-    /// the offset and limit parameters.
-    #[serde(default)]
-    #[structable(optional)]
-    pub previous: Option<String>,
+impl StructTable for TransportKeyResponse {
+    fn class_headers<O: StructTableOptions>(_options: &O) -> Option<Vec<String>> {
+        Some(Vec::from(["Value".to_string()]))
+    }
 
-    /// The total number of transport keys available to the user.
-    #[serde(default)]
-    #[structable(optional)]
-    pub total: Option<i32>,
+    fn data<O: StructTableOptions>(
+        &self,
+        _options: &O,
+    ) -> ::std::vec::Vec<Option<::std::string::String>> {
+        Vec::from([Some(self.0.to_string())])
+    }
+}
 
-    /// A list of transport key references.
-    #[structable(serialize)]
-    pub transport_keys: Vec<String>,
+impl StructTable for &TransportKeyResponse {
+    fn class_headers<O: StructTableOptions>(_options: &O) -> Option<Vec<String>> {
+        Some(Vec::from(["Value".to_string()]))
+    }
+
+    fn data<O: StructTableOptions>(
+        &self,
+        _options: &O,
+    ) -> ::std::vec::Vec<Option<::std::string::String>> {
+        Vec::from([Some(self.0.to_string())])
+    }
 }
