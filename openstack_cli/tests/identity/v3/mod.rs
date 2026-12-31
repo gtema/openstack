@@ -13,6 +13,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 mod auth;
+mod fixtures;
 // mod catalog;
 mod catalog;
 mod credential;

@@ -13,7 +13,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 mod create_autogen;
+mod crud;
 mod delete_autogen;
+mod grant;
 mod imply;
 mod list_autogen;
 mod set_autogen;
