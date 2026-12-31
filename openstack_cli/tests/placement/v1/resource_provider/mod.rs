@@ -16,6 +16,7 @@ mod aggregate;
 mod allocation;
 mod create_10_autogen;
 mod create_114_autogen;
+mod crud;
 mod delete_autogen;
 mod inventory;
 mod list_autogen;

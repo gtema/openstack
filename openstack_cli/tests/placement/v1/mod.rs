@@ -14,6 +14,7 @@
 
 mod allocation;
 mod allocation_candidate;
+mod fixtures;
 mod reshaper;
 mod resource_class;
 mod resource_provider;

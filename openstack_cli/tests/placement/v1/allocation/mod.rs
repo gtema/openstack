@@ -16,6 +16,7 @@ mod create_113_autogen;
 mod create_128_autogen;
 mod create_134_autogen;
 mod create_138_autogen;
+mod crud;
 mod delete_autogen;
 mod set_10_autogen;
 mod set_112_autogen;
