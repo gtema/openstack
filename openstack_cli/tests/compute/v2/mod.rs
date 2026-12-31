@@ -17,6 +17,7 @@ mod assisted_volume_snapshot;
 mod availability_zone;
 mod console_auth_token;
 mod extension;
+mod fixtures;
 mod flavor;
 mod floating_ip;
 mod floating_ips_bulk;

@@ -14,6 +14,7 @@
 
 mod add_tenant_access_autogen;
 mod create_20_autogen;
+mod crud;
 // mod create_2102_autogen;
 mod create_21_autogen;
 mod create_255_autogen;
