@@ -29,8 +29,6 @@ use openstack_cli_core::output::OutputProcessor;
 use openstack_sdk::AsyncOpenStack;
 
 use openstack_sdk::api::QueryAsync;
-use openstack_sdk::api::find;
-use openstack_sdk::api::load_balancer::v2::pool::member::find;
 use openstack_sdk::api::load_balancer::v2::pool::member::replace;
 use serde_json::Value;
 
@@ -109,22 +107,9 @@ impl MemberCommand {
         );
         op.validate_args(parsed_args)?;
 
-        let mut find_builder = find::Request::builder();
-
-        find_builder.pool_id(&self.path.pool_id);
-
-        let find_ep = find_builder
-            .build()
-            .map_err(|x| OpenStackCliError::EndpointBuild(x.to_string()))?;
-        let find_data: serde_json::Value = find(find_ep).query_async(client).await?;
-
         let mut ep_builder = replace::Request::builder();
 
-        let resource_id = find_data["id"]
-            .as_str()
-            .ok_or_else(|| eyre::eyre!("resource ID must be a string"))?
-            .to_string();
-        ep_builder.pool_id(resource_id.clone());
+        ep_builder.pool_id(&self.path.pool_id);
 
         // Set body parameters
         // Set Request.members data

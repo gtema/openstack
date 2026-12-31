@@ -130,7 +130,7 @@ struct Healthmonitor {
     ///
     /// **New in version 2.10**
     #[arg(help_heading = "Body parameters", long)]
-    http_version: Option<f32>,
+    http_version: Option<f64>,
 
     /// The number of successful checks before changing the `operating status`
     /// of the member to `ONLINE`. A valid value is from `1` to `10`.

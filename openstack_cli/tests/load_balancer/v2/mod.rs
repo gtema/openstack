@@ -15,6 +15,7 @@
 mod amphorae;
 mod availability_zone;
 mod availability_zone_profile;
+mod fixtures;
 mod flavor;
 mod flavor_profile;
 mod healthmonitor;

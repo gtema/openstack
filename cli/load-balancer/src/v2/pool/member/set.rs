@@ -164,11 +164,7 @@ impl MemberCommand {
             .ok_or_else(|| eyre::eyre!("resource ID must be a string"))?
             .to_string();
         ep_builder.id(resource_id.clone());
-        let resource_id = find_data["id"]
-            .as_str()
-            .ok_or_else(|| eyre::eyre!("resource ID must be a string"))?
-            .to_string();
-        ep_builder.pool_id(resource_id.clone());
+        ep_builder.pool_id(&self.path.pool_id);
 
         // Set body parameters
         // Set Request.member data
