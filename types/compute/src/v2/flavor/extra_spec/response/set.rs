@@ -22,7 +22,7 @@ use structable::{StructTable, StructTableOptions};
 
 /// Response data as HashMap type
 #[derive(Deserialize, Serialize)]
-pub struct ExtraSpecResponse(BTreeMap<String, f64>);
+pub struct ExtraSpecResponse(BTreeMap<String, String>);
 
 impl StructTable for ExtraSpecResponse {
     fn instance_headers<O: StructTableOptions>(&self, _options: &O) -> Option<Vec<String>> {
@@ -30,7 +30,7 @@ impl StructTable for ExtraSpecResponse {
     }
 
     fn data<O: StructTableOptions>(&self, _options: &O) -> Vec<Option<String>> {
-        Vec::from_iter(self.0.values().map(|v| Some(v.to_string())))
+        Vec::from_iter(self.0.values().map(|v| Some(v.clone())))
     }
 }
 
@@ -40,6 +40,6 @@ impl StructTable for &ExtraSpecResponse {
     }
 
     fn data<O: StructTableOptions>(&self, _options: &O) -> Vec<Option<String>> {
-        Vec::from_iter(self.0.values().map(|v| Some(v.to_string())))
+        Vec::from_iter(self.0.values().map(|v| Some(v.clone())))
     }
 }
