@@ -122,7 +122,11 @@ impl RestEndpoint for Request<'_> {
 
     /// Returns minimum API version this variant requires
     fn min_version(&self) -> Option<ApiVersion> {
-        Some(ApiVersion::new(1, 9))
+        let mut version = ApiVersion::new(1, 9);
+        if self.consumer_type.is_some() {
+            version = version.max(ApiVersion::new(1, 38));
+        }
+        Some(version)
     }
 }
 

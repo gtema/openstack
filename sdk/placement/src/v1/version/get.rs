@@ -91,6 +91,11 @@ impl RestEndpoint for Request {
     fn request_headers(&self) -> Option<&HeaderMap> {
         self._headers.as_ref()
     }
+
+    /// Returns minimum API version this variant requires
+    fn min_version(&self) -> Option<ApiVersion> {
+        Some(ApiVersion::new(1, 0))
+    }
 }
 
 /// (min_version_inclusive, max_version_exclusive, json_pointer)

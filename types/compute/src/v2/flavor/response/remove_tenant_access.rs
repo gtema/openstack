@@ -22,14 +22,12 @@ use structable::{StructTable, StructTableOptions};
 /// Flavor response representation
 #[derive(Clone, Deserialize, Serialize, StructTable)]
 pub struct FlavorResponse {
-    /// A list of objects, each with the keys `flavor_id` and `tenant_id`.
-    #[structable(serialize)]
-    pub flavor_access: Vec<FlavorAccess>,
-}
-
-/// `FlavorAccess` type
-#[derive(Clone, Debug, Deserialize, Serialize)]
-pub struct FlavorAccess {
+    /// The ID of the flavor. While people often make this look like an int,
+    /// this is really a string.
+    #[structable()]
     pub flavor_id: String,
+
+    /// The UUID of the tenant in a multi-tenancy cloud.
+    #[structable()]
     pub tenant_id: String,
 }

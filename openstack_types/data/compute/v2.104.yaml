@@ -12287,9 +12287,7 @@ components:
       patternProperties:
         ^[a-zA-Z0-9-_:. ]{1,255}$:
           maxLength: 255
-          type:
-            - number
-            - string
+          type: string
       type: object
     FlavorsOs_Extra_SpecsCreate:
       additionalProperties: false
@@ -12322,9 +12320,7 @@ components:
           patternProperties:
             ^[a-zA-Z0-9-_:. ]{1,255}$:
               maxLength: 255
-              type:
-                - number
-                - string
+              type: string
           type: object
       required:
         - extra_specs

@@ -264,6 +264,24 @@ impl RestEndpoint for Request<'_> {
     fn request_headers(&self) -> Option<&HeaderMap> {
         self._headers.as_ref()
     }
+
+    /// Returns minimum API version this variant requires
+    fn min_version(&self) -> Option<ApiVersion> {
+        let mut version = ApiVersion::new(1, 0);
+        if self.in_tree.is_some() {
+            version = version.max(ApiVersion::new(1, 14));
+        }
+        if self.member_of.is_some() {
+            version = version.max(ApiVersion::new(1, 3));
+        }
+        if self.required.is_some() {
+            version = version.max(ApiVersion::new(1, 18));
+        }
+        if self.resources.is_some() {
+            version = version.max(ApiVersion::new(1, 4));
+        }
+        Some(version)
+    }
 }
 
 #[cfg(test)]

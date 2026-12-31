@@ -306,7 +306,29 @@ impl RestEndpoint for Request<'_> {
 
     /// Returns minimum API version this variant requires
     fn min_version(&self) -> Option<ApiVersion> {
-        Some(ApiVersion::new(1, 10))
+        let mut version = ApiVersion::new(1, 10);
+        if self.in_tree.is_some() {
+            version = version.max(ApiVersion::new(1, 31));
+        }
+        if self.member_of.is_some() {
+            version = version.max(ApiVersion::new(1, 21));
+        }
+        if self.required.is_some() {
+            version = version.max(ApiVersion::new(1, 17));
+        }
+        if self.group_policy.is_some() {
+            version = version.max(ApiVersion::new(1, 25));
+        }
+        if self.limit.is_some() {
+            version = version.max(ApiVersion::new(1, 16));
+        }
+        if self.root_required.is_some() {
+            version = version.max(ApiVersion::new(1, 35));
+        }
+        if self.same_subtree.is_some() {
+            version = version.max(ApiVersion::new(1, 36));
+        }
+        Some(version)
     }
 }
 
