@@ -14,6 +14,7 @@
 
 mod availability_zone_capability;
 mod flavor_capability;
+mod list;
 mod list_autogen;
 
 use assert_cmd::prelude::*;

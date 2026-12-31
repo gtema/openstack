@@ -128,7 +128,7 @@ pub struct Healthmonitor<'a> {
 
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(default, setter(into))]
-    pub(crate) http_version: Option<f32>,
+    pub(crate) http_version: Option<f64>,
 
     #[serde()]
     #[builder(setter(into))]

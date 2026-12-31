@@ -103,7 +103,7 @@ pub struct Healthmonitor<'a> {
     /// **New in version 2.10**
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(default, setter(into))]
-    pub(crate) http_version: Option<f32>,
+    pub(crate) http_version: Option<f64>,
 
     /// The number of successful checks before changing the `operating status`
     /// of the member to `ONLINE`. A valid value is from `1` to `10`.

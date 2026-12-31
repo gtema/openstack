@@ -127,18 +127,32 @@ jobs:
           enabled_services: swift,c-bak,q-trunk
           # `q-trunk` enables Neutron's trunk service plugin, needed by the
           # project-cleanup functional test (trunk + subports).
-          # Barbican (key-manager) and Designate (dns) are not part of
-          # devstack core and are installed as plugins. The plugins enable
-          # their own services.
+          # Barbican (key-manager), Designate (dns) and Octavia
+          # (load-balancer) are not part of devstack core and are installed
+          # as plugins. Barbican and Designate enable their own services.
+          # Octavia uses the noop drivers: the tests exercise the CLI
+          # against the API and need no amphora VMs. Its plugin requires
+          # the Neutron one.
           conf_overrides: |
             enable_plugin barbican https://opendev.org/openstack/barbican
             enable_plugin designate https://opendev.org/openstack/designate
+            enable_plugin neutron https://opendev.org/openstack/neutron
+            enable_plugin octavia https://opendev.org/openstack/octavia
+            enable_service octavia o-api o-cw o-hm o-hk o-da
+            DISABLE_AMP_IMAGE_BUILD=True
             # Designate advertises its loopback listener in the version
             # document by default, which the CLI cannot connect to.
             [[post-config|\$DESIGNATE_CONF]]
             [service:api]
             api_base_uri = http://\$SERVICE_HOST/dns
             enable_host_header = False
+            [[post-config|\$OCTAVIA_CONF]]
+            [controller_worker]
+            amphora_driver = amphora_noop_driver
+            compute_driver = compute_noop_driver
+            network_driver = network_noop_driver
+            image_driver = image_noop_driver
+            volume_driver = volume_noop_driver
           log_dir: /tmp/devstack-logs
 
       - name: Execute functional tests
@@ -146,7 +160,7 @@ jobs:
         env:
           OS_CLOUD: devstack
           # Fail instead of skipping the tests of a deployed service
-          OSC_TEST_REQUIRED_SERVICES: compute,block-storage,image,network,identity,placement,object-store,key-manager,dns
+          OSC_TEST_REQUIRED_SERVICES: compute,block-storage,image,network,identity,placement,object-store,key-manager,dns,load-balancer
         run: cargo nextest run --test functional
 
       - name: Dump service logs on failure
@@ -157,7 +171,8 @@ jobs:
                       n-api n-cond n-sch n-cpu \
                       barbican-svc barbican-retry \
                       designate-api designate-central designate-worker \
-                      designate-producer designate-mdns; do
+                      designate-producer designate-mdns \
+                      o-api o-cw o-hm o-hk o-da; do
             echo "::group::journalctl -u devstack@${unit}"
             journalctl -u "devstack@${unit}" --no-pager || true
             echo "::endgroup::"

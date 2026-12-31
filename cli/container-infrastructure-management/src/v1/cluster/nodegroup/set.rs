@@ -124,11 +124,7 @@ impl NodegroupCommand {
 
         let mut ep_builder = set::Request::builder();
 
-        let resource_id = find_data["id"]
-            .as_str()
-            .ok_or_else(|| eyre::eyre!("resource ID must be a string"))?
-            .to_string();
-        ep_builder.cluster_ident(resource_id.clone());
+        ep_builder.cluster_ident(&self.path.cluster_ident);
         let resource_id = find_data["id"]
             .as_str()
             .ok_or_else(|| eyre::eyre!("resource ID must be a string"))?
