@@ -126,8 +126,8 @@ impl NodegroupCommand {
 
         ep_builder.cluster_ident(&self.path.cluster_ident);
         let resource_id = find_data["id"]
-            .as_str()
-            .ok_or_else(|| eyre::eyre!("resource ID must be a string"))?
+            .as_i64()
+            .ok_or_else(|| eyre::eyre!("resource ID must be an integer"))?
             .to_string();
         ep_builder.id(resource_id.clone());
 
