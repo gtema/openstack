@@ -15,6 +15,27 @@
 mod admin {
     use crate::identity::v3::fixtures::{identity, json, ok, role};
     use crate::support::run_fail;
+    use serde_json::Value;
+
+    /// `role-inference list`. Keystone fails it with a 500 when a role of any
+    /// rule is deleted meanwhile, which the tests running in parallel do.
+    fn role_inferences() -> Value {
+        let args = ["role-inference", "list"];
+        for _ in 0..4 {
+            let output = identity(&args)
+                .args(["-o", "json"])
+                .output()
+                .expect("failed to execute osc");
+            if output.status.success() {
+                return serde_json::from_slice(&output.stdout).expect("invalid JSON");
+            }
+            let stderr = String::from_utf8_lossy(&output.stderr);
+            if !stderr.contains("500 Internal Server Error") {
+                break;
+            }
+        }
+        json(&args)
+    }
 
     #[test]
     fn crud() {
@@ -24,7 +45,7 @@ mod admin {
         ok(&["role", "imply", "show", &implied.id, &prior.id]);
         // The implication is not the other way around.
         run_fail(identity(&["role", "imply", "show", &prior.id, &implied.id]));
-        let inferences = json(&["role-inference", "list"]);
+        let inferences = role_inferences();
         let inference = inferences
             .as_array()
             .expect("list returns an array")
