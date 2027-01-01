@@ -14,6 +14,7 @@
 
 mod create_12_autogen;
 mod create_autogen;
+mod crud;
 mod delete_12_autogen;
 mod delete_autogen;
 mod list_12_autogen;

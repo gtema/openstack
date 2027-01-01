@@ -16,6 +16,7 @@ mod access_rule;
 mod application_credential;
 mod create_autogen;
 mod credential;
+mod crud;
 mod delete_autogen;
 mod group;
 mod list;

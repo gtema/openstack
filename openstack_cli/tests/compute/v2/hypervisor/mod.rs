@@ -12,6 +12,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+mod crud;
 mod list_21_autogen;
 mod list_autogen;
 mod search;
