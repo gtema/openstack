@@ -200,6 +200,76 @@ Required configuration:
 - `access_token` - Access token of the received from the remote identity
 provider.
 
+#### v3OidcDeviceAuthz
+
+OAuth2 Device Authorization Grant (RFC 8628) against an external identity
+provider, federated to Keystone (for example protected by `mod_auth_openidc`).
+The same method as `v3oidcdeviceauthz` of `keystoneauth`.
+
+Configuration:
+
+- `auth_type` = `v3oidcdeviceauthz`
+- `identity_provider`, `protocol` - Keystone federation identity provider and
+  protocol
+- `client_id` - OAuth2 client ID
+- `client_secret` - only for confidential clients
+- `discovery_endpoint` - OpenID Connect discovery document, or
+  `access_token_endpoint` and `device_authorization_endpoint`
+- `scope` (or `openid_scope`, as `keystoneauth` calls it) - default
+  `openid profile`. Many providers only issue a refresh token
+  with `offline_access`
+- `access_token_type` - `access_token` (default) or `id_token`
+- `code_challenge_method` - `S256` or `plain`, for providers requiring PKCE
+- project, domain or system scope as for any other method
+
+Without a refresh token `osc` warns at the login: a new login is needed when the
+access token expires. When a login is needed and there is no terminal, the
+command fails and names the `osc auth login` call to run.
+
+The token of the provider is exchanged for a Keystone token. Once that expires,
+the refresh token of the provider is used to get a new one without another
+browser login. `osc auth logout` revokes the refresh token when the discovery
+document announces a revocation endpoint. The TUI cannot perform the login.
+
+`osc auth login --renew` gets a new Keystone token, but reuses a still valid
+token of the provider. Run `osc auth logout` first to log in at the provider
+again, e.g. after changing `scope` or to use another account.
+
+#### v4OAuth2DeviceCode
+
+OAuth2 Device Authorization Grant (RFC 8628) against the Keystone OAuth2
+provider (keystone-ng). You are shown a URL and a code to approve the login in a
+browser, which can be on another device.
+
+Configuration:
+
+- `auth_type` = `v4oauth2devicecode` (or `oauth2devicecode`)
+- `oauth2_domain_id` - ID of the domain providing the authorization server
+  (`domain_id` still means the domain scope)
+- `client_id` - OAuth2 client ID. The client needs `openstack:api` in its
+  allowed scopes and the `refresh_token` grant type to stay logged in
+- `client_secret` - only for confidential clients
+- `scope` - default `openid openstack:api`. Add `profile` (the client must be
+  allowed to request it) to see the user name instead of only the ID
+- `project_id`, `domain_id` or `system_scope` - what the requests act on. Names
+  (`project_name`, `domain_name`) are not supported
+
+The access token is sent as bearer token and is renewed with the refresh token.
+A new login is only needed once the refresh token is expired or revoked.
+`osc auth logout` revokes it at the server.
+
+Limitations:
+
+- A changed `scope` only takes effect after `osc auth logout`: renewing with
+  the refresh token keeps the granted one.
+- With an opaque (not JWT) access token and no userinfo endpoint the user ID is
+  unknown. Pass it explicitly to commands defaulting to the current user.
+- Only the Identity API accepts these tokens, other services reject them.
+- A service catalog is only available with a project scope.
+- The token has no project and no roles. Commands defaulting to the current
+  project need it to be passed explicitly.
+- The TUI cannot perform the login. Log in with `osc auth login` first.
+- Clients requiring DPoP are not supported.
 
 ## Caching
 
@@ -212,6 +282,10 @@ files where file name is constructed as a hash of authentication information
 (discarding sensitive data). Content of the file is a serialized map of
 authorization data (scope) with the token information (catalog, expiration,
 etc).
+
+OAuth2 tokens, including the refresh token, are stored in a separate
+`<hash>.refresh` file readable only by the owner. Unlike the other cache files
+it is not removed after 7 days.
 
 Every time a new connection need to be established first a search in the cache
 is performed to find an exact match using supplied authentication and

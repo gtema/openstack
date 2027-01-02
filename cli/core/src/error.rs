@@ -47,6 +47,12 @@ pub enum OpenStackCliError {
         /// The source of the error.
         source: openstack_sdk_core::OpenStackError,
     },
+    /// An interactive login is needed and nobody can be asked.
+    #[error("login expired or missing. Run in a terminal: osc{selection} auth login")]
+    LoginRequired {
+        /// Options selecting the connection.
+        selection: String,
+    },
     /// Re-scope error.
     #[error("error changing scope to {:?}", scope)]
     ReScope {
@@ -246,6 +252,24 @@ impl OpenStackCliError {
         }
     }
 
+    /// Replace an error caused by a required login with the command to run.
+    /// `selection` are the options selecting the connection.
+    pub fn explain_login_required(self, selection: &str) -> Self {
+        let mut cause: Option<&(dyn std::error::Error + 'static)> = Some(&self);
+        while let Some(err) = cause {
+            if matches!(
+                err.downcast_ref::<openstack_sdk_auth_core::OAuth2Error>(),
+                Some(openstack_sdk_auth_core::OAuth2Error::LoginRequired)
+            ) {
+                return Self::LoginRequired {
+                    selection: selection.to_string(),
+                };
+            }
+            cause = err.source();
+        }
+        self
+    }
+
     /// A short, user-facing hint for errors coming from the SDK's
     /// `wait`/`wait_deleted`/`wait_for_status` combinators, distinguishing
     /// timeout, failure, and vanished-resource cases instead of leaving
@@ -288,5 +312,34 @@ impl From<openstack_sdk_core::config::selector::SelectionError> for OpenStackCli
             }
             err => Self::Other(eyre::eyre!("{err}")),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use openstack_sdk_auth_core::{AuthError, OAuth2Error};
+    use openstack_sdk_core::OpenStackError;
+
+    fn auth_error(cause: OAuth2Error) -> OpenStackCliError {
+        OpenStackCliError::Auth {
+            source: OpenStackError::from(AuthError::plugin(cause)),
+        }
+    }
+
+    #[test]
+    fn required_login_names_the_command_to_run() {
+        let err = auth_error(OAuth2Error::LoginRequired).explain_login_required(" --os-cloud kc");
+        assert_eq!(
+            err.to_string(),
+            "login expired or missing. Run in a terminal: osc --os-cloud kc auth login"
+        );
+        assert!(std::error::Error::source(&err).is_none());
+    }
+
+    #[test]
+    fn other_errors_are_not_replaced() {
+        let err = auth_error(OAuth2Error::AccessDenied).explain_login_required("");
+        assert!(matches!(err, OpenStackCliError::Auth { .. }));
     }
 }

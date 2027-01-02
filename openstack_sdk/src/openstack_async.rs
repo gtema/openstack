@@ -64,6 +64,8 @@ use openstack_sdk_core::session::AuthSnapshot;
 use openstack_sdk_core::types::{ApiVersion, BoxedAsyncRead, ServiceType};
 use openstack_sdk_core::utils::expand_tilde;
 
+mod oauth2;
+
 /// Asynchronous client for the OpenStack API for a single user
 ///
 /// Separate Identity (not the scope) should use separate instances of this.
@@ -174,15 +176,25 @@ impl api::RestClient for AsyncOpenStack {
 
     fn get_current_project(&self) -> Option<Project> {
         let session = self.session.read();
-        if let Auth::AuthToken(token) = &session.auth {
-            return token.auth_info.clone().and_then(|x| x.token.project);
+        match &session.auth {
+            Auth::AuthToken(token) => token.auth_info.clone().and_then(|x| x.token.project),
+            Auth::Bearer(bearer) => oauth2::target_project(bearer),
+            _ => None,
         }
-        None
     }
 
     fn microversion_strategy(&self) -> MicroVersionStrategy {
         self.microversion_strategy
     }
+}
+
+fn needs_login(err: &(dyn std::error::Error + 'static)) -> bool {
+    std::iter::successors(Some(err), |e| e.source()).any(|e| {
+        matches!(
+            e.downcast_ref::<openstack_sdk_auth_core::OAuth2Error>(),
+            Some(openstack_sdk_auth_core::OAuth2Error::LoginRequired)
+        )
+    })
 }
 
 #[async_trait]
@@ -215,7 +227,7 @@ impl api::AsyncClient for AsyncOpenStack {
                 Ok(rsp) => rsp.status() == http::StatusCode::UNAUTHORIZED,
                 Err(_) => false,
             };
-            if is_401 && retries < self.max_auth_retries {
+            if is_401 && retries < self.max_auth_retries && self.may_renew_oauth2(&orig_uri).await {
                 warn!(
                     "Received 401 Unauthorized, retry {} of {}",
                     retries + 1,
@@ -239,7 +251,13 @@ impl api::AsyncClient for AsyncOpenStack {
                     }
                     Err(e) => {
                         warn!("401 retry failed: {}", e);
-                        return result;
+                        // Tell the user how to get out of the 401.
+                        return match e {
+                            OpenStackError::AuthError { source } if needs_login(&source) => {
+                                Err(api::ApiError::client(RestError::AuthError { source }))
+                            }
+                            _ => result,
+                        };
                     }
                 }
             }
@@ -252,6 +270,7 @@ impl api::AsyncClient for AsyncOpenStack {
         request: http::request::Builder,
         body: BoxedAsyncRead,
     ) -> Result<HttpResponse<Bytes>, api::ApiError<<Self as api::RestClient>::Error>> {
+        self.renew_expiring_oauth2().await;
         let auth = self.auth_snapshot.load().auth.clone();
         self.rest_with_auth_read_body_async(request, body, &auth)
             .await
@@ -262,6 +281,7 @@ impl api::AsyncClient for AsyncOpenStack {
         request: http::request::Builder,
         body: Vec<u8>,
     ) -> Result<(HeaderMap, BoxedAsyncRead), api::ApiError<<Self as api::RestClient>::Error>> {
+        self.renew_expiring_oauth2().await;
         let auth = self.auth_snapshot.load().auth.clone();
         self.download_with_auth_async(request, body, &auth).await
     }
@@ -783,7 +803,9 @@ impl AsyncOpenStack {
                 None => inner.state.get_any_valid_auth(),
             }
         };
-        if let Some(auth) = cached {
+        if session.oauth2_plugin().is_some() {
+            session.load_oauth2_auth(requested_scope.as_ref())?;
+        } else if let Some(auth) = cached {
             session.set_auth(Auth::AuthToken(Box::new(auth)), true)?;
         }
 
@@ -871,6 +893,9 @@ impl AsyncOpenStack {
             return Ok(());
         }
 
+        if let Some(plugin) = self.oauth2_plugin() {
+            return self.renew_rejected_oauth2(plugin).await;
+        }
         let scope = AuthTokenScope::try_from(&self.config)?;
         // Re-authenticate with current config. First try to reauth with existing token,
         // fall back to full authentication if auth_helper is available.
@@ -879,6 +904,14 @@ impl AsyncOpenStack {
             {
                 let mut session = self.session_write("handle_401_retry: clear state");
                 session.state.clear_all_auth();
+            }
+            // A request must not wait for the user to log in at the provider.
+            #[cfg(feature = "identity")]
+            if self.federated_plugin().is_some() {
+                let helper = oauth2::NoLogin(auth_helper.clone_box());
+                return self
+                    .authorize_with_auth_helper(Some(scope), &helper, true)
+                    .await;
             }
             self.authorize_with_auth_helper(Some(scope), &auth_helper, true)
                 .await?;
@@ -939,8 +972,15 @@ impl AsyncOpenStack {
     pub async fn revoke_current_token(&self) -> Result<bool, OpenStackError> {
         use openstack_sdk_core::api::ApiError;
 
+        if let Some(plugin) = self.oauth2_plugin() {
+            return Ok(self.revoke_oauth2(plugin).await? == Some(true));
+        }
+
         let Some(token) = self.get_auth_token() else {
-            return Ok(false);
+            return match self.federated_plugin() {
+                Some(plugin) => Ok(self.revoke_oauth2(plugin).await? == Some(true)),
+                None => Ok(false),
+            };
         };
 
         let header_value = HeaderValue::from_str(token.expose_secret())
@@ -967,6 +1007,12 @@ impl AsyncOpenStack {
             Err(source) => Err(OpenStackError::from(source)),
         };
 
+        // A kept refresh token would log in again without asking.
+        let provider = match self.federated_plugin() {
+            Some(plugin) => self.revoke_oauth2(plugin).await,
+            None => Ok(None),
+        };
+
         // Always drop the local cache and the in-memory token, including on
         // the hard-error path: a token we just tried to kill must never be
         // reused, and a long-lived client should not keep reporting a dead
@@ -974,7 +1020,8 @@ impl AsyncOpenStack {
         self.clear_auth_cache();
         let _ = self.set_auth(Auth::None, true);
 
-        outcome
+        let revoked = outcome?;
+        Ok(revoked && provider? != Some(false))
     }
 
     /// Spawn a background task that proactively re-authenticates `margin`
@@ -1166,6 +1213,12 @@ impl AsyncOpenStack {
         let requested_scope =
             scope.map_or_else(|| AuthTokenScope::try_from(&self.config), |v| Ok(v.clone()))?;
 
+        if let Some(plugin) = self.oauth2_plugin() {
+            return self
+                .authorize_oauth2(plugin, &requested_scope, auth_helper, renew_auth)
+                .await;
+        }
+
         if let Some(auth) = self.cached_auth_for_scope(&requested_scope, renew_auth) {
             // Valid authorization is already available and no renewal is required
             trace!("Auth already available");
@@ -1173,7 +1226,8 @@ impl AsyncOpenStack {
         } else {
             // No valid authorization data is available in the state or
             // renewal is requested
-            self.login(&requested_scope, auth_helper).await?;
+            self.login(&requested_scope, auth_helper, renew_auth)
+                .await?;
         }
 
         self.finalize_scope(&requested_scope).await?;
@@ -1202,6 +1256,7 @@ impl AsyncOpenStack {
         &self,
         requested_scope: &AuthTokenScope,
         auth_helper: &A,
+        renew_auth: bool,
     ) -> Result<(), OpenStackError>
     where
         A: AuthHelper + Sync + Send + 'static,
@@ -1262,6 +1317,28 @@ impl AsyncOpenStack {
             })?;
             unreachable!()
         };
+
+        // OAuth2 renewal outlives the request: only compiled-in plugins have it.
+        if let Some(flow) = compiled_authenticator
+            .and_then(|a| a.oauth2())
+            .filter(|f| f.is_federated())
+        {
+            let values = self
+                .oauth2_values(&authenticator.requirements(None)?, auth_helper, renew_auth)
+                .await?;
+            let identity_url = self
+                .get_service_endpoint(
+                    &ServiceType::Identity,
+                    Some(&ApiVersion::from(authenticator.api_version())),
+                )
+                .await?
+                .url()
+                .clone();
+            let auth = self
+                .federated_auth(flow, &identity_url, &values, auth_helper)
+                .await?;
+            return self.set_auth(auth, false);
+        }
 
         // authenticate
         let auth_hints = self
@@ -1788,10 +1865,11 @@ impl AsyncOpenStack {
     /// Return current authentication information
     pub fn get_auth_info(&self) -> Option<AuthResponse> {
         let session = self.session.read();
-        if let Auth::AuthToken(token) = &session.auth {
-            return token.auth_info.clone();
+        match &session.auth {
+            Auth::AuthToken(token) => token.auth_info.clone(),
+            Auth::Bearer(bearer) => oauth2::bearer_info(bearer),
+            _ => None,
         }
-        None
     }
 
     /// Return current authentication status
@@ -1799,15 +1877,23 @@ impl AsyncOpenStack {
     /// Offset can be used to calculate imminent expiration.
     pub fn get_auth_state(&self, offset: Option<std::time::Duration>) -> Option<AuthState> {
         let session = self.session.read();
-        if let Auth::AuthToken(token) = &session.auth {
-            return Some(token.get_state(offset));
+        match &session.auth {
+            Auth::AuthToken(token) => Some(token.get_state(offset)),
+            Auth::Bearer(bearer) => Some(oauth2::bearer_state(bearer, offset)),
+            _ => None,
         }
-        None
     }
 
     /// Return the path to the on-disk auth cache file in use for the current
     /// connection, if the on-disk cache is enabled.
     pub fn get_auth_cache_file(&self) -> Option<std::path::PathBuf> {
+        if self.oauth2_plugin().is_some() {
+            let store = self
+                .session_write("get_auth_cache_file")
+                .state
+                .token_store();
+            return store.path().map(PathBuf::from);
+        }
         let session = self.session.read();
         session.state.cache_file_path()
     }
@@ -1852,10 +1938,11 @@ impl AsyncOpenStack {
     /// Return current authentication token
     pub fn get_auth_token(&self) -> Option<SecretString> {
         let session = self.session.read();
-        if let Auth::AuthToken(token) = &session.auth {
-            return Some(token.token.clone());
+        match &session.auth {
+            Auth::AuthToken(token) => Some(token.token.clone()),
+            Auth::Bearer(bearer) => Some(bearer.token.clone()),
+            _ => None,
         }
-        None
     }
 
     /// Perform token introspection call
@@ -2169,7 +2256,7 @@ mod tests {
         client.config.auth_type = Some("test-custom-auth".into());
 
         let err = client
-            .login(&AuthTokenScope::Unscoped, &Noop::default())
+            .login(&AuthTokenScope::Unscoped, &Noop::default(), false)
             .await
             .unwrap_err();
         assert!(
@@ -2190,7 +2277,7 @@ mod tests {
         client.config.auth_type = Some("no-such-auth".into());
 
         let err = client
-            .login(&AuthTokenScope::Unscoped, &Noop::default())
+            .login(&AuthTokenScope::Unscoped, &Noop::default(), false)
             .await
             .unwrap_err();
         assert!(

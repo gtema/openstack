@@ -248,6 +248,16 @@ pub struct Auth {
     /// OIDC/Discovery endpoint URL.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub access_token_endpoint: Option<String>,
+    /// OAuth2 device authorization endpoint URL.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub device_authorization_endpoint: Option<String>,
+    /// PKCE challenge method (`S256` or `plain`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub code_challenge_method: Option<String>,
+    /// ID of the domain providing the Keystone OAuth2 authorization server.
+    /// (`domain_id` is the domain scope).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub oauth2_domain_id: Option<String>,
     /// OIDC client ID.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub client_id: Option<String>,
@@ -262,6 +272,9 @@ pub struct Auth {
     /// OIDC scope.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub scope: Option<String>,
+    /// OIDC scope under its `keystoneauth` name, `scope` wins.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub openid_scope: Option<String>,
     /// JWT token.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(serialize_with = "serialize_secret_string")]
@@ -316,11 +329,18 @@ impl fmt::Debug for Auth {
             .field("identity_provider", &self.identity_provider)
             .field("mapping_name", &self.attribute_mapping_name)
             .field("access_token_type", &self.access_token_type)
+            .field("oauth2_domain_id", &self.oauth2_domain_id)
             .field("client_id", &self.client_id)
             .field("client_secret", &"<secret>")
             .field("access_token_endpoint", &self.access_token_endpoint)
+            .field(
+                "device_authorization_endpoint",
+                &self.device_authorization_endpoint,
+            )
+            .field("code_challenge_method", &self.code_challenge_method)
             .field("discovery_endpoint", &self.discovery_endpoint)
             .field("scope", &self.scope)
+            .field("openid_scope", &self.openid_scope)
             .field("application_credential_id", &self.application_credential_id)
             .field(
                 "application_credential_name",
@@ -519,6 +539,50 @@ pub fn get_config_identity_hash(config: &CloudConfig) -> String {
         );
         push_field(&mut canonical, "system_scope", auth.system_scope.as_deref());
     }
+    // Only for OAuth2, to keep the cache keys of other methods unchanged. As for
+    // the login itself, cloud level options count too.
+    let oauth2 = |key: &str, value: Option<&String>| {
+        value.cloned().or_else(|| {
+            config
+                .options
+                .get(key)
+                .and_then(|v| v.clone().into_string().ok())
+        })
+    };
+    let auth = config.auth.as_ref();
+    if let Some(domain_id) = oauth2(
+        "oauth2_domain_id",
+        auth.and_then(|a| a.oauth2_domain_id.as_ref()),
+    ) {
+        push_field(&mut canonical, "oauth2_domain_id", Some(&domain_id));
+        let client_id = oauth2("client_id", auth.and_then(|a| a.client_id.as_ref()));
+        push_field(&mut canonical, "client_id", client_id.as_deref());
+        let discovery = oauth2(
+            "discovery_endpoint",
+            auth.and_then(|a| a.discovery_endpoint.as_ref()),
+        );
+        push_field(&mut canonical, "discovery_endpoint", discovery.as_deref());
+    }
+    if config.auth_type.as_deref() == Some("v3oidcdeviceauthz") {
+        for (key, value) in [
+            (
+                "identity_provider",
+                auth.and_then(|a| a.identity_provider.as_ref()),
+            ),
+            ("protocol", auth.and_then(|a| a.protocol.as_ref())),
+            ("client_id", auth.and_then(|a| a.client_id.as_ref())),
+            (
+                "discovery_endpoint",
+                auth.and_then(|a| a.discovery_endpoint.as_ref()),
+            ),
+            (
+                "access_token_endpoint",
+                auth.and_then(|a| a.access_token_endpoint.as_ref()),
+            ),
+        ] {
+            push_field(&mut canonical, key, oauth2(key, value).as_deref());
+        }
+    }
     push_field(&mut canonical, "profile", config.profile.as_deref());
 
     let mut hasher = Sha256::new();
@@ -654,6 +718,40 @@ impl CloudConfig {
             {
                 auth.application_credential_secret
                     .clone_from(&update_auth.application_credential_secret);
+            }
+            if auth.access_token_endpoint.is_none() && update_auth.access_token_endpoint.is_some() {
+                auth.access_token_endpoint
+                    .clone_from(&update_auth.access_token_endpoint);
+            }
+            if auth.device_authorization_endpoint.is_none()
+                && update_auth.device_authorization_endpoint.is_some()
+            {
+                auth.device_authorization_endpoint
+                    .clone_from(&update_auth.device_authorization_endpoint);
+            }
+            if auth.code_challenge_method.is_none() && update_auth.code_challenge_method.is_some() {
+                auth.code_challenge_method
+                    .clone_from(&update_auth.code_challenge_method);
+            }
+            if auth.oauth2_domain_id.is_none() && update_auth.oauth2_domain_id.is_some() {
+                auth.oauth2_domain_id
+                    .clone_from(&update_auth.oauth2_domain_id);
+            }
+            if auth.client_id.is_none() && update_auth.client_id.is_some() {
+                auth.client_id.clone_from(&update_auth.client_id);
+            }
+            if auth.client_secret.is_none() && update_auth.client_secret.is_some() {
+                auth.client_secret.clone_from(&update_auth.client_secret);
+            }
+            if auth.discovery_endpoint.is_none() && update_auth.discovery_endpoint.is_some() {
+                auth.discovery_endpoint
+                    .clone_from(&update_auth.discovery_endpoint);
+            }
+            if auth.scope.is_none() && update_auth.scope.is_some() {
+                auth.scope.clone_from(&update_auth.scope);
+            }
+            if auth.openid_scope.is_none() && update_auth.openid_scope.is_some() {
+                auth.openid_scope.clone_from(&update_auth.openid_scope);
             }
             if auth.system_scope.is_none() && update_auth.system_scope.is_some() {
                 auth.system_scope.clone_from(&update_auth.system_scope);
@@ -933,6 +1031,32 @@ mod tests {
         assert_eq!("region_name", cc.region_name.unwrap());
     }
 
+    #[test]
+    fn federated_cache_key_counts_cloud_level_options() {
+        let hash = |key: &str, value: &str| {
+            get_config_identity_hash(&CloudConfig {
+                auth: Some(Auth {
+                    auth_url: Some("http://ks/v3".into()),
+                    ..Default::default()
+                }),
+                auth_type: Some("v3oidcdeviceauthz".into()),
+                options: [(key.to_string(), config::Value::from(value))]
+                    .into_iter()
+                    .collect(),
+                ..Default::default()
+            })
+        };
+        for key in [
+            "client_id",
+            "discovery_endpoint",
+            "access_token_endpoint",
+            "identity_provider",
+            "protocol",
+        ] {
+            assert_ne!(hash(key, "a"), hash(key, "b"), "{key}");
+        }
+    }
+
     /// Fails to compile when a field is added to the [`Auth`]: decide whether the new field is
     /// sensitive/ephemeral and update `PERSISTED_SECRET_AUTH_FIELDS`, `EPHEMERAL_AUTH_FIELDS` and
     /// [`CloudConfig::get_sensitive_values`] accordingly.
@@ -960,10 +1084,14 @@ mod tests {
             access_token: _,
             access_token_type: _,
             access_token_endpoint: _,
+            device_authorization_endpoint: _,
+            code_challenge_method: _,
+            oauth2_domain_id: _,
             client_id: _,
             client_secret: _,
             discovery_endpoint: _,
             scope: _,
+            openid_scope: _,
             jwt: _,
             application_credential_id: _,
             application_credential_name: _,
@@ -1256,5 +1384,89 @@ mod tests {
             loaded.options["custom_port"].clone().into_int().unwrap(),
             8080
         );
+    }
+
+    #[test]
+    fn identity_hash_separates_oauth2_clients() {
+        let config = |domain: &str, client: &str| CloudConfig {
+            auth: Some(Auth {
+                oauth2_domain_id: Some(domain.into()),
+                client_id: Some(client.into()),
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
+        let hash = get_config_identity_hash(&config("d", "c"));
+        assert_ne!(hash, get_config_identity_hash(&config("d2", "c")));
+        assert_ne!(hash, get_config_identity_hash(&config("d", "c2")));
+        let mut other = config("d", "c");
+        if let Some(auth) = &mut other.auth {
+            auth.discovery_endpoint = Some("http://other".into());
+        }
+        assert_ne!(hash, get_config_identity_hash(&other));
+    }
+
+    #[test]
+    fn identity_hash_sees_oauth2_cloud_options() {
+        let config = |client: &str| CloudConfig {
+            auth_type: Some("v4oauth2devicecode".into()),
+            options: HashMap::from([
+                ("oauth2_domain_id".to_string(), "d".into()),
+                ("client_id".to_string(), client.into()),
+            ]),
+            ..Default::default()
+        };
+        assert_ne!(
+            get_config_identity_hash(&config("c")),
+            get_config_identity_hash(&config("c2"))
+        );
+    }
+
+    #[test]
+    fn update_takes_oauth2_settings_from_the_profile() {
+        let s = |v: &str| Some(v.to_string());
+        let profile = CloudConfig {
+            auth: Some(Auth {
+                client_id: s("c"),
+                client_secret: secret("cs"),
+                discovery_endpoint: s("de"),
+                access_token_endpoint: s("ate"),
+                device_authorization_endpoint: s("dae"),
+                code_challenge_method: s("S256"),
+                oauth2_domain_id: s("d"),
+                scope: s("openid"),
+                openid_scope: s("openid profile"),
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
+        let mut config = CloudConfig::default();
+        config.update(&profile);
+        let auth = config.auth.unwrap();
+        assert_eq!(auth.client_id, s("c"));
+        assert!(auth.client_secret.is_some());
+        assert_eq!(auth.discovery_endpoint, s("de"));
+        assert_eq!(auth.access_token_endpoint, s("ate"));
+        assert_eq!(auth.device_authorization_endpoint, s("dae"));
+        assert_eq!(auth.code_challenge_method, s("S256"));
+        assert_eq!(auth.oauth2_domain_id, s("d"));
+        assert_eq!(auth.scope, s("openid"));
+        assert_eq!(auth.openid_scope, s("openid profile"));
+    }
+
+    #[test]
+    fn identity_hash_separates_federated_device_clients() {
+        let config = |client: &str, discovery: &str| CloudConfig {
+            auth_type: Some("v3oidcdeviceauthz".into()),
+            auth: Some(Auth {
+                client_id: Some(client.into()),
+                discovery_endpoint: Some(discovery.into()),
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
+        let hash = get_config_identity_hash(&config("c", "d"));
+        assert_ne!(hash, get_config_identity_hash(&config("c2", "d")));
+        assert_ne!(hash, get_config_identity_hash(&config("c", "d2")));
     }
 }

@@ -134,15 +134,7 @@ impl Cloud {
                 .get_cloud_config(cloud.clone())?
                 .ok_or_else(|| eyre!("Cloud `{}` is not present in configuration files", cloud))?
         };
-        // Secrets are taken from the helper of the context, what it cannot provide (i.e. MFA
-        // passcode) is asked in the TUI.
-        let auth_helper: Box<dyn AuthHelper> = match &self.context_auth_helper {
-            Some(helper) => Box::new(Fallback::new(
-                ExternalCmd::strict(helper.clone()),
-                self.auth_helper.clone(),
-            )),
-            None => Box::new(self.auth_helper.clone()),
-        };
+        let auth_helper = self.session_auth_helper();
         let session = AsyncOpenStack::builder(&profile)
             .auth_helper(auth_helper)
             .renew_auth(false)
@@ -181,6 +173,18 @@ impl Cloud {
             }
         }))
         .await;
+    }
+
+    /// Secrets are taken from the helper of the context, what it cannot provide
+    /// (i.e. MFA passcode) is asked in the TUI. Neither can do an OAuth2 login.
+    fn session_auth_helper(&self) -> Box<dyn AuthHelper> {
+        match &self.context_auth_helper {
+            Some(helper) => Box::new(Fallback::new(
+                ExternalCmd::strict(helper.clone()),
+                self.auth_helper.clone(),
+            )),
+            None => Box::new(self.auth_helper.clone()),
+        }
     }
 
     /// Re-authorise and rediscovers service endpoints for the given session,
@@ -222,6 +226,7 @@ impl Cloud {
         // via the same session `Arc`) on each wakeup and is guarded by
         // `auth_generation`, so it naturally observes the new scope
         // without needing to be respawned.
+        let auth_helper = self.session_auth_helper();
         match self.cloud {
             Some(ref mut session) => {
                 debug!("Switching connection scope to {:?}", scope);
@@ -234,7 +239,10 @@ impl Cloud {
                     });
                     return false;
                 }
-                if let Err(err) = session.authorize(Some(scope.clone()), true, false).await {
+                if let Err(err) = session
+                    .authorize_with_auth_helper(Some(scope.clone()), &auth_helper, false)
+                    .await
+                {
                     let _ = app_tx.send(Action::Error {
                         msg: format!("Cannot switch session scope: {err:?}"),
                         action: Some(Box::new(action.clone())),
@@ -464,6 +472,12 @@ impl TuiAuthHelper {
 impl AuthHelper for TuiAuthHelper {
     fn clone_box(&self) -> Box<dyn AuthHelper> {
         Box::new(self.clone())
+    }
+
+    // The UI cannot show a login URL yet. OAuth2 logins are done with
+    // `osc auth login`, the TUI then uses and refreshes those tokens.
+    fn is_interactive(&self) -> bool {
+        false
     }
 
     #[instrument(skip(self))]

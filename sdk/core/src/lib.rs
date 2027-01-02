@@ -95,6 +95,7 @@ pub mod auth;
 pub mod catalog;
 pub mod config;
 pub mod error;
+pub mod oauth2;
 pub mod session;
 pub mod state;
 pub mod types;

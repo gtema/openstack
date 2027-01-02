@@ -40,7 +40,7 @@ use openstack_cli_core::{
 use openstack_sdk::config::selector::SelectionError;
 use openstack_sdk::{
     AsyncOpenStack, MicroVersionStrategy,
-    auth::auth_helper::{Dialoguer, ExternalCmd, Fallback, Noop},
+    auth::auth_helper::{AuthHelper, Dialoguer, ExternalCmd, Fallback, Noop, WithUser},
     auth::authtoken::AuthTokenScope,
     types::identity::v3::Project,
 };
@@ -187,6 +187,15 @@ pub async fn entry_point() -> Result<(), OpenStackCliError> {
     };
     print_warnings(&resolved.warnings);
     let context_auth_helper = resolved.auth_helper();
+    let selection = if let Some(context) = &selector.context {
+        format!(" --os-context {context}")
+    } else if let Some(cloud) = &selector.cloud {
+        format!(" --os-cloud {cloud}")
+    } else if selector.from_env {
+        " --cloud-config-from-env".to_string()
+    } else {
+        String::new()
+    };
     let cloud_config = resolved.cloud;
 
     // Certain commands (e.g. `auth login --renew`, `auth status`) need different
@@ -208,7 +217,10 @@ pub async fn entry_point() -> Result<(), OpenStackCliError> {
     } else {
         if let Some(external_auth_helper) = &cli.global_opts.connection.auth_helper_cmd {
             AsyncOpenStack::builder(&cloud_config)
-                .auth_helper(ExternalCmd::new(external_auth_helper.clone()))
+                .auth_helper(command_auth_helper(
+                    external_auth_helper.clone(),
+                    std::io::stdin().is_terminal(),
+                ))
                 .renew_auth(renew_auth)
                 .microversion_strategy(microversion_strategy)
                 .connect()
@@ -245,7 +257,7 @@ pub async fn entry_point() -> Result<(), OpenStackCliError> {
                 .connect()
                 .await
         }
-        .map_err(|err| OpenStackCliError::Auth { source: err })?
+        .map_err(|err| OpenStackCliError::Auth { source: err }.explain_login_required(&selection))?
     };
 
     // Does the user want to connect to different project?
@@ -277,11 +289,16 @@ pub async fn entry_point() -> Result<(), OpenStackCliError> {
                 renew_auth,
             )
             .await
-            .map_err(|err| OpenStackCliError::ReScope { scope, source: err })?;
+            .map_err(|err| {
+                OpenStackCliError::ReScope { scope, source: err }.explain_login_required(&selection)
+            })?;
     }
 
     // Invoke the command
-    let res = cli.take_action(&mut session).await;
+    let res = cli
+        .take_action(&mut session)
+        .await
+        .map_err(|err| err.explain_login_required(&selection));
 
     // If HTTP timing was requested dump stats into STDERR
     if cli.global_opts.output.timing
@@ -315,6 +332,17 @@ fn infer_project_override_domain(
         (None, Some(domain)) => Some(domain),
         // There was no scope thus using user domain
         _ => user_domain,
+    }
+}
+
+/// Helper for `--auth-helper-cmd`. Approving a login needs a user, which the
+/// command is not.
+fn command_auth_helper(command: String, terminal: bool) -> Box<dyn AuthHelper> {
+    let helper = ExternalCmd::new(command);
+    if terminal {
+        Box::new(WithUser(helper))
+    } else {
+        Box::new(helper)
     }
 }
 
@@ -352,5 +380,18 @@ mod tests {
     fn test_infer_domain_falls_back_to_user_domain() {
         let result = infer_project_override_domain(None, None, Some(domain("user-domain")));
         assert_eq!(result.unwrap().id.as_deref(), Some("user-domain"));
+    }
+
+    #[tokio::test]
+    async fn command_helper_does_not_ask_for_values_at_a_terminal() {
+        let helper = command_auth_helper("/nonexistent/helper".into(), true);
+        let err = helper.get("username".into(), None).await.unwrap_err();
+        assert!(err.to_string().contains("/nonexistent/helper"), "{err}");
+    }
+
+    #[test]
+    fn command_helper_can_log_in_only_at_a_terminal() {
+        assert!(command_auth_helper("true".into(), true).is_interactive());
+        assert!(!command_auth_helper("true".into(), false).is_interactive());
     }
 }

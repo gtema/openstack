@@ -117,6 +117,7 @@ fn initialize_panic_handler() -> Result<()> {
                     | Some(OpenStackCliError::CloudConfig { .. })
                     | Some(OpenStackCliError::ConnectionNotFound { .. })
                     | Some(OpenStackCliError::OpenStackApi { .. })
+                    | Some(OpenStackCliError::LoginRequired { .. })
                     | Some(OpenStackCliError::ReScope { .. })
                     | Some(OpenStackCliError::InputParameters { .. })
             ),

@@ -421,10 +421,12 @@ use tracing::{Level, event, instrument};
 pub mod auth_helper;
 pub mod authtoken;
 pub mod authtoken_scope;
+pub mod oauth2;
 pub mod types;
 
 pub use authtoken::{AuthToken, AuthTokenError};
 pub use authtoken_scope::AuthTokenScope;
+pub use oauth2::*;
 pub use types::*;
 
 /// Authentication error.
@@ -545,6 +547,12 @@ pub trait OpenStackAuthType: Send + Sync {
         scope: Option<&AuthTokenScope>,
         hints: Option<&serde_json::Value>,
     ) -> Result<Auth, AuthError>;
+
+    /// OAuth2 plugins return their protocol implementation, so the SDK can
+    /// store and refresh their tokens.
+    fn oauth2(&self) -> Option<&dyn OpenStackOAuth2Flow> {
+        None
+    }
 }
 
 /// Registry entry for authentication plugins.
@@ -649,17 +657,23 @@ pub fn anchor_plugins() {
 pub enum Auth {
     /// An X-Auth-Token
     AuthToken(Box<AuthToken>),
+    /// An OAuth2 `Authorization: Bearer` token
+    Bearer(Box<BearerAuth>),
     /// Unauthenticated access
     None,
 }
 
 impl Auth {
-    /// Adds X-Auth-Token header to a request headers.
+    /// Adds X-Auth-Token (or Authorization) header to a request headers.
     ///
     /// Returns an error if the token string cannot be parsed as a header value.
     pub fn set_header(&self, headers: &mut HeaderMap<HeaderValue>) -> Result<(), AuthError> {
-        if let Auth::AuthToken(token) = self {
-            token.set_header(headers)?;
+        match self {
+            Auth::AuthToken(token) => {
+                token.set_header(headers)?;
+            }
+            Auth::Bearer(bearer) => bearer.set_header(headers)?,
+            Auth::None => {}
         }
 
         Ok(())
@@ -673,6 +687,7 @@ impl fmt::Debug for Auth {
             "Auth {}",
             match self {
                 Auth::AuthToken(_) => "Token",
+                Auth::Bearer(_) => "Bearer",
                 Auth::None => "unauthed",
             }
         )

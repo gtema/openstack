@@ -37,6 +37,7 @@
 //! Lock acquisition failures are tolerated (logged as warnings) — the cache has
 //! best-effort semantics, and a failed lock does not prevent a process from operating.
 
+use crate::oauth2::TokenStore;
 use std::collections::HashMap;
 use std::fs::{DirBuilder, File, OpenOptions};
 use std::io::prelude::*;
@@ -113,6 +114,16 @@ fn discovery_cache_key(
     )
 }
 
+/// Whether the cleanup may delete the file. OAuth2 token files outlive the
+/// Keystone tokens: the refresh token lifetime is decided by the server.
+fn is_stale_cache_file(path: &Path, age: std::time::Duration) -> bool {
+    let is_refresh = path
+        .file_name()
+        .and_then(|name| name.to_str())
+        .is_some_and(|name| name.ends_with(".refresh") || name.ends_with(".refresh.lock"));
+    !is_refresh && age > MAX_CACHE_FILE_AGE
+}
+
 /// Relative priority of a scope when several cached tokens could serve as a
 /// generic "any valid auth" seed for re-scoping. Lower is preferred.
 fn scope_priority(scope: &AuthTokenScope) -> u8 {
@@ -162,6 +173,9 @@ pub struct State {
     base_dir: PathBuf,
     auth_hash: String,
     auth_cache_enabled: bool,
+    /// OAuth2 tokens, created on first use.
+    #[serde(skip)]
+    token_store: Option<std::sync::Arc<TokenStore>>,
 }
 
 impl State {
@@ -178,6 +192,7 @@ impl State {
             auth_hash: String::new(),
             auth_state: Default::default(),
             auth_cache_enabled: false,
+            token_store: None,
             base_dir: Self::default_base_dir(),
         };
         DirBuilder::new()
@@ -227,7 +242,7 @@ impl State {
                 .modified()
                 .ok()
                 .and_then(|m| m.elapsed().ok())
-                .is_some_and(|age| age > MAX_CACHE_FILE_AGE);
+                .is_some_and(|age| is_stale_cache_file(&path, age));
             if is_stale {
                 let _ = std::fs::remove_file(&path);
             }
@@ -236,13 +251,37 @@ impl State {
     /// Set the unique authentication hash key
     pub fn set_auth_hash_key(&mut self, auth_hash: impl Into<String>) -> &mut Self {
         self.auth_hash = auth_hash.into();
+        self.token_store = None;
         self
+    }
+
+    /// Store of the OAuth2 tokens of the current connection.
+    pub fn token_store(&mut self) -> std::sync::Arc<TokenStore> {
+        let base_dir = self.auth_cache_enabled.then(|| self.base_dir.clone());
+        let auth_hash = &self.auth_hash;
+        self.token_store
+            .get_or_insert_with(|| std::sync::Arc::new(TokenStore::new(base_dir, auth_hash)))
+            .clone()
     }
 
     /// Enable/Disable authorization caching
     pub fn enable_auth_cache(&mut self, val: bool) -> &mut Self {
+        if !val {
+            self.keep_tokens_in_memory();
+        } else if !self.auth_cache_enabled {
+            self.token_store = None;
+        }
         self.auth_cache_enabled = val;
         self
+    }
+
+    /// OAuth2 tokens stay usable without their file.
+    fn keep_tokens_in_memory(&mut self) {
+        if let Some(store) = &self.token_store
+            && store.path().is_some()
+        {
+            self.token_store = Some(std::sync::Arc::new(store.without_file()));
+        }
     }
 
     /// Disable all authorization caching (in-memory and on-disk).
@@ -251,6 +290,7 @@ impl State {
     /// always return `None`, and `set_scope_auth()` will skip both the
     /// in-memory store and file persistence.
     pub fn disable_auth_cache(&mut self) -> &mut Self {
+        self.keep_tokens_in_memory();
         self.auth_cache_enabled = false;
         self.auth_state.0.clear();
         self
@@ -352,8 +392,18 @@ impl State {
             if std::fs::remove_file(&discovery_lock_fname).is_ok() {
                 removed.push(discovery_lock_fname);
             }
+            let refresh_fname = self.base_dir.join(format!("{}.refresh", self.auth_hash));
+            if std::fs::remove_file(&refresh_fname).is_ok() {
+                removed.push(refresh_fname);
+            }
+        }
+        if let Some(path) = self.token_store.as_ref().and_then(|s| s.detached_path())
+            && std::fs::remove_file(path).is_ok()
+        {
+            removed.push(path.to_path_buf());
         }
         self.auth_state.0.clear();
+        self.token_store = None;
         removed
     }
 
@@ -924,6 +974,7 @@ mod tests {
             auth_hash: hash.to_string(),
             auth_state: Default::default(),
             auth_cache_enabled: true,
+            token_store: None,
             base_dir: tmp.to_path_buf(),
         }
     }
@@ -1505,8 +1556,88 @@ mod tests {
     }
 
     #[test]
+    fn test_gc_keeps_refresh_token_files() {
+        let old = MAX_CACHE_FILE_AGE + std::time::Duration::from_secs(1);
+        assert!(is_stale_cache_file(Path::new("/x/123"), old));
+        assert!(!is_stale_cache_file(Path::new("/x/123.refresh"), old));
+        assert!(!is_stale_cache_file(Path::new("/x/123.refresh.lock"), old));
+    }
+
+    #[test]
+    fn test_only_user_cache_clear_removes_refresh_token() {
+        let dir = make_state_dir();
+        let mut state = new_state_in(&dir, 77);
+        let path = state.base_dir.join(format!("{}.refresh", state.auth_hash));
+        std::fs::create_dir_all(&state.base_dir).unwrap();
+        std::fs::write(&path, b"{}").unwrap();
+
+        state.clear_all_auth();
+        assert!(path.exists(), "a 401 retry must keep the refresh token");
+
+        assert!(state.clear_cache_files().contains(&path));
+        assert!(!path.exists());
+    }
+
+    #[test]
     fn test_default_base_dir_ends_with_osc() {
         let base = State::default_base_dir();
         assert_eq!(base.file_name().unwrap(), ".osc");
+    }
+
+    #[test]
+    fn disabling_the_cache_keeps_oauth2_tokens_in_memory() {
+        let dir = make_state_dir();
+        let mut state = State::new();
+        state.base_dir = dir.clone();
+        state.set_auth_hash_key("h");
+        state.enable_auth_cache(true);
+        std::fs::write(
+            dir.join("h.refresh"),
+            serde_json::json!({
+                "credential_id": "c", "access_token": "at",
+                "expires_at": 4_000_000_000_i64, "refresh_token": "rt",
+                "token_endpoint": "http://as/token", "revocation_endpoint": null,
+            })
+            .to_string(),
+        )
+        .unwrap();
+        let _ = state.token_store();
+
+        state.disable_auth_cache();
+
+        let store = state.token_store();
+        assert!(store.path().is_none());
+        assert_eq!(
+            store.tokens().map(|t| t.credential_id).as_deref(),
+            Some("c")
+        );
+    }
+
+    #[test]
+    fn clearing_a_detached_cache_removes_the_refresh_file() {
+        let dir = make_state_dir();
+        let mut state = State::new();
+        state.base_dir = dir.clone();
+        state.set_auth_hash_key("h");
+        state.enable_auth_cache(true);
+        std::fs::write(
+            dir.join("h.refresh"),
+            serde_json::json!({
+                "credential_id": "c", "access_token": "at",
+                "expires_at": 4_000_000_000_i64, "refresh_token": "rt",
+                "token_endpoint": "http://as/token", "revocation_endpoint": null,
+            })
+            .to_string(),
+        )
+        .unwrap();
+        let _ = state.token_store();
+
+        let file = state.token_store().path().unwrap().to_path_buf();
+        std::fs::write(&file, "{}").unwrap();
+        state.disable_auth_cache();
+
+        state.clear_cache_files();
+
+        assert!(!file.exists());
     }
 }

@@ -60,6 +60,18 @@ pub trait AuthHelper: Send + Sync {
     /// Clone this helper into a boxed trait object.
     fn clone_box(&self) -> Box<dyn AuthHelper>;
 
+    /// Whether a user is present to complete an interactive login.
+    fn is_interactive(&self) -> bool {
+        true
+    }
+
+    /// Show the user something they have to act on, e.g. a login URL.
+    // Printed on stderr to keep the command output clean.
+    #[allow(clippy::print_stderr)]
+    fn show_message(&self, message: &str) {
+        eprintln!("{message}");
+    }
+
     /// Interactive query to get the regular not sensitive authentication data (i.e. username,
     /// project name, ...)
     async fn get(
@@ -128,6 +140,10 @@ pub struct Noop {}
 impl AuthHelper for Noop {
     fn clone_box(&self) -> Box<dyn AuthHelper> {
         Box::new(self.clone())
+    }
+
+    fn is_interactive(&self) -> bool {
+        false
     }
 
     async fn get(
@@ -228,6 +244,11 @@ impl AuthHelper for ExternalCmd {
         Box::new(self.clone())
     }
 
+    /// A command provides values, it cannot approve a login.
+    fn is_interactive(&self) -> bool {
+        false
+    }
+
     async fn get(
         &self,
         key: String,
@@ -273,6 +294,18 @@ impl AuthHelper for Fallback {
         })
     }
 
+    fn is_interactive(&self) -> bool {
+        self.primary.is_interactive() || self.secondary.is_interactive()
+    }
+
+    fn show_message(&self, message: &str) {
+        if self.secondary.is_interactive() {
+            self.secondary.show_message(message);
+        } else {
+            self.primary.show_message(message);
+        }
+    }
+
     async fn get(
         &self,
         key: String,
@@ -306,6 +339,33 @@ impl AuthHelper for Fallback {
     }
 }
 
+/// A helper which provides values while a user is present to approve an
+/// interactive login. Unlike [`Fallback`] the user is never asked for a value.
+pub struct WithUser<H>(pub H);
+
+#[async_trait]
+impl<H: AuthHelper + Send + Sync + 'static> AuthHelper for WithUser<H> {
+    fn clone_box(&self) -> Box<dyn AuthHelper> {
+        Box::new(WithUser(self.0.clone_box()))
+    }
+
+    async fn get(
+        &self,
+        key: String,
+        connection_name: Option<String>,
+    ) -> Result<String, AuthHelperError> {
+        self.0.get(key, connection_name).await
+    }
+
+    async fn get_secret(
+        &self,
+        key: String,
+        connection_name: Option<String>,
+    ) -> Result<SecretString, AuthHelperError> {
+        self.0.get_secret(key, connection_name).await
+    }
+}
+
 /// Forward the blanket impl to the wrapped trait object.
 ///
 /// The calls must explicitly deref through the smart pointer (`&**self`): a bare
@@ -316,6 +376,14 @@ impl AuthHelper for Fallback {
 impl AuthHelper for Box<dyn AuthHelper + 'static> {
     fn clone_box(&self) -> Box<dyn AuthHelper> {
         (**self).clone_box()
+    }
+
+    fn is_interactive(&self) -> bool {
+        (**self).is_interactive()
+    }
+
+    fn show_message(&self, message: &str) {
+        (**self).show_message(message)
     }
 
     async fn get(
@@ -339,6 +407,14 @@ impl AuthHelper for Box<dyn AuthHelper + 'static> {
 impl AuthHelper for Arc<dyn AuthHelper + 'static> {
     fn clone_box(&self) -> Box<dyn AuthHelper> {
         (**self).clone_box()
+    }
+
+    fn is_interactive(&self) -> bool {
+        (**self).is_interactive()
+    }
+
+    fn show_message(&self, message: &str) {
+        (**self).show_message(message)
     }
 
     async fn get(
@@ -485,5 +561,29 @@ mod tests {
             Fixed("manual".into()),
         );
         assert_eq!(helper.clone_box().get("k".into(), None).await.unwrap(), "k");
+    }
+}
+
+#[cfg(test)]
+mod interactivity_tests {
+    use super::*;
+
+    fn cmd() -> ExternalCmd {
+        ExternalCmd {
+            command: "true".into(),
+            strict: false,
+        }
+    }
+
+    #[test]
+    fn nobody_can_approve_a_login_through_an_external_command() {
+        assert!(!cmd().is_interactive());
+        assert!(!Fallback::new(cmd(), Noop::default()).is_interactive());
+    }
+
+    #[test]
+    fn fallback_is_interactive_if_any_helper_is() {
+        assert!(Fallback::new(cmd(), Dialoguer::default()).is_interactive());
+        assert!(Fallback::new(Dialoguer::default(), Noop::default()).is_interactive());
     }
 }

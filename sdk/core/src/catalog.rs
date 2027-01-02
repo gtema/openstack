@@ -128,6 +128,17 @@ impl Catalog {
         Ok(self)
     }
 
+    /// Drop the project catalog, e.g. when switching to a scope which has
+    /// none. The identity service stays, it is needed to authenticate.
+    pub fn forget_token_catalog(&mut self) -> &mut Self {
+        self.project_id = None;
+        self.token_catalog = None;
+        self.token_catalog_project_id = None;
+        self.service_endpoints.retain(|srv, _| srv == "identity");
+        self.catalog_endpoints.retain(|srv, _| srv == "identity");
+        self
+    }
+
     /// Process catalog information (usually from the token).
     pub fn process_catalog_endpoints(
         &mut self,
