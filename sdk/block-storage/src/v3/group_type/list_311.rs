@@ -32,6 +32,10 @@ pub struct Request<'a> {
     #[builder(default)]
     all_tenants: Option<bool>,
 
+    /// Filter the group type by public visibility.
+    #[builder(default)]
+    is_public: Option<bool>,
+
     /// Requests a page size of items. Returns a number of items up to a limit
     /// value. Use the limit parameter to make an initial limited request and
     /// use the ID of the last-seen item from the response as the marker
@@ -119,6 +123,7 @@ impl RestEndpoint for Request<'_> {
     fn parameters(&self) -> QueryParams<'_> {
         let mut params = QueryParams::default();
         params.push_opt("all_tenants", self.all_tenants);
+        params.push_opt("is_public", self.is_public);
         params.push_opt("limit", self.limit);
         params.push_opt("marker", self.marker.as_ref());
         params.push_opt("offset", self.offset);

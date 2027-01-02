@@ -44,7 +44,11 @@ pub struct QosSpecCommand {
 
 /// Query parameters
 #[derive(Args)]
-struct QueryParameters {}
+struct QueryParameters {
+    /// The ID of the volume type.
+    #[arg(help_heading = "Query parameters")]
+    vol_type_id: String,
+}
 
 /// Path parameters
 #[derive(Args)]
@@ -77,6 +81,9 @@ impl QosSpecCommand {
         let mut ep_builder = disassociate::Request::builder();
 
         ep_builder.id(&self.path.id);
+        // Set query parameters
+
+        ep_builder.vol_type_id(&self.query.vol_type_id);
 
         let ep = ep_builder
             .build()

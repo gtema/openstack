@@ -17,7 +17,6 @@
 
 //! `qos_spec` REST operations of block-storage
 pub mod create;
-pub mod delete_keys;
 pub mod get;
 pub mod list;
 pub mod set;
