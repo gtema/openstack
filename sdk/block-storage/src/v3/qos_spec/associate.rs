@@ -31,6 +31,10 @@ pub struct Request<'a> {
     #[builder(default, setter(into))]
     id: Cow<'a, str>,
 
+    /// The ID of the volume type.
+    #[builder(default, setter(into))]
+    vol_type_id: Cow<'a, str>,
+
     #[builder(setter(name = "_headers"), default, private)]
     _headers: Option<HeaderMap>,
 }
@@ -79,7 +83,10 @@ impl RestEndpoint for Request<'_> {
     }
 
     fn parameters(&self) -> QueryParams<'_> {
-        QueryParams::default()
+        let mut params = QueryParams::default();
+        params.push("vol_type_id", self.vol_type_id.as_ref());
+
+        params
     }
 
     fn service_type(&self) -> ServiceType {

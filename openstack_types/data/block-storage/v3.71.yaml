@@ -2383,6 +2383,8 @@ paths:
       description: |-
         Associate a qos specs with a volume type.
       operationId: qos-specs/id/associate:get
+      parameters:
+        - $ref: '#/components/parameters/qos_spec_vol_type_id'
       responses:
         '202':
           description: Accepted
@@ -2432,6 +2434,8 @@ paths:
       description: |-
         Disassociate a qos specs from a volume type.
       operationId: qos-specs/id/disassociate:get
+      parameters:
+        - $ref: '#/components/parameters/qos_spec_vol_type_id'
       responses:
         '202':
           description: Accepted
@@ -5939,6 +5943,8 @@ paths:
       description: |-
         Associate a qos specs with a volume type.
       operationId: project_id/qos-specs/id/associate:get
+      parameters:
+        - $ref: '#/components/parameters/qos_spec_vol_type_id'
       responses:
         '202':
           description: Accepted
@@ -5991,6 +5997,8 @@ paths:
       description: |-
         Disassociate a qos specs from a volume type.
       operationId: project_id/qos-specs/id/disassociate:get
+      parameters:
+        - $ref: '#/components/parameters/qos_spec_vol_type_id'
       responses:
         '202':
           description: Accepted
@@ -8894,6 +8902,14 @@ components:
       in: query
       name: sort_key
       schema:
+        type: string
+    qos_spec_vol_type_id:
+      description: The ID of the volume type.
+      in: query
+      name: vol_type_id
+      required: true
+      schema:
+        format: uuid
         type: string
     qos_specs_associate_id:
       description: id parameter for /v3/qos-specs/{id}/associate API
