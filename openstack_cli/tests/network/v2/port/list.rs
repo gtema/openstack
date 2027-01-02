@@ -12,15 +12,26 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-use crate::support::osc;
-use assert_cmd::prelude::*;
+use crate::support::{osc, run};
 
+/// Neutron fails `port list` of a member with a 500 when a network is deleted
+/// meanwhile, which the tests running in parallel do.
 #[test]
-fn port_list() -> Result<(), Box<dyn std::error::Error>> {
-    let mut cmd = osc();
-
-    cmd.arg("network").arg("port").arg("list");
-    cmd.assert().success();
-
-    Ok(())
+fn port_list() {
+    let command = || {
+        let mut cmd = osc();
+        cmd.args(["network", "port", "list"]);
+        cmd
+    };
+    for _ in 0..4 {
+        let output = command().output().expect("failed to execute osc");
+        if output.status.success() {
+            return;
+        }
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        if !stderr.contains("500 Internal Server Error") {
+            break;
+        }
+    }
+    run(command());
 }
