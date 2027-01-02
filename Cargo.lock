@@ -2961,12 +2961,12 @@ dependencies = [
 
 [[package]]
 name = "jiff"
-version = "1.1.1"
+version = "1.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9d5393684dfd5427b4d4082e58d89fcbf1d7ed781ccb099fa4abd2274a77c2ec"
+checksum = "a0555a5f2ac759c253a55f129e234c771e6fc23d9c904f4ac86b58a6628f1318"
 dependencies = [
- "jiff-core 1.1.1",
- "jiff-static 1.1.1",
+ "jiff-core 1.1.2",
+ "jiff-static 1.2.0",
  "jiff-tzdb-platform 1.0.0",
  "log",
  "portable-atomic",
@@ -2986,9 +2986,9 @@ dependencies = [
 
 [[package]]
 name = "jiff-core"
-version = "1.1.1"
+version = "1.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b1f918f02a7e79250969f68b51dd20caaf737427f9d48d66067690338cbce62c"
+checksum = "5696afae4d60b0c721d361e00360451209d2319fcf23867ad0563e6931f04726"
 dependencies = [
  "log",
 ]
@@ -3007,11 +3007,11 @@ dependencies = [
 
 [[package]]
 name = "jiff-static"
-version = "1.1.1"
+version = "1.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b59343d353d716f83000dd6cb7aad197cdb44001e4ada78d71f93d4e57bb851b"
+checksum = "d9a9558b2642928ea592329a003faa905f360fd458e4abf7d5e9b801c67d300b"
 dependencies = [
- "jiff-core 1.1.1",
+ "jiff-core 1.1.2",
  "proc-macro2",
  "quote",
  "syn 3.0.10",
@@ -4175,7 +4175,7 @@ dependencies = [
  "dialoguer",
  "http",
  "inventory",
- "jiff 1.1.1",
+ "jiff 1.2.0",
  "reqwest",
  "secrecy",
  "serde",
@@ -4349,7 +4349,7 @@ dependencies = [
  "bytes",
  "httpmock",
  "inventory",
- "jiff 1.1.1",
+ "jiff 1.2.0",
  "openstack-sdk-auth-core",
  "openstack-sdk-auth-password",
  "openstack-sdk-auth-token",
@@ -4628,7 +4628,7 @@ dependencies = [
  "dirs",
  "extism",
  "httpmock",
- "jiff 1.1.1",
+ "jiff 1.2.0",
  "openstack-sdk-auth-core",
  "openstack-sdk-websso-host",
  "rcgen",
@@ -4909,7 +4909,7 @@ dependencies = [
  "http",
  "httpmock",
  "inventory",
- "jiff 1.1.1",
+ "jiff 1.2.0",
  "openstack-sdk-accelerator",
  "openstack-sdk-auth-applicationcredential",
  "openstack-sdk-auth-core",
@@ -4988,7 +4988,7 @@ dependencies = [
  "http",
  "httpmock",
  "itertools 0.16.0",
- "jiff 1.1.1",
+ "jiff 1.2.0",
  "openstack-sdk-auth-core",
  "postcard",
  "regex",
@@ -5024,7 +5024,7 @@ dependencies = [
  "eyre",
  "futures",
  "itertools 0.16.0",
- "jiff 1.1.1",
+ "jiff 1.2.0",
  "jsonschema",
  "open",
  "openstack-cli-core",
@@ -6658,7 +6658,7 @@ dependencies = [
  "indexmap 1.9.3",
  "indexmap 2.15.0",
  "jiff 0.2.46",
- "jiff 1.1.1",
+ "jiff 1.2.0",
  "schemars 0.9.0",
  "schemars 1.2.3",
  "serde_core",
