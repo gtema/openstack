@@ -14,6 +14,7 @@
 
 mod add_project_access_autogen;
 mod create_autogen;
+mod crud;
 mod delete_autogen;
 mod encryption;
 mod show;

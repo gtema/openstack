@@ -21,6 +21,7 @@ mod cluster;
 mod consistencygroup;
 mod default_type;
 mod extension;
+mod fixtures;
 mod group;
 mod group_snapshot;
 mod group_type;

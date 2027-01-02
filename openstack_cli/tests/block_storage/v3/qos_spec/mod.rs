@@ -15,6 +15,7 @@
 mod associate_autogen;
 mod association;
 mod create_autogen;
+mod crud;
 mod delete_autogen;
 mod delete_keys_autogen;
 mod disassociate_all_autogen;
