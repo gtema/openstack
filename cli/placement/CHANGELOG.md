@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.0](https://github.com/gtema/openstack/compare/openstack-cli-placement-v0.15.0...openstack-cli-placement-v0.16.0) - 2027-01-02
+
+### Added
+
+- Add tokenless auth headers to openapi ([#2286](https://github.com/gtema/openstack/pull/2286))
+- *(placement)* Wire remaining cli commands ([#2279](https://github.com/gtema/openstack/pull/2279))
+
+### Fixed
+
+- Regenerate list command titles ([#2348](https://github.com/gtema/openstack/pull/2348))
+- Regenerate placement and compute fixes ([#2345](https://github.com/gtema/openstack/pull/2345))
+- *(key-manager)* Fix CLI resource bugs ([#2343](https://github.com/gtema/openstack/pull/2343))
+- *(rust-cli)* Allow nulling flat body fields ([#2339](https://github.com/gtema/openstack/pull/2339))
+- *(rust-cli)* Output map of list call as object ([#2324](https://github.com/gtema/openstack/pull/2324))
+- *(placement)* Regenerate placement ([#2243](https://github.com/gtema/openstack/pull/2243))
+
+### Other
+
+- *(placement)* Extract schemas and versions by introspection ([#2247](https://github.com/gtema/openstack/pull/2247))
+
 ## [0.15.0](https://github.com/gtema/openstack/compare/openstack-cli-placement-v0.14.0...openstack-cli-placement-v0.15.0) - 2026-12-07
 
 ### Added

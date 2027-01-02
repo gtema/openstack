@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.0](https://github.com/gtema/openstack/compare/openstack-cli-image-v0.15.0...openstack-cli-image-v0.16.0) - 2027-01-02
+
+### Fixed
+
+- Regenerate list command titles ([#2348](https://github.com/gtema/openstack/pull/2348))
+- *(rust-cli)* Allow nulling flat body fields ([#2339](https://github.com/gtema/openstack/pull/2339))
+- *(glance)* vendored schemas ([#2276](https://github.com/gtema/openstack/pull/2276))
+- *(cli)* Fix json pointer for create --wait ([#2255](https://github.com/gtema/openstack/pull/2255))
+
+### Other
+
+- *(cli)* Add image functional tests ([#2333](https://github.com/gtema/openstack/pull/2333))
+- *(image)* Regenerate image ([#2250](https://github.com/gtema/openstack/pull/2250))
+- Move download name handling into core ([#2236](https://github.com/gtema/openstack/pull/2236))
+
 ## [0.15.0](https://github.com/gtema/openstack/compare/openstack-cli-image-v0.14.0...openstack-cli-image-v0.15.0) - 2026-12-07
 
 ### Added

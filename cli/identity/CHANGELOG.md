@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.0](https://github.com/gtema/openstack/compare/openstack-cli-identity-v0.15.0...openstack-cli-identity-v0.16.0) - 2027-01-02
+
+### Fixed
+
+- Regenerate list command titles ([#2348](https://github.com/gtema/openstack/pull/2348))
+- Regenerate integer ID and role imply fixes ([#2346](https://github.com/gtema/openstack/pull/2346))
+- *(rust-cli)* Output map of list call as object ([#2324](https://github.com/gtema/openstack/pull/2324))
+
 ## [0.15.0](https://github.com/gtema/openstack/compare/openstack-cli-identity-v0.14.0...openstack-cli-identity-v0.15.0) - 2026-12-07
 
 ### Fixed

@@ -6,6 +6,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.0](https://github.com/gtema/openstack/compare/openstack_cli-v0.15.0...openstack_cli-v0.16.0) - 2027-01-02
+
+### Added
+
+- *(resource-optimization)* Wire cli commands ([#2282](https://github.com/gtema/openstack/pull/2282))
+- *(sfs)* Wire cli commands and tests ([#2281](https://github.com/gtema/openstack/pull/2281))
+- *(accelerator)* Wire cli commands and tests ([#2280](https://github.com/gtema/openstack/pull/2280))
+- *(placement)* Wire remaining cli commands ([#2279](https://github.com/gtema/openstack/pull/2279))
+- *(baremetal)* Wire cli commands and tests ([#2278](https://github.com/gtema/openstack/pull/2278))
+- *(ironic)* Build sdk and cli ([#2265](https://github.com/gtema/openstack/pull/2265))
+- *(watcher)* Generate types, sdk and cli ([#2263](https://github.com/gtema/openstack/pull/2263))
+- *(accelerator)* Generate sdk and cli ([#2261](https://github.com/gtema/openstack/pull/2261))
+- *(shared-file-system)* Generate sdk and cli ([#2260](https://github.com/gtema/openstack/pull/2260))
+- Bootstrap sdk/cli for 4 new services ([#2241](https://github.com/gtema/openstack/pull/2241))
+
+### Fixed
+
+- *(load-balancer)* Fix set and replace commands ([#2344](https://github.com/gtema/openstack/pull/2344))
+- *(key-manager)* Fix CLI resource bugs ([#2343](https://github.com/gtema/openstack/pull/2343))
+- *(cli)* Output secret payload and run tests ([#2310](https://github.com/gtema/openstack/pull/2310))
+- *(sdk)* Select endpoint by major version ([#2309](https://github.com/gtema/openstack/pull/2309))
+
+### Other
+
+- *(block-storage)* Add admin tests ([#2361](https://github.com/gtema/openstack/pull/2361))
+- *(network)* Retry port list ([#2360](https://github.com/gtema/openstack/pull/2360))
+- First batch of admin cli tests ([#2347](https://github.com/gtema/openstack/pull/2347))
+- *(cli)* Add key-manager functional tests ([#2342](https://github.com/gtema/openstack/pull/2342))
+- *(dns)* Add more cli functests for DNS ([#2341](https://github.com/gtema/openstack/pull/2341))
+- *(cli)* Add image functional tests ([#2333](https://github.com/gtema/openstack/pull/2333))
+- *(cli)* Add network functional tests ([#2331](https://github.com/gtema/openstack/pull/2331))
+- *(cli)* Enable skipped block-storage tests ([#2330](https://github.com/gtema/openstack/pull/2330))
+- *(cli)* Add block-storage functional tests ([#2327](https://github.com/gtema/openstack/pull/2327))
+- *(cli)* Add compute functional tests ([#2326](https://github.com/gtema/openstack/pull/2326))
+- *(placement)* Extract schemas and versions by introspection ([#2247](https://github.com/gtema/openstack/pull/2247))
+
 ## [0.15.0](https://github.com/gtema/openstack/compare/openstack_cli-v0.14.0...openstack_cli-v0.15.0) - 2026-12-07
 
 ### Added
