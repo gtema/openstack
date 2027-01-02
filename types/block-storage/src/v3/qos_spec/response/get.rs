@@ -23,41 +23,27 @@ use structable::{StructTable, StructTableOptions};
 /// QosSpec response representation
 #[derive(Clone, Deserialize, Serialize, StructTable)]
 pub struct QosSpecResponse {
-    /// The QoS specification links.
+    /// The consumer type.
     #[serde(default)]
-    #[structable(optional, serialize)]
-    pub links: Option<Vec<Links>>,
-
-    /// A `qos_specs` object.
-    #[serde(default)]
-    #[structable(optional, serialize)]
-    pub qos_specs: Option<QosSpecs>,
-}
-
-/// Links to the resources in question. See
-/// [API Guide / Links and References](https://docs.openstack.org/api-guide/compute/links_and_references.html)
-/// for more info.
-/// `Links` type
-#[derive(Clone, Debug, Deserialize, Serialize)]
-pub struct Links {
-    #[serde(default)]
-    pub href: Option<String>,
-    #[serde(default)]
-    pub rel: Option<String>,
-}
-
-/// A `qos_specs` object.
-/// `QosSpecs` type
-#[derive(Clone, Debug, Deserialize, Serialize)]
-pub struct QosSpecs {
-    #[serde(default)]
+    #[structable(optional)]
     pub consumer: Option<String>,
+
     #[serde(default)]
+    #[structable(optional)]
     pub delay: Option<String>,
+
+    /// The generated ID for the QoS specification.
     #[serde(default)]
+    #[structable(optional)]
     pub id: Option<String>,
+
+    /// The name of the QoS specification.
     #[serde(default)]
+    #[structable(optional)]
     pub name: Option<String>,
+
+    /// A `specs` object.
     #[serde(default)]
+    #[structable(optional, serialize)]
     pub specs: Option<BTreeMap<String, Option<String>>>,
 }

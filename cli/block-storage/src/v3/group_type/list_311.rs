@@ -55,6 +55,10 @@ struct QueryParameters {
     #[arg(action=clap::ArgAction::Set, help_heading = "Query parameters", long)]
     all_tenants: Option<bool>,
 
+    /// Filter the group type by public visibility.
+    #[arg(action=clap::ArgAction::Set, help_heading = "Query parameters", long)]
+    is_public: Option<bool>,
+
     /// Requests a page size of items. Returns a number of items up to a limit
     /// value. Use the limit parameter to make an initial limited request and
     /// use the ID of the last-seen item from the response as the marker
@@ -119,6 +123,9 @@ impl GroupTypesCommand {
         // Set query parameters
         if let Some(val) = &self.query.all_tenants {
             ep_builder.all_tenants(*val);
+        }
+        if let Some(val) = &self.query.is_public {
+            ep_builder.is_public(*val);
         }
         if let Some(val) = &self.query.limit {
             ep_builder.limit(*val);

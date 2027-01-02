@@ -1041,6 +1041,7 @@ paths:
       operationId: group_types:get
       parameters:
         - $ref: '#/components/parameters/group_all_tenants'
+        - $ref: '#/components/parameters/group_is_public'
         - $ref: '#/components/parameters/group_limit'
         - $ref: '#/components/parameters/group_marker'
         - $ref: '#/components/parameters/group_offset'
@@ -2383,6 +2384,8 @@ paths:
       description: |-
         Associate a qos specs with a volume type.
       operationId: qos-specs/id/associate:get
+      parameters:
+        - $ref: '#/components/parameters/qos_spec_vol_type_id'
       responses:
         '202':
           description: Accepted
@@ -2432,6 +2435,8 @@ paths:
       description: |-
         Disassociate a qos specs from a volume type.
       operationId: qos-specs/id/disassociate:get
+      parameters:
+        - $ref: '#/components/parameters/qos_spec_vol_type_id'
       responses:
         '202':
           description: Accepted
@@ -4684,6 +4689,7 @@ paths:
       operationId: project_id/group_types:get
       parameters:
         - $ref: '#/components/parameters/group_all_tenants'
+        - $ref: '#/components/parameters/group_is_public'
         - $ref: '#/components/parameters/group_limit'
         - $ref: '#/components/parameters/group_marker'
         - $ref: '#/components/parameters/group_offset'
@@ -5939,6 +5945,8 @@ paths:
       description: |-
         Associate a qos specs with a volume type.
       operationId: project_id/qos-specs/id/associate:get
+      parameters:
+        - $ref: '#/components/parameters/qos_spec_vol_type_id'
       responses:
         '202':
           description: Accepted
@@ -5991,6 +5999,8 @@ paths:
       description: |-
         Disassociate a qos specs from a volume type.
       operationId: project_id/qos-specs/id/disassociate:get
+      parameters:
+        - $ref: '#/components/parameters/qos_spec_vol_type_id'
       responses:
         '202':
           description: Accepted
@@ -7859,6 +7869,12 @@ components:
       name: all_tenants
       schema:
         type: boolean
+    group_is_public:
+      description: Filter the group type by public visibility.
+      in: query
+      name: is_public
+      schema:
+        type: boolean
     group_limit:
       description: Requests a page size of items. Returns a number of items up 
         to a limit value. Use the limit parameter to make an initial limited 
@@ -8894,6 +8910,14 @@ components:
       in: query
       name: sort_key
       schema:
+        type: string
+    qos_spec_vol_type_id:
+      description: The ID of the volume type.
+      in: query
+      name: vol_type_id
+      required: true
+      schema:
+        format: uuid
         type: string
     qos_specs_associate_id:
       description: id parameter for /v3/qos-specs/{id}/associate API
