@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.3](https://github.com/gtema/openstack/compare/openstack-sdk-websso-host-v0.1.2...openstack-sdk-websso-host-v0.1.3) - 2027-01-02
+
+### Other
+
+- update Cargo.toml dependencies
+
 ## [0.1.2](https://github.com/gtema/openstack/compare/openstack-sdk-websso-host-v0.1.1...openstack-sdk-websso-host-v0.1.2) - 2026-12-07
 
 ### Other

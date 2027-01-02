@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.25.0](https://github.com/gtema/openstack/compare/openstack-sdk-placement-v0.24.0...openstack-sdk-placement-v0.25.0) - 2027-01-02
+
+### Fixed
+
+- Regenerate placement and compute fixes ([#2345](https://github.com/gtema/openstack/pull/2345))
+- *(rust-sdk)* Unwrap status pointer for --wait ([#2320](https://github.com/gtema/openstack/pull/2320))
+- *(placement)* Regenerate placement ([#2243](https://github.com/gtema/openstack/pull/2243))
+
+### Other
+
+- *(placement)* Extract schemas and versions by introspection ([#2247](https://github.com/gtema/openstack/pull/2247))
+
 ## [0.24.0](https://github.com/gtema/openstack/compare/openstack-sdk-placement-v0.23.0...openstack-sdk-placement-v0.24.0) - 2026-12-07
 
 ### Added

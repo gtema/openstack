@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.0](https://github.com/gtema/openstack/compare/openstack-cli-core-v0.15.0...openstack-cli-core-v0.16.0) - 2027-01-02
+
+### Fixed
+
+- *(cli)* Output secret payload and run tests ([#2310](https://github.com/gtema/openstack/pull/2310))
+
+### Other
+
+- *(dns)* Add more cli functests for DNS ([#2341](https://github.com/gtema/openstack/pull/2341))
+- Move download name handling into core ([#2236](https://github.com/gtema/openstack/pull/2236))
+
 ## [0.15.0](https://github.com/gtema/openstack/compare/openstack-cli-core-v0.14.0...openstack-cli-core-v0.15.0) - 2026-12-07
 
 ### Added

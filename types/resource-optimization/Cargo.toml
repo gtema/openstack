@@ -1,7 +1,7 @@
 [package]
 name = "openstack-types-resource-optimization"
 description = "OpenStack API Types - Resource-optimization"
-version = "0.1.0"
+version = "0.25.0"
 license.workspace = true
 edition.workspace = true
 authors.workspace = true
